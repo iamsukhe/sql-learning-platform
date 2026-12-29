@@ -1,14 +1,14 @@
 [
   {
     "id": "ch32-practice-intermediate-sql",
-    "title": "Chapter 32: SQL Exercise Set C - Part 1 (Questions 1–8)",
+    "title": "Chapter 41: SQL Exercise Set C - Part 1 (Questions 1–8)",
     "lessons": [
       {
         "id": "lc-1179",
         "title": "Reformat Department Table",
         "type": "coding",
         "difficulty": "Easy",
-        "description": "Write an SQL query to reformat the `Department` table such that there is a department `id` column and a revenue column for each month.\n\nReturn the result table in any order.",
+        "description": "Write an SQL query to reformat the `Department` table such that there is a department `id` column and a revenue column for each month.\n\nReturn the result table in any order.\n\n**Expected Output Alias:** Name the computed column(s) as `Jan_Revenue`, `Feb_Revenue`, `Mar_Revenue`, `Apr_Revenue`, `May_Revenue`, `Jun_Revenue`, `Jul_Revenue`, `Aug_Revenue`, `Sep_Revenue`, `Oct_Revenue`, `Nov_Revenue`, `Dec_Revenue`.",
         "schema": [
           {
             "name": "Department",
@@ -38,7 +38,11 @@
             "seedSql": "CREATE TABLE Department (\n  id INT,\n  revenue INT,\n  month VARCHAR(5),\n  PRIMARY KEY (id, month)\n);\nINSERT INTO Department VALUES (1, 8000, 'Jan');\nINSERT INTO Department VALUES (2, 9000, 'Jan');\nINSERT INTO Department VALUES (3, 10000, 'Feb');\nINSERT INTO Department VALUES (1, 7000, 'Feb');\nINSERT INTO Department VALUES (1, 6000, 'Mar');"
           }
         ],
-        "explanation": "Groups the department records by id and pivots the monthly revenue values using conditional aggregation with SUM and CASE WHEN."
+        "explanation": "Groups the department records by id and pivots the monthly revenue values using conditional aggregation with SUM and CASE WHEN.",
+        "hints": [
+          "Aggregate rows in `Department` using `GROUP BY` along with `SUM()`.",
+          "Use a `CASE WHEN ... THEN ... ELSE ... END` expression for conditional logic."
+        ]
       },
       {
         "id": "lc-1527",
@@ -76,7 +80,11 @@
             "seedSql": "CREATE TABLE Patients (\n  patient_id INT PRIMARY KEY,\n  patient_name VARCHAR(30),\n  conditions VARCHAR(100)\n);\nINSERT INTO Patients VALUES (1, 'Daniel', 'YFEV COUGH');\nINSERT INTO Patients VALUES (2, 'Alice', '');\nINSERT INTO Patients VALUES (3, 'Bob', 'DIAB100 MYOP');\nINSERT INTO Patients VALUES (4, 'George', 'ACNE DIAB100');\nINSERT INTO Patients VALUES (5, 'Alain', 'DIAB201');"
           }
         ],
-        "explanation": "Checks if 'DIAB1' appears either at the very beginning of the conditions string (LIKE 'DIAB1%') or as a later word preceded by a space (LIKE '% DIAB1%')."
+        "explanation": "Checks if 'DIAB1' appears either at the very beginning of the conditions string (LIKE 'DIAB1%') or as a later word preceded by a space (LIKE '% DIAB1%').",
+        "hints": [
+          "Start with `SELECT ... FROM Patients` and select only the columns required by the task.",
+          "In your `WHERE` clause, filter using `LIKE` with `%` or `_` wildcards. Expected output columns: `patient_id`, `patient_name`, `conditions`."
+        ]
       },
       {
         "id": "lc-1795",
@@ -118,14 +126,18 @@
             "seedSql": "CREATE TABLE Products (\n  product_id INT PRIMARY KEY,\n  store1 INT,\n  store2 INT,\n  store3 INT\n);\nINSERT INTO Products VALUES (0, 95, 100, 105);\nINSERT INTO Products VALUES (1, 70, NULL, 80);"
           }
         ],
-        "explanation": "Unpivots columns to rows by selecting product_id, a constant string for the store name, and the store price for each store column that is not null, combining the results using UNION."
+        "explanation": "Unpivots columns to rows by selecting product_id, a constant string for the store name, and the store price for each store column that is not null, combining the results using UNION.",
+        "hints": [
+          "Combine the result sets from separate `SELECT` queries using `UNION` (or `UNION ALL`).",
+          "In your `WHERE` clause, filter using `IS NULL` / `IS NOT NULL` (never use `= NULL`). Expected output columns: `product_id`, `store`, `price`."
+        ]
       },
       {
         "id": "lc-1693",
         "title": "Daily Leads and Partners",
         "type": "coding",
         "difficulty": "Easy",
-        "description": "For each `date_id` and `make_name`, find the number of distinct `lead_id`'s and distinct `partner_id`'s.\n\nReturn the result table in any order.",
+        "description": "For each `date_id` and `make_name`, find the number of distinct `lead_id`'s and distinct `partner_id`'s.\n\nReturn the result table in any order.\n\n**Expected Output Alias:** Name the computed column(s) as `unique_leads`, `unique_partners`.",
         "schema": [
           {
             "name": "DailySales",
@@ -159,7 +171,11 @@
             "seedSql": "CREATE TABLE DailySales (\n  date_id DATE,\n  make_name VARCHAR(20),\n  lead_id INT,\n  partner_id INT\n);\nINSERT INTO DailySales VALUES ('2020-12-08', 'toyota', 0, 1);\nINSERT INTO DailySales VALUES ('2020-12-08', 'toyota', 1, 0);\nINSERT INTO DailySales VALUES ('2020-12-08', 'toyota', 1, 2);\nINSERT INTO DailySales VALUES ('2020-12-07', 'toyota', 0, 2);\nINSERT INTO DailySales VALUES ('2020-12-07', 'toyota', 0, 1);\nINSERT INTO DailySales VALUES ('2020-12-08', 'honda', 1, 2);\nINSERT INTO DailySales VALUES ('2020-12-08', 'honda', 2, 1);\nINSERT INTO DailySales VALUES ('2020-12-07', 'honda', 0, 1);\nINSERT INTO DailySales VALUES ('2020-12-07', 'honda', 1, 2);\nINSERT INTO DailySales VALUES ('2020-12-07', 'honda', 2, 1);"
           }
         ],
-        "explanation": "Groups the sales records by date_id and make_name, then aggregates counts of unique leads and unique partners using COUNT(DISTINCT ...)."
+        "explanation": "Groups the sales records by date_id and make_name, then aggregates counts of unique leads and unique partners using COUNT(DISTINCT ...).",
+        "hints": [
+          "Aggregate rows in `DailySales` using `GROUP BY` along with `COUNT()`.",
+          "Use `DISTINCT` to eliminate duplicate values from the result. Expected output columns: `date_id`, `make_name`, `unique_leads`, `unique_partners`."
+        ]
       },
       {
         "id": "lc-181",
@@ -201,14 +217,18 @@
             "seedSql": "CREATE TABLE Employee (\n  id INT PRIMARY KEY,\n  name VARCHAR(30),\n  salary INT,\n  managerId INT\n);\nINSERT INTO Employee VALUES (1, 'Joe', 70000, 3);\nINSERT INTO Employee VALUES (2, 'Henry', 80000, 4);\nINSERT INTO Employee VALUES (3, 'Sam', 60000, NULL);\nINSERT INTO Employee VALUES (4, 'Max', 90000, NULL);"
           }
         ],
-        "explanation": "Performs a self-join comparing employee salary with manager salary, filtering where employee salary exceeds manager salary."
+        "explanation": "Performs a self-join comparing employee salary with manager salary, filtering where employee salary exceeds manager salary.",
+        "hints": [
+          "Join `Employee` with **itself** using two distinct table aliases (e.g., `a` and `b`) to compare pairs of rows.",
+          "Add a `WHERE` clause to filter rows before selecting or aggregating. Expected output columns: `Employee`."
+        ]
       },
       {
         "id": "lc-1741",
         "title": "Find Total Time Spent by Each Employee",
         "type": "coding",
         "difficulty": "Easy",
-        "description": "Write an SQL query to calculate the total time in minutes spent by each employee on each day at the office. Note that within one day, an employee can enter and leave more than once. The time spent in the office for a single entry is `out_time - in_time`.\n\nReturn the result table in any order.",
+        "description": "Write an SQL query to calculate the total time in minutes spent by each employee on each day at the office. Note that within one day, an employee can enter and leave more than once. The time spent in the office for a single entry is `out_time - in_time`.\n\nReturn the result table in any order.\n\n**Expected Output Alias:** Name the computed column(s) as `total_time`.",
         "schema": [
           {
             "name": "Employees",
@@ -242,7 +262,11 @@
             "seedSql": "CREATE TABLE Employees (\n  emp_id INT,\n  event_day DATE,\n  in_time INT,\n  out_time INT,\n  PRIMARY KEY (emp_id, event_day, in_time)\n);\nINSERT INTO Employees VALUES (1, '2020-11-28', 4, 32);\nINSERT INTO Employees VALUES (1, '2020-11-28', 55, 200);\nINSERT INTO Employees VALUES (1, '2020-12-03', 1, 42);\nINSERT INTO Employees VALUES (2, '2020-11-28', 3, 33);\nINSERT INTO Employees VALUES (2, '2020-12-09', 47, 74);"
           }
         ],
-        "explanation": "Groups the events by day and employee ID, summing the differences between out_time and in_time for each day."
+        "explanation": "Groups the events by day and employee ID, summing the differences between out_time and in_time for each day.",
+        "hints": [
+          "Aggregate rows in `Employees` using `GROUP BY` along with `SUM()`.",
+          "Expected output columns: `day`, `emp_id`, `total_time`."
+        ]
       },
       {
         "id": "lc-627",
@@ -284,7 +308,11 @@
             "seedSql": "CREATE TABLE Salary (\n  id INT PRIMARY KEY,\n  name VARCHAR(30),\n  sex CHAR(1),\n  salary INT\n);\nINSERT INTO Salary VALUES (1, 'A', 'm', 2500);\nINSERT INTO Salary VALUES (2, 'B', 'f', 1500);\nINSERT INTO Salary VALUES (3, 'C', 'm', 5500);\nINSERT INTO Salary VALUES (4, 'D', 'f', 500);"
           }
         ],
-        "explanation": "Updates the gender column in-place by checking if sex equals 'm' (changing it to 'f') or 'f' (changing it to 'm') using a CASE expression."
+        "explanation": "Updates the gender column in-place by checking if sex equals 'm' (changing it to 'f') or 'f' (changing it to 'm') using a CASE expression.",
+        "hints": [
+          "Use `UPDATE ... SET ...` on `Salary`.",
+          "Use a `CASE WHEN ... THEN ... ELSE ... END` expression for conditional logic. Don't forget to end with a `SELECT` query (after a semicolon `;`) so the evaluator can verify the resulting table rows. Expected output columns: `id`, `name`, `sex`, `salary`."
+        ]
       },
       {
         "id": "lc-182",
@@ -318,20 +346,24 @@
             "seedSql": "CREATE TABLE Person (\n  id INT PRIMARY KEY,\n  email VARCHAR(50)\n);\nINSERT INTO Person VALUES (1, 'a@b.com');\nINSERT INTO Person VALUES (2, 'c@d.com');\nINSERT INTO Person VALUES (3, 'a@b.com');"
           }
         ],
-        "explanation": "Groups rows by email address and filters for email groups that have a count of elements greater than 1."
+        "explanation": "Groups rows by email address and filters for email groups that have a count of elements greater than 1.",
+        "hints": [
+          "Aggregate rows in `Person` using `GROUP BY` along with `COUNT()`.",
+          "Remember: `WHERE` filters rows *before* grouping, while `HAVING` filters groups *after* `GROUP BY`. Expected output columns: `email`."
+        ]
       }
     ]
   },
   {
     "id": "ch33-practice-advanced-sql",
-    "title": "Chapter 33: SQL Exercise Set C - Part 2 (Questions 9–16)",
+    "title": "Chapter 42: SQL Exercise Set C - Part 2 (Questions 9–16)",
     "lessons": [
       {
         "id": "lc-1484",
         "title": "Group Sold Products By The Date",
         "type": "coding",
         "difficulty": "Easy",
-        "description": "Write an SQL query to find for each date the number of different products sold and their names. The sold products names for each date should be sorted lexicographically.\n\nReturn the result table ordered by `sell_date`.",
+        "description": "Write an SQL query to find for each date the number of different products sold and their names. The sold products names for each date should be sorted lexicographically.\n\nReturn the result table ordered by `sell_date`.\n\n**Expected Output Alias:** Name the computed column(s) as `num_sold`.",
         "schema": [
           {
             "name": "Activities",
@@ -357,14 +389,18 @@
             "seedSql": "CREATE TABLE Activities (\n  sell_date DATE,\n  product VARCHAR(50)\n);\nINSERT INTO Activities VALUES ('2020-05-30', 'Headphone');\nINSERT INTO Activities VALUES ('2020-06-01', 'Pencil');\nINSERT INTO Activities VALUES ('2020-06-02', 'Mask');\nINSERT INTO Activities VALUES ('2020-05-30', 'Basketball');\nINSERT INTO Activities VALUES ('2020-06-01', 'Bible');\nINSERT INTO Activities VALUES ('2020-06-02', 'Mask');\nINSERT INTO Activities VALUES ('2020-05-30', 'T-Shirt');"
           }
         ],
-        "explanation": "Since SQLite does not support custom sort order in group_concat, we first query unique sell_date and product combinations ordered lexicographically in a subquery, then aggregate them using group_concat in the outer query."
+        "explanation": "Since SQLite does not support custom sort order in group_concat, we first query unique sell_date and product combinations ordered lexicographically in a subquery, then aggregate them using group_concat in the outer query.",
+        "hints": [
+          "Aggregate rows in `Activities` using `GROUP BY` along with `COUNT()`, `GROUP_CONCAT()`.",
+          "Use `DISTINCT` to eliminate duplicate values from the result. Sort the final output with `ORDER BY` (ascending (`ASC`)). Expected output columns: `sell_date`, `num_sold`, `products`."
+        ]
       },
       {
         "id": "lc-1890",
         "title": "The Latest Login in 2020",
         "type": "coding",
         "difficulty": "Easy",
-        "description": "Write an SQL query to report the latest login for all users in the year 2020. Do not include the users who did not login in 2020.\n\nReturn the result table in any order.",
+        "description": "Write an SQL query to report the latest login for all users in the year 2020. Do not include the users who did not login in 2020.\n\nReturn the result table in any order.\n\n**Expected Output Alias:** Name the computed column(s) as `last_stamp`.",
         "schema": [
           {
             "name": "Logins",
@@ -390,7 +426,11 @@
             "seedSql": "CREATE TABLE Logins (\n  user_id INT,\n  time_stamp DATETIME,\n  PRIMARY KEY (user_id, time_stamp)\n);\nINSERT INTO Logins VALUES (6, '2020-06-30 15:06:07');\nINSERT INTO Logins VALUES (6, '2021-04-21 14:06:06');\nINSERT INTO Logins VALUES (6, '2019-03-07 00:18:15');\nINSERT INTO Logins VALUES (8, '2020-02-01 05:10:53');\nINSERT INTO Logins VALUES (8, '2020-12-30 00:46:50');\nINSERT INTO Logins VALUES (2, '2020-01-16 02:49:50');\nINSERT INTO Logins VALUES (2, '2019-08-25 07:59:08');\nINSERT INTO Logins VALUES (14, '2019-07-14 09:00:00');\nINSERT INTO Logins VALUES (14, '2021-01-06 11:59:59');"
           }
         ],
-        "explanation": "Filters for login logs occurring in the year 2020 using the SQLite strftime('%Y', time_stamp) = '2020' expression, grouping by user_id to extract their maximum (latest) timestamp."
+        "explanation": "Filters for login logs occurring in the year 2020 using the SQLite strftime('%Y', time_stamp) = '2020' expression, grouping by user_id to extract their maximum (latest) timestamp.",
+        "hints": [
+          "Aggregate rows in `Logins` using `GROUP BY` along with `MAX()`.",
+          "Add a `WHERE` clause to filter rows before selecting or aggregating. Use SQLite date function(s): `STRFTIME`. Expected output columns: `user_id`, `last_stamp`."
+        ]
       },
       {
         "id": "lc-620",
@@ -432,7 +472,11 @@
             "seedSql": "CREATE TABLE Cinema (\n  id INT PRIMARY KEY,\n  movie VARCHAR(50),\n  description VARCHAR(100),\n  rating FLOAT\n);\nINSERT INTO Cinema VALUES (1, 'War', 'great 3D', 8.9);\nINSERT INTO Cinema VALUES (2, 'Science', 'fiction', 8.5);\nINSERT INTO Cinema VALUES (3, 'irish', 'boring', 6.2);\nINSERT INTO Cinema VALUES (4, 'Ice song', 'Fantacy', 8.6);\nINSERT INTO Cinema VALUES (5, 'House card', 'Interesting', 9.1);"
           }
         ],
-        "explanation": "Retrieves movie details for records with odd IDs (id % 2 = 1) and with description values other than 'boring', sorted by rating descending."
+        "explanation": "Retrieves movie details for records with odd IDs (id % 2 = 1) and with description values other than 'boring', sorted by rating descending.",
+        "hints": [
+          "Start with `SELECT ... FROM Cinema` and select only the columns required by the task.",
+          "Add a `WHERE` clause to filter rows before selecting or aggregating. Sort the final output with `ORDER BY` (descending (`DESC`)). Expected output columns: `id`, `movie`, `description`, `rating`."
+        ]
       },
       {
         "id": "lc-1965",
@@ -480,7 +524,11 @@
             "seedSql": "CREATE TABLE Employees (\n  employee_id INT PRIMARY KEY,\n  name VARCHAR(30)\n);\nCREATE TABLE Salaries (\n  employee_id INT PRIMARY KEY,\n  salary INT\n);\nINSERT INTO Employees VALUES (2, 'Crew');\nINSERT INTO Employees VALUES (4, 'Haven');\nINSERT INTO Employees VALUES (5, 'Kristian');\nINSERT INTO Salaries VALUES (5, 76071);\nINSERT INTO Salaries VALUES (1, 22517);\nINSERT INTO Salaries VALUES (4, 63539);"
           }
         ],
-        "explanation": "Uses UNION to combine employee IDs that exist in the Employees table but are missing from Salaries with employee IDs that exist in the Salaries table but are missing from Employees, ordered in ascending order."
+        "explanation": "Uses UNION to combine employee IDs that exist in the Employees table but are missing from Salaries with employee IDs that exist in the Salaries table but are missing from Employees, ordered in ascending order.",
+        "hints": [
+          "Combine the result sets from separate `SELECT` queries using `UNION` (or `UNION ALL`).",
+          "In your `WHERE` clause, filter using `IN (...)`. Sort the final output with `ORDER BY` (ascending (`ASC`)). Expected output columns: `employee_id`."
+        ]
       },
       {
         "id": "lc-196",
@@ -514,7 +562,11 @@
             "seedSql": "CREATE TABLE Person (\n  id INT PRIMARY KEY,\n  email VARCHAR(50)\n);\nINSERT INTO Person VALUES (1, 'john@example.com');\nINSERT INTO Person VALUES (2, 'bob@example.com');\nINSERT INTO Person VALUES (3, 'john@example.com');"
           }
         ],
-        "explanation": "Deletes duplicate records from the Person table by keeping only the smallest id for each unique email address using a NOT IN subquery."
+        "explanation": "Deletes duplicate records from the Person table by keeping only the smallest id for each unique email address using a NOT IN subquery.",
+        "hints": [
+          "Use `DELETE FROM` on `Person` with a careful `WHERE` condition so you only remove the matching rows.",
+          "In your `WHERE` clause, filter using `IN (...)`. Don't forget to end with a `SELECT` query (after a semicolon `;`) so the evaluator can verify the resulting table rows. Expected output columns: `id`, `email`."
+        ]
       },
       {
         "id": "lc-197",
@@ -552,7 +604,11 @@
             "seedSql": "CREATE TABLE Weather (\n  id INT PRIMARY KEY,\n  recordDate DATE,\n  temperature INT\n);\nINSERT INTO Weather VALUES (1, '2015-01-01', 10);\nINSERT INTO Weather VALUES (2, '2015-01-02', 25);\nINSERT INTO Weather VALUES (3, '2015-01-03', 20);\nINSERT INTO Weather VALUES (4, '2015-01-04', 30);"
           }
         ],
-        "explanation": "Joins the Weather table to itself comparing dates offset by 1 day using date(w2.recordDate, '+1 day'), and filters for records where the temperature is higher than the previous day."
+        "explanation": "Joins the Weather table to itself comparing dates offset by 1 day using date(w2.recordDate, '+1 day'), and filters for records where the temperature is higher than the previous day.",
+        "hints": [
+          "Join `Weather` with **itself** using two distinct table aliases (e.g., `a` and `b`) to compare pairs of rows.",
+          "Add a `WHERE` clause to filter rows before selecting or aggregating. Use SQLite date function(s): `DATE`. Expected output columns: `id`."
+        ]
       },
       {
         "id": "lc-607",
@@ -642,14 +698,18 @@
             "seedSql": "CREATE TABLE SalesPerson (\n  sales_id INT PRIMARY KEY,\n  name VARCHAR(30),\n  salary INT,\n  commission_rate INT,\n  hire_date DATE\n);\nCREATE TABLE Company (\n  com_id INT PRIMARY KEY,\n  name VARCHAR(30),\n  city VARCHAR(30)\n);\nCREATE TABLE Orders (\n  order_id INT PRIMARY KEY,\n  order_date DATE,\n  com_id INT,\n  sales_id INT,\n  amount INT,\n  FOREIGN KEY(com_id) REFERENCES Company(com_id),\n  FOREIGN KEY(sales_id) REFERENCES SalesPerson(sales_id)\n);\nINSERT INTO SalesPerson VALUES (1, 'John', 100000, 6, '2006-04-01');\nINSERT INTO SalesPerson VALUES (2, 'Amy', 12000, 5, '2010-05-01');\nINSERT INTO SalesPerson VALUES (3, 'Mark', 65000, 12, '2008-12-25');\nINSERT INTO SalesPerson VALUES (4, 'Pam', 25000, 25, '2005-01-01');\nINSERT INTO SalesPerson VALUES (5, 'Alex', 5000, 10, '2007-02-03');\nINSERT INTO Company VALUES (1, 'RED', 'Boston');\nINSERT INTO Company VALUES (2, 'ORANGE', 'New York');\nINSERT INTO Company VALUES (3, 'YELLOW', 'Boston');\nINSERT INTO Company VALUES (4, 'GREEN', 'Austin');\nINSERT INTO Orders VALUES (1, '2014-01-01', 3, 4, 10000);\nINSERT INTO Orders VALUES (2, '2014-02-01', 4, 5, 5000);\nINSERT INTO Orders VALUES (3, '2014-03-01', 1, 1, 50000);\nINSERT INTO Orders VALUES (4, '2014-04-01', 1, 4, 25000);"
           }
         ],
-        "explanation": "Uses a subquery to select sales_ids of representatives who had orders linked to the company named 'RED', then selects the name of all salespersons whose IDs are NOT IN that list."
+        "explanation": "Uses a subquery to select sales_ids of representatives who had orders linked to the company named 'RED', then selects the name of all salespersons whose IDs are NOT IN that list.",
+        "hints": [
+          "Combine rows from `SalesPerson`, `Company`, `Orders` using a `JOIN ... ON ...` matching their key columns.",
+          "In your `WHERE` clause, filter using `IN (...)`. Use `DISTINCT` to eliminate duplicate values from the result. Expected output columns: `name`."
+        ]
       },
       {
         "id": "lc-176",
         "title": "Second Highest Salary",
         "type": "coding",
         "difficulty": "Medium",
-        "description": "Write an SQL query to find the second highest distinct salary from the `Employee` table. If there is no second highest salary, return `null`.",
+        "description": "Write an SQL query to find the second highest distinct salary from the `Employee` table. If there is no second highest salary, return `null`.\n\n**Expected Output Alias:** Name the computed column(s) as `SecondHighestSalary`.",
         "schema": [
           {
             "name": "Employee",
@@ -676,7 +736,11 @@
             "seedSql": "CREATE TABLE Employee (\n  id INT PRIMARY KEY,\n  salary INT\n);\nINSERT INTO Employee VALUES (1, 100);\nINSERT INTO Employee VALUES (2, 200);\nINSERT INTO Employee VALUES (3, 300);"
           }
         ],
-        "explanation": "Retrieves the second highest distinct salary value using LIMIT 1 OFFSET 1 ordered by salary DESC inside a scalar subquery. If there is no second highest salary, SQL naturally evaluates the scalar subquery output as NULL."
+        "explanation": "Retrieves the second highest distinct salary value using LIMIT 1 OFFSET 1 ordered by salary DESC inside a scalar subquery. If there is no second highest salary, SQL naturally evaluates the scalar subquery output as NULL.",
+        "hints": [
+          "Use a nested subquery inside your `WHERE`, `FROM`, or `SELECT` clause on `Employee`.",
+          "Use `DISTINCT` to eliminate duplicate values from the result. Sort the final output with `ORDER BY` (descending (`DESC`)) and restrict rows with `LIMIT`. Expected output columns: `SecondHighestSalary`."
+        ]
       }
     ]
   }

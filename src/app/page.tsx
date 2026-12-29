@@ -1,43 +1,116 @@
-"use client";
+'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-
-import { Sparkles, Sun, Moon, Database, HelpCircle, AlertTriangle, ArrowRight, CheckCircle2, BookOpen, Menu, AlertCircle, FileText, FileCode } from 'lucide-react';
-import { problems } from '../data/problems';
-import { 
-  getSqlLib, 
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import {
+  BarChart3,
+  ListChecks,
+  Sun,
+  Moon,
+  Database,
+  HelpCircle,
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  BookOpen,
+  Menu,
+  AlertCircle,
+  FileText,
+  FileCode,
+  Flame,
+  ChevronLeft,
+  ChevronRight,
+  Bookmark,
+  CalendarDays,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Network,
+  Home as HomeIcon,
+  Layers,
+  Cloud,
+  CloudOff,
+  RefreshCw,
+  LogIn,
+} from 'lucide-react';
+import { problems, problemMetaMap, COURSE_STATS } from '../data/problems';
+import { sdLessons } from '../data/systemDesign';
+import {
+  getSqlLib,
   createDatabase,
-  executeQuery, 
-  evaluateSubmission, 
-  fetchSeedTables, 
-  QueryResult, 
-  EvaluationResult 
+  executeQuery,
+  evaluateSubmission,
+  fetchSeedTables,
+  fetchExpectedPreview,
+  QueryResult,
+  EvaluationResult,
 } from '../utils/dbEngine';
+import { useProgress } from '../hooks/useProgress';
+import { useSystemDesignProgress } from '../hooks/useSystemDesignProgress';
+import { useAuthSync } from '../hooks/useAuthSync';
 import Sidebar from '../components/Sidebar';
 import SchemaViewer from '../components/SchemaViewer';
 import SqlEditor from '../components/SqlEditor';
 import ResultsPanel from '../components/ResultsPanel';
 import PdfViewer from '../components/PdfViewer';
-import ErdViewer from '../components/ErdViewer';
+import MarkdownRenderer, { parseInlineCode } from '../components/MarkdownRenderer';
+import ProblemDescription from '../components/ProblemDescription';
+import ProgressModal from '../components/ProgressModal';
+import StudyPlanView from '../components/StudyPlanView';
+import SystemDesignService from '../components/SystemDesignService';
+import PlatformHome from '../components/PlatformHome';
+import AuthModal from '../components/AuthModal';
 
 export default function Home() {
-  const [activeView, setActiveView] = useState<'sql' | 'notes' | 'cheatsheet' | 'queries50'>('sql');
-  const handleSelectView = (view: 'sql' | 'notes' | 'cheatsheet' | 'queries50') => {
-    setActiveView(view);
-    localStorage.setItem('dbmsquest-active-view', view);
-  };
-  const [currentProblemId, setCurrentProblemId] = useState<string>(problems[0].id);
-  const [userCodes, setUserCodes] = useState<{ [problemId: string]: string }>({});
-  const [solvedProblems, setSolvedProblems] = useState<string[]>([]);
+  const {
+    hydrated: dbmsHydrated,
+    activeView,
+    selectView,
+    currentProblemId,
+    selectProblem,
+    solvedSet,
+    attemptedSet,
+    bookmarkedSet,
+    userCodes,
+    setProblemCode,
+    markSolved,
+    unmarkSolved,
+    toggleSolved,
+    markAttempted,
+    toggleBookmark,
+    exportProgress,
+    importProgress,
+    resetProgress,
+    snapshot: dbmsSnapshot,
+    applySnapshot: applyDbmsSnapshot,
+    stats,
+  } = useProgress();
+
+  const sdProgress = useSystemDesignProgress();
+  const authSync = useAuthSync({
+    dbmsHydrated,
+    sdHydrated: sdProgress.hydrated,
+    dbmsSnapshot,
+    sdSnapshot: sdProgress.snapshot,
+    applyDbmsSnapshot,
+    applySdSnapshot: sdProgress.applySnapshot,
+  });
+
+  const [sdLaunchSubView, setSdLaunchSubView] = useState<'lessons' | 'plan'>('lessons');
+  const [sdLaunchVersion, setSdLaunchVersion] = useState<number>(0);
+
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
-  
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
+  const [isProgressModalOpen, setIsProgressModalOpen] = useState<boolean>(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
+  const [resetVersion, setResetVersion] = useState<number>(0);
+
   const [isDbLoaded, setIsDbLoaded] = useState(false);
   const [dbError, setDbError] = useState<string | null>(null);
-  
+
   const [seedTables, setSeedTables] = useState<{ [tableName: string]: QueryResult }>({});
+  const [expectedPreview, setExpectedPreview] = useState<QueryResult | null>(null);
   const [loadingTables, setLoadingTables] = useState(false);
-  
+
   const [runResult, setRunResult] = useState<QueryResult | null>(null);
   const [submissionResult, setSubmissionResult] = useState<EvaluationResult | null>(null);
   const [activeTab, setActiveTab] = useState<'input' | 'output' | 'tests'>('input');
@@ -45,32 +118,129 @@ export default function Home() {
 
   // Resizing and Splitting states
   const [colSplitPercent, setColSplitPercent] = useState<number>(45);
-  const [leftRowSplitPercent, setLeftRowSplitPercent] = useState<number>(55);
+  const [leftRowSplitPercent, setLeftRowSplitPercent] = useState<number>(58);
   const [rightRowSplitPercent, setRightRowSplitPercent] = useState<number>(50);
-  const [sidebarWidth, setSidebarWidth] = useState<number>(280);
+  const [sidebarWidth, setSidebarWidth] = useState<number>(300);
 
-  // Initialize sidebar width from localStorage on mount
-  useEffect(() => {
-    const saved = localStorage.getItem('dbmsquest-sidebar-width') || localStorage.getItem('sqlquest-sidebar-width');
-    if (saved) {
-      const timer = setTimeout(() => {
-        setSidebarWidth(parseInt(saved, 10));
-      }, 0);
-      return () => clearTimeout(timer);
-    }
-  }, []);
-
-  const handleSidebarWidthChange = (newWidth: number) => {
-    setSidebarWidth(newWidth);
-    localStorage.setItem('dbmsquest-sidebar-width', newWidth.toString());
-  };
-
-  // References to track element dimensions during drag resizing
   const containerRef = useRef<HTMLDivElement>(null);
   const leftColRef = useRef<HTMLDivElement>(null);
   const rightColRef = useRef<HTMLDivElement>(null);
 
-  // Column drag split (horizontal)
+  const activeMeta = problemMetaMap.get(currentProblemId);
+  const activeProblem = activeMeta?.problem || problems[0];
+  const activeGlobalIndex = activeMeta?.globalIndex ?? 0;
+
+  // Initialize sidebar width & theme from localStorage on mount
+  useEffect(() => {
+    const savedWidth =
+      localStorage.getItem('dbmsquest-sidebar-width') ||
+      localStorage.getItem('sqlquest-sidebar-width');
+    const savedCollapsed = localStorage.getItem('dbmsquest-sidebar-collapsed');
+    const savedTheme = (localStorage.getItem('dbmsquest-theme') ||
+      localStorage.getItem('sqlquest-theme') ||
+      localStorage.getItem('leetdbms-theme') ||
+      localStorage.getItem('leetsql-theme') ||
+      'dark') as 'dark' | 'light';
+
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    queueMicrotask(() => {
+      if (savedWidth) {
+        const parsed = parseInt(savedWidth, 10);
+        if (!Number.isNaN(parsed) && parsed >= 240 && parsed <= 520) {
+          setSidebarWidth(parsed);
+        }
+      }
+      if (savedCollapsed === 'true') {
+        setIsSidebarCollapsed(true);
+      }
+      setTheme(savedTheme);
+    });
+  }, []);
+
+  const handleSidebarWidthChange = useCallback((newWidth: number) => {
+    setSidebarWidth(newWidth);
+    try {
+      localStorage.setItem('dbmsquest-sidebar-width', String(newWidth));
+    } catch {}
+  }, []);
+
+  const toggleDesktopSidebar = useCallback(() => {
+    setIsSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('dbmsquest-sidebar-collapsed', String(next));
+      } catch {}
+      return next;
+    });
+  }, []);
+
+  const handleCloseSidebar = useCallback(() => {
+    setIsSidebarOpen(false);
+    if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+      setIsSidebarCollapsed(true);
+      try {
+        localStorage.setItem('dbmsquest-sidebar-collapsed', 'true');
+      } catch {}
+    }
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('dbmsquest-theme', next);
+      } catch {}
+      return next;
+    });
+  }, []);
+
+  // Pre-load SQL WASM engine
+  useEffect(() => {
+    getSqlLib()
+      .then(() => setIsDbLoaded(true))
+      .catch((err) => {
+        console.error(err);
+        setDbError(err.message || 'Could not load database engine.');
+      });
+  }, []);
+
+  // Fetch seed tables & live expected preview when current coding problem changes
+  useEffect(() => {
+    let active = true;
+    async function loadData() {
+      if (activeProblem.type !== 'coding') {
+        await Promise.resolve();
+        if (active) {
+          setSeedTables({});
+          setExpectedPreview(null);
+        }
+        return;
+      }
+      setLoadingTables(true);
+      try {
+        await getSqlLib();
+        const [tables, preview] = await Promise.all([
+          fetchSeedTables(activeProblem),
+          fetchExpectedPreview(activeProblem),
+        ]);
+        if (active) {
+          setSeedTables(tables);
+          setExpectedPreview(preview);
+        }
+      } catch (err) {
+        console.error('Failed to seed tables', err);
+      } finally {
+        if (active) setLoadingTables(false);
+      }
+    }
+    loadData();
+    return () => {
+      active = false;
+    };
+  }, [activeProblem]);
+
+  // Drag resizers
   const startColResize = (e: React.MouseEvent) => {
     e.preventDefault();
     const startX = e.clientX;
@@ -78,11 +248,10 @@ export default function Home() {
     if (!container) return;
     const containerWidth = container.getBoundingClientRect().width;
     const startWidthPercent = colSplitPercent;
-    
+
     const onMouseMove = (moveEvent: MouseEvent) => {
       const deltaX = moveEvent.clientX - startX;
-      const newPercent = startWidthPercent + (deltaX / containerWidth) * 100;
-      setColSplitPercent(Math.max(20, Math.min(80, newPercent)));
+      setColSplitPercent(Math.max(25, Math.min(75, startWidthPercent + (deltaX / containerWidth) * 100)));
     };
     const onMouseUp = () => {
       document.removeEventListener('mousemove', onMouseMove);
@@ -94,7 +263,6 @@ export default function Home() {
     document.body.classList.add('select-none', 'cursor-col-resize');
   };
 
-  // Left column drag split (vertical)
   const startLeftRowResize = (e: React.MouseEvent) => {
     e.preventDefault();
     const startY = e.clientY;
@@ -102,11 +270,10 @@ export default function Home() {
     if (!column) return;
     const columnHeight = column.getBoundingClientRect().height;
     const startHeightPercent = leftRowSplitPercent;
-    
+
     const onMouseMove = (moveEvent: MouseEvent) => {
       const deltaY = moveEvent.clientY - startY;
-      const newPercent = startHeightPercent + (deltaY / columnHeight) * 100;
-      setLeftRowSplitPercent(Math.max(20, Math.min(80, newPercent)));
+      setLeftRowSplitPercent(Math.max(25, Math.min(80, startHeightPercent + (deltaY / columnHeight) * 100)));
     };
     const onMouseUp = () => {
       document.removeEventListener('mousemove', onMouseMove);
@@ -118,7 +285,6 @@ export default function Home() {
     document.body.classList.add('select-none', 'cursor-row-resize');
   };
 
-  // Right column drag split (vertical)
   const startRightRowResize = (e: React.MouseEvent) => {
     e.preventDefault();
     const startY = e.clientY;
@@ -126,11 +292,10 @@ export default function Home() {
     if (!column) return;
     const columnHeight = column.getBoundingClientRect().height;
     const startHeightPercent = rightRowSplitPercent;
-    
+
     const onMouseMove = (moveEvent: MouseEvent) => {
       const deltaY = moveEvent.clientY - startY;
-      const newPercent = startHeightPercent + (deltaY / columnHeight) * 100;
-      setRightRowSplitPercent(Math.max(20, Math.min(80, newPercent)));
+      setRightRowSplitPercent(Math.max(25, Math.min(80, startHeightPercent + (deltaY / columnHeight) * 100)));
     };
     const onMouseUp = () => {
       document.removeEventListener('mousemove', onMouseMove);
@@ -142,605 +307,303 @@ export default function Home() {
     document.body.classList.add('select-none', 'cursor-row-resize');
   };
 
-
-
-  const activeProblem = problems.find(p => p.id === currentProblemId) || problems[0];
-
-  // 1. Initialize Theme
-  useEffect(() => {
-    const savedTheme = (localStorage.getItem('dbmsquest-theme') || localStorage.getItem('sqlquest-theme') || localStorage.getItem('leetdbms-theme') || localStorage.getItem('leetsql-theme')) as 'dark' | 'light' || 'dark';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    
-    const timer = setTimeout(() => {
-      setTheme(savedTheme);
-    }, 0);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const toggleTheme = () => {
-    const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(nextTheme);
-    document.documentElement.setAttribute('data-theme', nextTheme);
-    localStorage.setItem('dbmsquest-theme', nextTheme);
-  };
-
-  // 2. Load progress from localStorage
-  useEffect(() => {
-    const solved = localStorage.getItem('dbmsquest-solved') || localStorage.getItem('sqlquest-solved') || localStorage.getItem('leetdbms-solved') || localStorage.getItem('leetsql-solved');
-    const savedCodes = localStorage.getItem('dbmsquest-codes') || localStorage.getItem('sqlquest-codes') || localStorage.getItem('leetdbms-codes') || localStorage.getItem('leetsql-codes');
-    const savedProblemId = localStorage.getItem('dbmsquest-current-problem') || localStorage.getItem('sqlquest-current-problem');
-    const savedView = localStorage.getItem('dbmsquest-active-view') || localStorage.getItem('sqlquest-active-view');
-    
-    const timer = setTimeout(() => {
-      if (solved) {
-        setSolvedProblems(JSON.parse(solved));
-      }
-      if (savedCodes) {
-        setUserCodes(JSON.parse(savedCodes));
-      }
-      if (savedProblemId) {
-        const exists = problems.some(p => p.id === savedProblemId);
-        if (exists) {
-          setCurrentProblemId(savedProblemId);
-        }
-      }
-      if (savedView) {
-        if (['sql', 'notes', 'cheatsheet', 'queries50'].includes(savedView)) {
-          setActiveView(savedView as 'sql' | 'notes' | 'cheatsheet' | 'queries50');
-        }
-      }
-    }, 0);
-    
-    return () => clearTimeout(timer);
-  }, []);
-
-  // 3. Pre-load SQL WASM engine
-  useEffect(() => {
-    getSqlLib()
-      .then(() => setIsDbLoaded(true))
-      .catch((err) => {
-        console.error(err);
-        setDbError(err.message || "Could not load database engine.");
-      });
-  }, []);
-
-  // 4. Fetch seed tables when current problem changes (only for coding problems)
-  useEffect(() => {
-    let active = true;
-    async function loadData() {
-      if (activeProblem.type !== 'coding') {
-        await Promise.resolve();
-        if (active) {
-          setSeedTables({});
-        }
-        return;
-      }
-      setLoadingTables(true);
-      try {
-        await getSqlLib();
-        const tables = await fetchSeedTables(activeProblem);
-        if (active) {
-          setSeedTables(tables);
-        }
-      } catch (err) {
-        console.error("Failed to seed tables", err);
-      } finally {
-        if (active) setLoadingTables(false);
-      }
-    }
-    loadData();
-    return () => { active = false; };
-  }, [activeProblem]);
-
-  // Code getter/setter
   const currentCode = userCodes[currentProblemId] ?? activeProblem.defaultCode ?? '';
-  
-  const handleCodeChange = (newCode: string) => {
-    const nextCodes = { ...userCodes, [currentProblemId]: newCode };
-    setUserCodes(nextCodes);
-    localStorage.setItem('dbmsquest-codes', JSON.stringify(nextCodes));
-  };
 
-  const handleResetCode = () => {
-    handleCodeChange(activeProblem.defaultCode ?? '');
+  const handleCodeChange = useCallback(
+    (newCode: string) => {
+      setProblemCode(currentProblemId, newCode);
+    },
+    [currentProblemId, setProblemCode]
+  );
+
+  const handleResetCode = useCallback(() => {
+    setProblemCode(currentProblemId, activeProblem.defaultCode ?? '');
     setRunResult(null);
     setSubmissionResult(null);
     setActiveTab('input');
-  };
+  }, [currentProblemId, activeProblem.defaultCode, setProblemCode]);
 
-  // Run Code logic
-  const handleRunCode = async () => {
+  const handleSelectProblem = useCallback(
+    (id: string) => {
+      selectProblem(id);
+      selectView('sql');
+      setIsSidebarOpen(false);
+      setRunResult(null);
+      setSubmissionResult(null);
+      setActiveTab('input');
+    },
+    [selectProblem, selectView]
+  );
+
+  const handleRunCode = useCallback(async () => {
     if (!isDbLoaded) return;
     setIsEvaluating(true);
     setActiveTab('output');
-    
+    markAttempted(currentProblemId);
+
     try {
       const sqlLib = await getSqlLib();
       const db = createDatabase(sqlLib);
-      
-      // Seed database
-      if (activeProblem.seedSql) {
-        db.run(activeProblem.seedSql);
+      try {
+        if (activeProblem.seedSql && activeProblem.seedSql.trim()) {
+          db.run(activeProblem.seedSql);
+        }
+        const result = executeQuery(db, currentCode);
+        setRunResult(result);
+      } finally {
+        db.close();
       }
-      
-      // Run query
-      const result = executeQuery(db, currentCode);
-      setRunResult(result);
-      db.close();
     } catch (e) {
       const errorMsg = e instanceof Error ? e.message : String(e);
-      setRunResult({
-        columns: [],
-        rows: [],
-        error: errorMsg
-      });
+      setRunResult({ columns: [], rows: [], error: errorMsg });
     } finally {
       setIsEvaluating(false);
     }
-  };
+  }, [isDbLoaded, activeProblem.seedSql, currentCode, currentProblemId, markAttempted]);
 
-  // Submit Code logic
-  const handleSubmitCode = async () => {
+  const handleSubmitCode = useCallback(async () => {
     if (!isDbLoaded) return;
     setIsEvaluating(true);
     setActiveTab('tests');
-    
+    markAttempted(currentProblemId);
+
     try {
       const evaluation = await evaluateSubmission(activeProblem, currentCode);
       setSubmissionResult(evaluation);
-      
       if (evaluation.success) {
-        // Add to solved list
-        markProblemSolved(currentProblemId);
+        markSolved(currentProblemId);
       }
     } catch (e) {
       console.error(e);
     } finally {
       setIsEvaluating(false);
     }
-  };
+  }, [isDbLoaded, activeProblem, currentCode, currentProblemId, markAttempted, markSolved]);
 
+  const hasPrevLesson = activeGlobalIndex > 0;
+  const hasNextLesson = activeGlobalIndex < problems.length - 1;
 
-
-  // Theory completion handler
-  const handleCompleteTheory = () => {
-    markProblemSolved(currentProblemId);
-  };
-
-  const markProblemSolved = (problemId: string) => {
-    if (!solvedProblems.includes(problemId)) {
-      const nextSolved = [...solvedProblems, problemId];
-      setSolvedProblems(nextSolved);
-      localStorage.setItem('dbmsquest-solved', JSON.stringify(nextSolved));
+  const handlePrevLesson = useCallback(() => {
+    if (activeGlobalIndex > 0) {
+      handleSelectProblem(problems[activeGlobalIndex - 1].id);
     }
-  };
+  }, [activeGlobalIndex, handleSelectProblem]);
 
-  const handleToggleSolve = (problemId: string) => {
-    if (solvedProblems.includes(problemId)) {
-      const nextSolved = solvedProblems.filter(id => id !== problemId);
-      setSolvedProblems(nextSolved);
-      localStorage.setItem('dbmsquest-solved', JSON.stringify(nextSolved));
-    } else {
-      const nextSolved = [...solvedProblems, problemId];
-      setSolvedProblems(nextSolved);
-      localStorage.setItem('dbmsquest-solved', JSON.stringify(nextSolved));
+  const handleNextLesson = useCallback(() => {
+    if (activeGlobalIndex < problems.length - 1) {
+      handleSelectProblem(problems[activeGlobalIndex + 1].id);
     }
-  };
+  }, [activeGlobalIndex, handleSelectProblem]);
 
-  const handleUncompleteProblem = (problemId: string) => {
-    const nextSolved = solvedProblems.filter(id => id !== problemId);
-    setSolvedProblems(nextSolved);
-    localStorage.setItem('dbmsquest-solved', JSON.stringify(nextSolved));
-  };
+  const handleUseSolution = useCallback(
+    (sql: string) => {
+      setProblemCode(currentProblemId, sql);
+    },
+    [currentProblemId, setProblemCode]
+  );
 
-  const handleSelectProblem = (id: string) => {
-    setCurrentProblemId(id);
-    localStorage.setItem('dbmsquest-current-problem', id);
-    setIsSidebarOpen(false); // Close sidebar drawer on mobile
-    
-    // Reset coding states
+  const handleResetAllProgress = useCallback(() => {
+    resetProgress();
     setRunResult(null);
     setSubmissionResult(null);
     setActiveTab('input');
-  };  
-
-  const handleNextLesson = () => {
-    const currentIndex = problems.findIndex(p => p.id === currentProblemId);
-    if (currentIndex !== -1 && currentIndex < problems.length - 1) {
-      const nextProblem = problems[currentIndex + 1];
-      handleSelectProblem(nextProblem.id);
-    }
-  };
-
-  // Check if there is a next lesson
-  const hasNextLesson = () => {
-    const currentIndex = problems.findIndex(p => p.id === currentProblemId);
-    return currentIndex !== -1 && currentIndex < problems.length - 1;
-  };
-
-  // Description Parser & formatter (simple but highly styled markdown subset)
-  const parseInlineCode = (text: string): React.ReactNode[] => {
-    // Regex matches `code`, **bold**, $math$, *italic*, or _italic_ (excluding prices starting with a digit)
-    const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*|\$[^$0-9][^$]*?\$|\*[^*]+\*|_[^_]+_)/);
-    return parts.map((part, idx) => {
-      if (part.startsWith('`') && part.endsWith('`')) {
-        return (
-          <code 
-            key={idx} 
-            className="bg-slate-950 border border-slate-800 text-cyan-400 px-1.5 py-0.5 rounded font-mono text-[11px] font-semibold whitespace-nowrap"
-          >
-            {part.slice(1, -1)}
-          </code>
-        );
-      }
-      if (part.startsWith('**') && part.endsWith('**')) {
-        return (
-          <strong key={idx} className="font-bold text-slate-200">
-            {part.slice(2, -2)}
-          </strong>
-        );
-      }
-      if (part.startsWith('$') && part.endsWith('$')) {
-        const mathContent = part.slice(1, -1);
-        const formatted = mathContent
-          .replace(/\\rightarrow/g, '→')
-          .replace(/\\cap/g, '∩')
-          .replace(/\\emptyset/g, '∅')
-          .replace(/\\subseteq/g, '⊆')
-          .replace(/\\log/g, 'log')
-          .replace(/\\/g, ''); // strip out any raw backslashes
-        return (
-          <span 
-            key={idx} 
-            className="font-serif italic text-cyan-300 font-semibold px-1 py-0.5 bg-slate-950/60 border border-slate-900 rounded mx-0.5 text-xs whitespace-nowrap"
-          >
-            {formatted}
-          </span>
-        );
-      }
-      if (part.startsWith('*') && part.endsWith('*') && !part.startsWith('**')) {
-        return (
-          <em key={idx} className="italic text-slate-300 font-medium">
-            {part.slice(1, -1)}
-          </em>
-        );
-      }
-      if (part.startsWith('_') && part.endsWith('_') && !part.startsWith('__')) {
-        return (
-          <em key={idx} className="italic text-slate-300 font-medium">
-            {part.slice(1, -1)}
-          </em>
-        );
-      }
-      return part;
+    setResetVersion((v) => v + 1);
+    // Sync cleared DBMS progress to cloud immediately if signed in
+    authSync.syncNow({
+      dbms: {
+        solvedProblems: [],
+        solvedAt: {},
+        attemptedProblems: [],
+        bookmarkedProblems: [],
+        activityDates: [],
+        userCodes: {},
+        currentProblemId: problems[0].id,
+      },
+      systemDesign: sdProgress.snapshot,
     });
-  };
+  }, [resetProgress, authSync, sdProgress.snapshot]);
 
-  const renderDescription = (desc: string) => {
-    const lines = desc.split('\n');
-    const elements: React.ReactNode[] = [];
-    let currentTableHeaders: string[] | null = null;
-    let currentTableRows: string[][] = [];
-    let isInsideTable = false;
-    let isInsideCodeBlock = false;
-    let codeBlockContent: string[] = [];
-    let codeBlockLang = '';
-    let isInsideDetails = false;
-    let detailsContentLines: string[] = [];
-    let detailsSummary = '';
+  const handleAfterSdReset = useCallback(() => {
+    authSync.syncNow({
+      dbms: dbmsSnapshot,
+      systemDesign: {
+        solvedIds: [],
+        bookmarkedIds: [],
+        activityDates: [],
+        currentLessonId: sdLessons[0].id,
+      },
+    });
+  }, [authSync, dbmsSnapshot]);
 
-    const renderAccumulatedTable = (key: string | number) => {
-      if (!isInsideTable) return null;
-      isInsideTable = false;
-      const headers = currentTableHeaders;
-      const rows = currentTableRows;
-      currentTableHeaders = null;
-      currentTableRows = [];
+  const handleOpenDbms = useCallback(
+    (subView: 'sql' | 'plan' | 'notes' | 'cheatsheet' | 'queries50' = 'sql') => {
+      selectView(subView);
+    },
+    [selectView]
+  );
 
-      return (
-        <div key={key} className="overflow-x-auto border border-slate-800 rounded my-4 max-w-full">
-          <table className="w-full border-collapse text-sm text-left">
-            {headers && (
-              <thead>
-                <tr className="bg-slate-950/60 border-b border-slate-800">
-                  {headers.map((h, i) => (
-                    <th key={i} className="text-cyan-400 p-2.5 font-semibold font-sans">{parseInlineCode(h)}</th>
-                  ))}
-                </tr>
-              </thead>
-            )}
-            <tbody>
-              {rows.map((row, rIdx) => (
-                <tr key={rIdx} className="hover:bg-slate-800/10 border-b border-slate-900/60 last:border-b-0">
-                  {row.map((val, cIdx) => (
-                    <td key={cIdx} className="p-2.5 text-slate-300 leading-relaxed font-sans">
-                      {parseInlineCode(val)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      );
-    };
+  const handleOpenSystemDesign = useCallback(
+    (subView: 'lessons' | 'plan' = 'lessons') => {
+      setSdLaunchSubView(subView);
+      setSdLaunchVersion((v) => v + 1);
+      selectView('system-design');
+    },
+    [selectView]
+  );
 
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      const trimmed = line.trim();
+  const handleOpenSdLesson = useCallback(
+    (lessonId: string) => {
+      sdProgress.selectLesson(lessonId);
+      setSdLaunchSubView('lessons');
+      setSdLaunchVersion((v) => v + 1);
+      selectView('system-design');
+    },
+    [sdProgress, selectView]
+  );
 
-      // Check code block markers first
-      if (trimmed.startsWith('```')) {
-        if (isInsideTable) {
-          elements.push(renderAccumulatedTable(`table-pre-code-${i}`));
-        }
+  const isSolved = solvedSet.has(activeProblem.id);
+  const isBookmarked = bookmarkedSet.has(activeProblem.id);
+  const isDbmsView =
+    activeView === 'sql' ||
+    activeView === 'plan' ||
+    activeView === 'notes' ||
+    activeView === 'cheatsheet' ||
+    activeView === 'queries50';
 
-        if (isInsideCodeBlock) {
-          // Close code block
-          isInsideCodeBlock = false;
-          if (codeBlockLang.startsWith('erd-')) {
-            const erdType = codeBlockLang.slice(4) as 'basic' | 'strong-weak' | 'attributes' | 'relationships';
-            elements.push(<ErdViewer key={`erd-${i}`} type={erdType} />);
-          } else {
-            const codeText = codeBlockContent.join('\n');
-            elements.push(
-              <pre key={`code-${i}`} className="bg-slate-950/80 border border-slate-800/80 rounded-lg p-4 font-mono text-sm text-cyan-400 my-4 overflow-x-auto select-text leading-relaxed">
-                <code>{codeText}</code>
-              </pre>
-            );
-          }
-          codeBlockContent = [];
-          codeBlockLang = '';
-        } else {
-          // Open code block
-          isInsideCodeBlock = true;
-          codeBlockLang = trimmed.slice(3).trim();
-        }
-        continue;
-      }
-
-      if (isInsideCodeBlock) {
-        codeBlockContent.push(line);
-        continue;
-      }
-
-      // Check details / summary blocks
-      if (trimmed.match(/^<details\b[^>]*>/i)) {
-        isInsideDetails = true;
-        detailsContentLines = [];
-        detailsSummary = '';
-        continue;
-      }
-
-      if (isInsideDetails) {
-        const summaryMatch = trimmed.match(/^<summary\b[^>]*>(.*?)<\/summary>/i);
-        if (summaryMatch) {
-          detailsSummary = summaryMatch[1];
-          continue;
-        }
-        if (trimmed.match(/^<\/details>/i)) {
-          isInsideDetails = false;
-          const subElements = renderDescription(detailsContentLines.join('\n'));
-          elements.push(
-            <details key={`details-${i}`} className="bg-slate-950/40 border border-slate-800/80 rounded-lg p-3.5 my-4 select-text group">
-              <summary className="font-semibold text-xs text-cyan-400 cursor-pointer select-none hover:text-cyan-300 transition-colors list-none [&::-webkit-details-marker]:hidden flex items-center gap-1.5 outline-none">
-                <span className="text-[9px] text-slate-500 group-open:rotate-90 transition-transform duration-200">▶</span>
-                <span>{detailsSummary || 'Reveal Answer'}</span>
-              </summary>
-              <div className="mt-3.5 pl-3.5 border-l-2 border-slate-800/80 text-sm text-slate-300 leading-relaxed flex flex-col gap-2.5">
-                {subElements}
-              </div>
-            </details>
-          );
-          continue;
-        }
-        detailsContentLines.push(line);
-        continue;
-      }
-
-      // Check table rows
-      if (trimmed.startsWith('|')) {
-        isInsideTable = true;
-        if (trimmed.includes(':---') || trimmed.match(/^\|[\s:|\-]+$/)) {
-          continue;
-        }
-        const cells = line.split('|').map(c => c.trim());
-        if (cells[0] === '') cells.shift();
-        if (cells[cells.length - 1] === '') cells.pop();
-
-        if (!currentTableHeaders) {
-          currentTableHeaders = cells;
-        } else {
-          currentTableRows.push(cells);
-        }
-      } else {
-        if (isInsideTable) {
-          elements.push(renderAccumulatedTable(`table-${i}`));
-        }
-
-        if (trimmed === '') {
-          elements.push(<div key={i} className="h-3" />);
-          continue;
-        }
-
-        if (trimmed === '---' || trimmed === '***') {
-          elements.push(<hr key={i} className="my-5 border-slate-800" />);
-          continue;
-        }
-
-        if (trimmed.startsWith('#### ')) {
-          elements.push(
-            <h5 key={i} className="mt-4 mb-2 text-slate-200 text-sm font-semibold tracking-wide pb-0.5">
-              {parseInlineCode(trimmed.slice(5))}
-            </h5>
-          );
-        } else if (trimmed.startsWith('### ')) {
-          elements.push(
-            <h4 key={i} className="mt-5 mb-2.5 text-slate-200 text-base font-semibold tracking-wide border-b border-slate-800/40 pb-1">
-              {parseInlineCode(trimmed.slice(4))}
-            </h4>
-          );
-        } else if (trimmed.startsWith('## ')) {
-          elements.push(
-            <h3 key={i} className="mt-6 mb-3 text-slate-100 text-lg font-bold tracking-tight border-b border-slate-800 pb-1.5">
-              {parseInlineCode(trimmed.slice(3))}
-            </h3>
-          );
-        } else if (trimmed.startsWith('# ')) {
-          elements.push(
-            <h2 key={i} className="mt-8 mb-4 text-slate-100 text-xl font-extrabold tracking-tight border-b border-slate-800 pb-2">
-              {parseInlineCode(trimmed.slice(2))}
-            </h2>
-          );
-        } else if (trimmed.startsWith('**') && trimmed.endsWith('**')) {
-          elements.push(
-            <h4 key={i} className="mt-4 mb-2 text-slate-200 text-sm font-semibold uppercase tracking-wider text-cyan-400">
-              {parseInlineCode(trimmed.slice(2, -2))}
-            </h4>
-          );
-        } else if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-          elements.push(
-            <li key={i} className="ml-4 mb-1.5 text-slate-400 text-sm list-disc leading-relaxed pl-1.5">
-              {parseInlineCode(trimmed.slice(2).trim())}
-            </li>
-          );
-        } else if (trimmed.match(/^\d+\.\s/)) {
-          const match = trimmed.match(/^(\d+)\.\s(.*)/);
-          const num = match ? match[1] : '1';
-          const content = match ? match[2] : trimmed;
-          elements.push(
-            <div key={i} className="ml-2 mb-2 text-slate-400 text-sm leading-relaxed flex items-start gap-2">
-              <span className="text-cyan-500 font-semibold font-mono">{num}.</span>
-              <span className="flex-1">{parseInlineCode(content)}</span>
-            </div>
-          );
-        } else if (trimmed.match(/^[a-zA-Z]\.\s/)) {
-          const match = trimmed.match(/^([a-zA-Z])\.\s(.*)/);
-          const char = match ? match[1] : 'a';
-          const content = match ? match[2] : trimmed;
-          elements.push(
-            <div key={i} className="ml-6 mb-1.5 text-slate-400 text-sm leading-relaxed flex items-start gap-2">
-              <span className="text-slate-500 font-semibold font-mono">{char}.</span>
-              <span className="flex-1">{parseInlineCode(content)}</span>
-            </div>
-          );
-        } else if (trimmed.match(/^[ivxIVX]+\.\s/)) {
-          const match = trimmed.match(/^([ivxIVX]+)\.\s(.*)/);
-          const roman = match ? match[1] : 'i';
-          const content = match ? match[2] : trimmed;
-          elements.push(
-            <div key={i} className="ml-10 mb-1.5 text-slate-500 text-sm leading-relaxed flex items-start gap-2">
-              <span className="text-slate-600 font-mono">{roman}.</span>
-              <span className="flex-1">{parseInlineCode(content)}</span>
-            </div>
-          );
-        } else {
-          elements.push(
-            <p key={i} className="mb-3 text-slate-400 text-sm leading-relaxed">
-              {parseInlineCode(trimmed)}
-            </p>
-          );
-        }
-      }
-    }
-
-    if (isInsideTable) {
-      elements.push(renderAccumulatedTable(`table-end`));
-    }
-
-    if (isInsideCodeBlock && codeBlockContent.length > 0) {
-      elements.push(
-        <pre key="code-end" className="bg-slate-950/80 border border-slate-800/80 rounded-lg p-4 font-mono text-sm text-cyan-400 my-4 overflow-x-auto select-text leading-relaxed">
-          <code>{codeBlockContent.join('\n')}</code>
-        </pre>
-      );
-    }
-
-    return elements;
-  };
+  const combinedTotalLessons = stats.totalLessons + sdProgress.stats.totalLessons;
+  const combinedSolvedLessons = stats.solvedTotal + sdProgress.stats.solvedTotal;
+  const combinedPercent =
+    combinedTotalLessons > 0
+      ? Math.round((combinedSolvedLessons / combinedTotalLessons) * 100)
+      : 0;
+  const combinedStreak = Math.max(stats.currentStreak, sdProgress.stats.currentStreak);
 
   return (
-    <div className="grid grid-rows-[56px_1fr] h-screen w-screen bg-slate-950 text-slate-100 overflow-hidden font-sans select-none animate-theme">
-      {/* Top Navbar */}
-      <header className="flex items-center justify-between px-4 sm:px-6 bg-slate-900 border-b border-slate-800 z-10 select-none">
-        {/* Logo & Toggle */}
-        <div className="flex items-center gap-2.5">
-          {activeView === 'sql' && (
-            <button
-              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="p-1.5 rounded bg-slate-950 border border-slate-800 hover:border-slate-700 text-slate-300 lg:hidden cursor-pointer"
-              title="Toggle Syllabus Sidebar"
-            >
-              <Menu size={16} />
-            </button>
-          )}
-          <h1 className="flex items-center gap-2 text-base font-bold tracking-tight text-slate-100">
-            <Database size={18} className="text-cyan-400" />
-            <span>DBMS<span className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">Quest</span></span>
-          </h1>
-        </div>
+    <div className="grid grid-rows-[56px_1fr] h-screen w-screen bg-slate-950 text-slate-100 overflow-hidden font-sans select-none">
+      {/* Unified Platform Top Navbar */}
+      <header className="flex items-center justify-between px-4 sm:px-6 bg-slate-900 border-b border-slate-800 z-20 select-none gap-2">
+        {/* Platform Brand Logo (Click returns to Home Dashboard) */}
+        <button
+          type="button"
+          onClick={() => selectView('home')}
+          className="flex items-center gap-2 text-base font-bold tracking-tight text-slate-100 hover:opacity-90 cursor-pointer shrink-0"
+          title="Back to DevQuest Home"
+        >
+          <Layers size={18} className="text-cyan-400" />
+          <span>
+            Dev
+            <span className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+              Quest
+            </span>
+          </span>
+        </button>
 
-        {/* Navigation Tabs (SQL Practice, Lecture Notes, Cheat Sheet, 50 Queries) */}
-        <div className="flex bg-slate-950/80 p-0.5 sm:p-1 rounded-lg border border-slate-800 shrink-0 gap-1 overflow-x-auto max-w-[50vw] sm:max-w-none no-scrollbar">
+        {/* Primary Platform Switcher: Home | DBMSQuest | System Design */}
+        <nav className="flex bg-slate-950/80 p-1 rounded-lg border border-slate-800 min-w-0 gap-1">
           <button
-            onClick={() => handleSelectView('sql')}
-            className={`px-2 py-1.5 sm:px-3 sm:py-1.5 rounded-md text-[10px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer shrink-0 ${
-              activeView === 'sql'
+            type="button"
+            onClick={() => selectView('home')}
+            className={`px-2.5 py-1.5 sm:px-3.5 rounded-md text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
+              activeView === 'home'
+                ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 shadow-[0_0_12px_rgba(34,211,238,0.2)] font-extrabold'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <HomeIcon size={13} />
+            <span>Home</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => selectView(isDbmsView ? activeView : 'sql')}
+            className={`px-2.5 py-1.5 sm:px-3.5 rounded-md text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
+              isDbmsView
                 ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 shadow-[0_0_12px_rgba(34,211,238,0.2)] font-extrabold'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
             <Database size={13} />
-            <span className="hidden sm:inline">SQL Problems</span>
-            <span className="sm:hidden">SQL</span>
+            <span>DBMSQuest</span>
           </button>
-          <button
-            onClick={() => handleSelectView('notes')}
-            className={`px-2 py-1.5 sm:px-3 sm:py-1.5 rounded-md text-[10px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer shrink-0 ${
-              activeView === 'notes'
-                ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 shadow-[0_0_12px_rgba(34,211,238,0.2)] font-extrabold'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <BookOpen size={13} />
-            <span className="hidden sm:inline">Lecture Notes</span>
-            <span className="sm:hidden">Notes</span>
-          </button>
-          <button
-            onClick={() => handleSelectView('cheatsheet')}
-            className={`px-2 py-1.5 sm:px-3 sm:py-1.5 rounded-md text-[10px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer shrink-0 ${
-              activeView === 'cheatsheet'
-                ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 shadow-[0_0_12px_rgba(34,211,238,0.2)] font-extrabold'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <FileText size={13} />
-            <span className="hidden sm:inline">SQL Cheat Sheet</span>
-            <span className="sm:hidden">Cheat Sheet</span>
-          </button>
-          <button
-            onClick={() => handleSelectView('queries50')}
-            className={`px-2 py-1.5 sm:px-3 sm:py-1.5 rounded-md text-[10px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 cursor-pointer shrink-0 ${
-              activeView === 'queries50'
-                ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 shadow-[0_0_12px_rgba(34,211,238,0.2)] font-extrabold'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <FileCode size={13} />
-            <span className="hidden sm:inline">50 SQL Queries</span>
-            <span className="sm:hidden">50 Queries</span>
-          </button>
-        </div>
 
-        {/* Right side stats & theme toggler */}
-        <div className="flex items-center gap-2 sm:gap-4">
-          <div className="hidden md:flex items-center gap-2 text-slate-400 bg-slate-950/80 px-3 py-1 rounded-full border border-slate-800 text-xs font-semibold">
-            <Sparkles size={14} className="text-cyan-400" />
-            <span>{solvedProblems.length} / {problems.length} Completed</span>
-          </div>
+          <button
+            type="button"
+            onClick={() => handleOpenSystemDesign('lessons')}
+            className={`px-2.5 py-1.5 sm:px-3.5 rounded-md text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
+              activeView === 'system-design'
+                ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 shadow-[0_0_12px_rgba(34,211,238,0.2)] font-extrabold'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Network size={13} />
+            <span className="hidden sm:inline">System Design</span>
+            <span className="sm:hidden">Sys Design</span>
+          </button>
+        </nav>
 
-          <button 
-            className="p-2 rounded-full bg-slate-950/80 border border-slate-800 text-slate-400 hover:bg-slate-900 hover:text-slate-100 transition-colors cursor-pointer" 
+        {/* Right Side Combined Progress & Theme Toggler */}
+        <div className="flex items-center gap-2 shrink-0">
+          {combinedStreak > 0 && (
+            <button
+              type="button"
+              onClick={() => selectView('home')}
+              className="hidden xl:flex items-center gap-1 text-amber-400 bg-amber-950/30 px-2.5 py-1 rounded-full border border-amber-500/25 text-xs font-bold cursor-pointer hover:bg-amber-950/50 transition-colors"
+              title="Current study streak"
+            >
+              <Flame size={13} />
+              <span>{combinedStreak}d</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => (isDbmsView ? setIsProgressModalOpen(true) : selectView('home'))}
+            className="hidden md:flex items-center gap-2 text-slate-300 bg-slate-950/80 hover:border-cyan-500/50 px-3 py-1 rounded-full border border-slate-800 text-xs font-semibold cursor-pointer transition-colors"
+            title="Overall platform progress across DBMSQuest & System Design"
+          >
+            <BarChart3 size={13} className="text-cyan-400" />
+            <span>
+              {combinedSolvedLessons}/{combinedTotalLessons} ({combinedPercent}%)
+            </span>
+          </button>
+
+          {/* Cloud Auth Account Button */}
+          <button
+            type="button"
+            onClick={() => setIsAuthModalOpen(true)}
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border text-xs font-bold cursor-pointer transition-colors ${
+              authSync.user
+                ? 'bg-emerald-950/70 border-emerald-500/35 text-emerald-400 hover:border-emerald-500'
+                : 'bg-slate-950/80 border-slate-800 text-slate-200 hover:border-cyan-500/60 hover:text-cyan-400'
+            }`}
+            title={
+              authSync.user
+                ? `Signed in as @${authSync.username} (${authSync.syncStatus})`
+                : 'Log In or Sign Up to save progress to Firebase'
+            }
+          >
+            {authSync.user ? (
+              <>
+                {authSync.syncStatus === 'syncing' ? (
+                  <RefreshCw size={12} className="animate-spin" />
+                ) : authSync.syncStatus === 'error' ? (
+                  <CloudOff size={12} className="text-red-400" />
+                ) : (
+                  <Cloud size={12} />
+                )}
+                <span className="max-w-[90px] truncate">@{authSync.username}</span>
+              </>
+            ) : (
+              <>
+                <LogIn size={12} className="text-cyan-400" />
+                <span>Sign In</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            className="p-2 rounded-full bg-slate-950/80 border border-slate-800 text-slate-400 hover:bg-slate-900 hover:text-slate-100 transition-colors cursor-pointer"
             onClick={toggleTheme}
             title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
           >
@@ -751,34 +614,144 @@ export default function Home() {
 
       {/* Main Content Area */}
       <main className="h-full w-full overflow-hidden select-none">
-        {activeView === 'notes' ? (
-          <PdfViewer key="notes" pdfUrl="/Full Notes.pdf" />
-        ) : activeView === 'cheatsheet' ? (
-          <PdfViewer key="cheatsheet" pdfUrl="/sql_cheatersheet.pdf" />
-        ) : activeView === 'queries50' ? (
-          <PdfViewer key="queries50" pdfUrl="/50 SQL Queries.pdf" />
+        {activeView === 'home' ? (
+          <PlatformHome
+            dbmsStats={stats}
+            dbmsCurrentProblemId={currentProblemId}
+            sdProgress={sdProgress}
+            isAuthenticated={Boolean(authSync.user)}
+            username={authSync.username}
+            syncStatus={authSync.syncStatus}
+            onOpenAuth={() => setIsAuthModalOpen(true)}
+            onOpenDbms={handleOpenDbms}
+            onOpenDbmsProblem={handleSelectProblem}
+            onOpenSystemDesign={handleOpenSystemDesign}
+            onOpenSdLesson={handleOpenSdLesson}
+            onOpenDbmsAnalytics={() => setIsProgressModalOpen(true)}
+          />
+        ) : activeView === 'system-design' ? (
+          <SystemDesignService
+            key={sdLaunchVersion}
+            sdProgress={sdProgress}
+            initialSubView={sdLaunchSubView}
+            onAfterReset={handleAfterSdReset}
+          />
         ) : (
-          <div 
-            style={{
-              '--sidebar-width': `${sidebarWidth}px`
-            } as React.CSSProperties}
-            className="grid grid-cols-1 lg:grid-cols-[var(--sidebar-width)_1fr] h-full w-full overflow-hidden relative"
+          /* DBMSQuest Sub-Platform Container with its own Sub-Header */
+          <div className="grid grid-rows-[48px_1fr] h-full w-full overflow-hidden">
+            <div className="flex items-center justify-between px-4 bg-slate-900/80 border-b border-slate-800 gap-2 z-10">
+              <div className="flex items-center gap-2 min-w-0">
+                {activeView === 'sql' && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setIsSidebarOpen((o) => !o)}
+                      className="p-1.5 rounded bg-slate-950 border border-slate-800 hover:border-slate-700 text-slate-300 lg:hidden cursor-pointer"
+                      title="Toggle DBMSQuest Syllabus Sidebar"
+                      aria-label="Toggle Syllabus Sidebar"
+                    >
+                      <Menu size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={toggleDesktopSidebar}
+                      className="hidden lg:flex p-1.5 rounded bg-slate-950 border border-slate-800 hover:border-cyan-500/50 text-slate-300 hover:text-cyan-400 cursor-pointer transition-colors"
+                      title={isSidebarCollapsed ? 'Show Syllabus Sidebar' : 'Hide Syllabus Sidebar'}
+                      aria-label={isSidebarCollapsed ? 'Show Syllabus Sidebar' : 'Hide Syllabus Sidebar'}
+                    >
+                      {isSidebarCollapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
+                    </button>
+                  </>
+                )}
+                <div className="hidden sm:flex items-center gap-1.5 text-xs font-bold text-slate-200 shrink-0">
+                  <Database size={14} className="text-cyan-400" />
+                  <span>DBMSQuest</span>
+                </div>
+
+                {/* DBMSQuest Sub-Navigation Tabs */}
+                <div className="flex bg-slate-950 p-0.5 rounded-md border border-slate-800 min-w-0 overflow-x-auto gap-0.5 sm:ml-1">
+                  {(
+                    [
+                      { id: 'sql', icon: Database, full: 'SQL Problems', short: 'SQL' },
+                      { id: 'plan', icon: CalendarDays, full: 'Study Plan', short: 'Plan' },
+                      { id: 'notes', icon: BookOpen, full: 'Lecture Notes', short: 'Notes' },
+                      { id: 'cheatsheet', icon: FileText, full: 'Cheat Sheet', short: 'Sheet' },
+                      { id: 'queries50', icon: FileCode, full: '50 Queries', short: '50 Qs' },
+                    ] as const
+                  ).map(({ id, icon: Icon, full, short }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => selectView(id)}
+                      className={`px-2 py-1 sm:px-2.5 rounded text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 ${
+                        activeView === id
+                          ? 'bg-cyan-500/20 text-cyan-400'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      <Icon size={12} />
+                      <span className="hidden md:inline">{full}</span>
+                      <span className="md:hidden">{short}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsProgressModalOpen(true)}
+                className="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-400 hover:text-cyan-400 bg-slate-950 px-2.5 py-1 rounded-full border border-slate-800 hover:border-cyan-500/40 font-semibold cursor-pointer shrink-0 transition-colors"
+                title="Open DBMSQuest Progress Analytics & Reset"
+              >
+                <BarChart3 size={12} className="text-cyan-400" />
+                <span>
+                  {stats.solvedTotal}/{stats.totalLessons} ({stats.overallPercent}%)
+                </span>
+              </button>
+            </div>
+
+            {activeView === 'plan' ? (
+              <StudyPlanView
+                key={resetVersion}
+                solvedSet={solvedSet}
+                onToggleSolve={toggleSolved}
+                onSelectProblem={handleSelectProblem}
+              />
+            ) : activeView === 'notes' ? (
+              <PdfViewer key="notes" pdfUrl="/Full Notes.pdf" />
+            ) : activeView === 'cheatsheet' ? (
+              <PdfViewer key="cheatsheet" pdfUrl="/sql_cheatersheet.pdf" />
+            ) : activeView === 'queries50' ? (
+              <PdfViewer key="queries50" pdfUrl="/50 SQL Queries.pdf" />
+            ) : (
+          <div
+            style={{ '--sidebar-width': `${sidebarWidth}px` } as React.CSSProperties}
+            className={`grid grid-cols-1 h-full w-full overflow-hidden relative ${
+              isSidebarCollapsed ? 'lg:grid-cols-1' : 'lg:grid-cols-[var(--sidebar-width)_1fr]'
+            }`}
           >
             {/* Sidebar */}
             <Sidebar
-              problems={problems}
+              key={resetVersion}
               currentProblemId={currentProblemId}
-              solvedProblems={solvedProblems}
+              solvedSet={solvedSet}
+              attemptedSet={attemptedSet}
+              bookmarkedSet={bookmarkedSet}
+              stats={stats}
               onSelectProblem={handleSelectProblem}
               isOpen={isSidebarOpen}
+              isDesktopCollapsed={isSidebarCollapsed}
               width={sidebarWidth}
               onWidthChange={handleSidebarWidthChange}
-              onToggleSolve={handleToggleSolve}
+              onClose={handleCloseSidebar}
+              onToggleSolve={toggleSolved}
+              onToggleBookmark={toggleBookmark}
+              onOpenProgressModal={() => setIsProgressModalOpen(true)}
             />
 
             {/* Backdrop overlay for mobile drawer */}
             {isSidebarOpen && (
-              <div 
+              <div
                 className="fixed inset-0 bg-slate-950/60 z-30 lg:hidden cursor-pointer"
                 onClick={() => setIsSidebarOpen(false)}
               />
@@ -788,80 +761,70 @@ export default function Home() {
             {!isDbLoaded ? (
               <div className="flex flex-col items-center justify-center gap-3 h-full bg-slate-950/40 w-full">
                 <div className="w-8 h-8 border-2 border-cyan-400/20 border-t-cyan-400 rounded-full animate-spin" />
-                <p className="text-xs text-slate-500 font-semibold tracking-wider uppercase">Loading Database Engine...</p>
+                <p className="text-xs text-slate-500 font-semibold tracking-wider uppercase">
+                  Loading SQLite Database Engine...
+                </p>
               </div>
             ) : dbError ? (
               <div className="flex flex-col items-center justify-center gap-3 h-full bg-slate-950/40 w-full">
                 <AlertTriangle size={44} className="text-red-500 animate-pulse" />
                 <h2 className="text-base font-semibold text-slate-200">Database Engine Error</h2>
-                <p className="text-xs text-slate-400 max-w-[380px] leading-relaxed">{dbError}</p>
+                <p className="text-xs text-slate-400 max-w-[380px] leading-relaxed text-center">
+                  {dbError}
+                </p>
               </div>
             ) : (
-              <div 
+              <div
                 ref={containerRef}
                 className="flex flex-col gap-4 p-3 h-full overflow-y-auto pb-12 bg-slate-950/20 w-full lg:grid lg:gap-0 lg:overflow-hidden lg:p-4 lg:pb-4"
                 style={{
-                  gridTemplateColumns: `calc(${colSplitPercent}% - 6px) 12px calc(${100 - colSplitPercent}% - 6px)`
+                  gridTemplateColumns: `calc(${colSplitPercent}% - 6px) 12px calc(${100 - colSplitPercent}% - 6px)`,
                 }}
               >
-                
                 {/* Coding Sandbox Workspace */}
                 {activeProblem.type === 'coding' && (
                   <>
-                    {/* Left Column: Description & Schema */}
-                    <div 
+                    {/* Left Column: Description (with Example/Hints/Solution) & Schema */}
+                    <div
                       ref={leftColRef}
                       className="flex flex-col gap-4 h-auto lg:h-full lg:overflow-hidden shrink-0 lg:shrink lg:grid lg:gap-0"
                       style={{
-                        gridTemplateRows: `calc(${leftRowSplitPercent}% - 6px) 12px calc(${100 - leftRowSplitPercent}% - 6px)`
+                        gridTemplateRows: `calc(${leftRowSplitPercent}% - 6px) 12px calc(${100 - leftRowSplitPercent}% - 6px)`,
                       }}
                     >
-                      {/* Problem Description Panel */}
-                      <div className="bg-slate-900 border border-slate-800 rounded-lg shadow-lg overflow-hidden flex flex-col h-auto max-h-[400px] lg:max-h-none lg:h-full shrink-0 lg:shrink">
-                        <div className="flex items-center justify-between px-4 py-3 bg-slate-950/50 border-b border-slate-800 min-h-[48px]">
-                          <div className="flex items-center gap-2 font-semibold text-slate-200 text-sm">
-                            <HelpCircle size={16} className="text-cyan-400" />
-                            <span>{activeProblem.title}</span>
-                          </div>
-                          {solvedProblems.includes(activeProblem.id) && (
-                            <button
-                              onClick={() => handleUncompleteProblem(activeProblem.id)}
-                              className="px-2 py-1 bg-emerald-950/40 border border-emerald-500/30 hover:border-red-500/40 hover:bg-red-950/20 text-emerald-400 hover:text-red-400 rounded text-[10px] font-semibold flex items-center gap-1 transition-all cursor-pointer group shrink-0"
-                              title="Mark as Incomplete"
-                            >
-                              <CheckCircle2 size={12} className="group-hover:hidden" />
-                              <span className="group-hover:hidden">Completed</span>
-                              <span className="hidden group-hover:inline">Mark Incomplete</span>
-                            </button>
-                          )}
-                        </div>
-                        <div className="p-5 flex-1 overflow-y-auto font-serif text-[13px] text-slate-300 leading-relaxed tracking-wide">
-                          {renderDescription(activeProblem.description)}
-                        </div>
-                        <div className="px-5 py-2.5 bg-slate-950/30 border-t border-slate-800/60 text-[10px] text-slate-500 leading-normal flex items-start gap-2 select-none">
-                          <AlertCircle size={13} className="text-slate-500 shrink-0 mt-0.5" />
-                          <span>
-                            <strong>Disclaimer:</strong> This is a free learning platform and is not used for any monetary purposes. We compile questions from multiple platforms to streamline SQL learning.
-                          </span>
-                        </div>
-                      </div>
+                      <ProblemDescription
+                        key={`${activeProblem.id}-${resetVersion}`}
+                        problem={activeProblem}
+                        meta={activeMeta}
+                        isSolved={isSolved}
+                        isBookmarked={isBookmarked}
+                        expectedPreview={expectedPreview}
+                        loadingPreview={loadingTables}
+                        hasPrev={hasPrevLesson}
+                        hasNext={hasNextLesson}
+                        onPrev={handlePrevLesson}
+                        onNext={handleNextLesson}
+                        onUncomplete={unmarkSolved}
+                        onToggleBookmark={toggleBookmark}
+                        onUseSolution={handleUseSolution}
+                      />
 
-                      {/* Left Row Resizer (horizontal drag handle) */}
-                      <div 
+                      {/* Left Row Resizer */}
+                      <div
                         onMouseDown={startLeftRowResize}
                         className="hidden lg:flex w-full h-[12px] items-center justify-center cursor-row-resize group z-10 select-none"
                       >
                         <div className="h-[1px] w-[20%] bg-slate-800/80 group-hover:bg-cyan-500 transition-colors group-hover:h-[2px] group-hover:shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
                       </div>
 
-                      {/* Schema Viewer Panel */}
+                      {/* Schema Viewer */}
                       <div className="h-auto max-h-[300px] lg:max-h-none lg:h-full shrink-0 lg:shrink">
                         <SchemaViewer schemas={activeProblem.schema || []} />
                       </div>
                     </div>
 
-                    {/* Column Resizer (vertical drag handle) */}
-                    <div 
+                    {/* Column Resizer */}
+                    <div
                       onMouseDown={startColResize}
                       className="hidden lg:flex w-[12px] h-full items-center justify-center cursor-col-resize group z-10 select-none"
                     >
@@ -869,14 +832,13 @@ export default function Home() {
                     </div>
 
                     {/* Right Column: SQL Editor & Output */}
-                    <div 
+                    <div
                       ref={rightColRef}
                       className="flex flex-col gap-4 h-auto lg:h-full lg:overflow-hidden shrink-0 lg:shrink lg:grid lg:gap-0"
                       style={{
-                        gridTemplateRows: `calc(${rightRowSplitPercent}% - 6px) 12px calc(${100 - rightRowSplitPercent}% - 6px)`
+                        gridTemplateRows: `calc(${rightRowSplitPercent}% - 6px) 12px calc(${100 - rightRowSplitPercent}% - 6px)`,
                       }}
                     >
-                      {/* Code Editor Panel */}
                       <div className="flex-1 min-h-[300px] lg:min-h-0 overflow-hidden shrink-0 lg:shrink lg:h-full">
                         <SqlEditor
                           value={currentCode}
@@ -889,15 +851,14 @@ export default function Home() {
                         />
                       </div>
 
-                      {/* Right Row Resizer (horizontal drag handle) */}
-                      <div 
+                      {/* Right Row Resizer */}
+                      <div
                         onMouseDown={startRightRowResize}
                         className="hidden lg:flex w-full h-[12px] items-center justify-center cursor-row-resize group z-10 select-none"
                       >
                         <div className="h-[1px] w-[20%] bg-slate-800/80 group-hover:bg-cyan-500 transition-colors group-hover:h-[2px] group-hover:shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
                       </div>
 
-                      {/* Results Panel */}
                       <div className="flex-1 min-h-[250px] lg:min-h-0 overflow-hidden shrink-0 lg:shrink lg:h-full">
                         <ResultsPanel
                           seedTables={seedTables}
@@ -907,6 +868,8 @@ export default function Home() {
                           setActiveTab={setActiveTab}
                           isLoading={loadingTables || isEvaluating}
                           explanation={activeProblem.explanation}
+                          hasNextLesson={hasNextLesson}
+                          onNextLesson={handleNextLesson}
                         />
                       </div>
                     </div>
@@ -915,62 +878,86 @@ export default function Home() {
 
                 {/* Theory Conceptual Workspace */}
                 {activeProblem.type === 'theory' && (
-                  <div className="col-span-2 lg:col-span-3 grid grid-cols-[1.5fr_1fr] gap-4 h-full overflow-hidden">
+                  <div className="flex flex-col gap-4 w-full lg:col-span-3 lg:grid lg:grid-cols-[1.5fr_1fr] lg:h-full lg:overflow-hidden">
                     {/* Left Column: Reading Content */}
-                    <div className="bg-slate-900 border border-slate-800 rounded-lg shadow-lg overflow-hidden flex flex-col h-full">
-                      <div className="flex items-center justify-between px-4 py-3 bg-slate-950/50 border-b border-slate-800 min-h-[48px]">
-                        <div className="flex items-center gap-2 font-semibold text-slate-200 text-sm">
-                          <BookOpen size={16} className="text-cyan-400" />
-                          <span>{activeProblem.title} - Study Notes</span>
+                    <div className="bg-slate-900 border border-slate-800 rounded-lg shadow-lg overflow-hidden flex flex-col shrink-0 lg:shrink lg:h-full">
+                      <div className="flex items-center justify-between px-4 py-3 bg-slate-950/50 border-b border-slate-800 min-h-[48px] gap-2">
+                        <div className="flex items-center gap-2 font-semibold text-slate-200 text-sm min-w-0">
+                          <BookOpen size={16} className="text-cyan-400 shrink-0" />
+                          <span className="truncate">{activeProblem.title}</span>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          {solvedProblems.includes(activeProblem.id) && (
-                            <button
-                              onClick={() => handleUncompleteProblem(activeProblem.id)}
-                              className="px-2 py-1 bg-emerald-950/40 border border-emerald-500/30 hover:border-red-500/40 hover:bg-red-950/20 text-emerald-400 hover:text-red-400 rounded text-[10px] font-semibold flex items-center gap-1 transition-all cursor-pointer group"
-                              title="Mark as Incomplete"
-                            >
-                              <CheckCircle2 size={12} className="group-hover:hidden" />
-                              <span className="group-hover:hidden">Completed</span>
-                              <span className="hidden group-hover:inline">Mark Incomplete</span>
-                            </button>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {activeMeta && (
+                            <span className="hidden sm:inline text-[10px] text-slate-500 mr-1">
+                              Ch {activeMeta.chapterIndex}/{COURSE_STATS.totalChapters} • {activeMeta.lessonIndexInChapter}/{activeMeta.chapterLessonCount}
+                            </span>
                           )}
+                          <button
+                            onClick={() => toggleBookmark(activeProblem.id)}
+                            className={`p-1.5 rounded border transition-colors cursor-pointer ${
+                              isBookmarked
+                                ? 'bg-amber-950/30 border-amber-500/40 text-amber-400'
+                                : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-amber-400'
+                            }`}
+                            title={isBookmarked ? 'Remove Bookmark' : 'Bookmark Lesson'}
+                          >
+                            <Bookmark size={12} className={isBookmarked ? 'fill-current' : ''} />
+                          </button>
+                          <button
+                            onClick={handlePrevLesson}
+                            disabled={!hasPrevLesson}
+                            className="p-1.5 rounded bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-100 disabled:opacity-35 cursor-pointer"
+                            title="Previous Lesson"
+                          >
+                            <ChevronLeft size={12} />
+                          </button>
+                          <button
+                            onClick={handleNextLesson}
+                            disabled={!hasNextLesson}
+                            className="p-1.5 rounded bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-100 disabled:opacity-35 cursor-pointer"
+                            title="Next Lesson"
+                          >
+                            <ChevronRight size={12} />
+                          </button>
                           <span className="text-[9px] font-bold uppercase tracking-wider text-cyan-400 bg-cyan-950/40 border border-cyan-500/20 px-2 py-0.5 rounded">
                             THEORY
                           </span>
                         </div>
                       </div>
-                      <div className="p-6 flex-1 overflow-y-auto">
-                        {renderDescription(activeProblem.description)}
+                      <div className="p-6 flex-1 overflow-y-auto select-text">
+                        <MarkdownRenderer content={activeProblem.description} />
                       </div>
                       <div className="px-6 py-2.5 bg-slate-950/30 border-t border-slate-800/60 text-[10px] text-slate-500 leading-normal flex items-start gap-2 select-none">
                         <AlertCircle size={13} className="text-slate-500 shrink-0 mt-0.5" />
                         <span>
-                          <strong>Disclaimer:</strong> This is a free learning platform and is not used for any monetary purposes. We compile questions from multiple platforms to streamline SQL learning.
+                          <strong>Free Learning Platform:</strong>{' '}Questions and notes are curated for educational SQL &amp; DBMS practice.
                         </span>
                       </div>
                     </div>
 
                     {/* Right Column: Learning Control Panel */}
-                    <div className="bg-slate-900 border border-slate-800 rounded-lg shadow-lg overflow-hidden flex flex-col h-full">
+                    <div className="bg-slate-900 border border-slate-800 rounded-lg shadow-lg overflow-hidden flex flex-col shrink-0 lg:shrink lg:h-full">
                       <div className="flex items-center justify-between px-4 py-3 bg-slate-950/50 border-b border-slate-800 min-h-[48px]">
                         <span className="font-semibold text-slate-200 text-sm">Learning Dashboard</span>
                         <span className="text-[10px] text-slate-400 font-medium bg-slate-950/80 px-2 py-0.5 rounded border border-slate-800">
                           {Math.max(1, Math.round(activeProblem.description.length / 500))} min read
                         </span>
                       </div>
-                      <div className="p-6 flex-1 overflow-y-auto flex flex-col justify-between">
+                      <div className="p-6 flex-1 overflow-y-auto flex flex-col justify-between select-text">
                         <div className="flex flex-col gap-5">
                           {/* Key Takeaways */}
                           {activeProblem.takeaways && activeProblem.takeaways.length > 0 && (
                             <div className="p-4 bg-slate-950/40 border border-slate-800/80 rounded-lg">
                               <h4 className="text-[10px] font-bold uppercase tracking-wider text-cyan-400 mb-2.5 flex items-center gap-1.5">
-                                <Sparkles size={12} className="text-cyan-400" />
+                                <ListChecks size={12} className="text-cyan-400" />
                                 Key Takeaways
                               </h4>
                               <ul className="flex flex-col gap-2">
                                 {activeProblem.takeaways.map((takeaway, idx) => (
-                                  <li key={idx} className="text-xs text-slate-300 leading-relaxed flex items-start gap-2">
+                                  <li
+                                    key={idx}
+                                    className="text-xs text-slate-300 leading-relaxed flex items-start gap-2"
+                                  >
                                     <span className="text-cyan-500 font-bold mt-0.5">•</span>
                                     <span>{parseInlineCode(takeaway)}</span>
                                   </li>
@@ -991,9 +978,12 @@ export default function Home() {
                               </p>
                               <ul className="flex flex-col gap-2">
                                 {activeProblem.selfCheck.map((q, idx) => (
-                                  <li key={idx} className="text-xs text-slate-400 leading-relaxed flex items-start gap-2 font-medium">
+                                  <li
+                                    key={idx}
+                                    className="text-xs text-slate-400 leading-relaxed flex items-start gap-2 font-medium"
+                                  >
                                     <span className="text-slate-500 font-bold mt-0.5">?</span>
-                                    <span>{q}</span>
+                                    <span>{parseInlineCode(q)}</span>
                                   </li>
                                 ))}
                               </ul>
@@ -1002,27 +992,29 @@ export default function Home() {
                         </div>
 
                         {/* Progress Controls */}
-                        <div className="mt-6 border-t border-slate-800 pt-4 flex flex-col gap-4">
-                          {solvedProblems.includes(activeProblem.id) ? (
+                        <div className="mt-6 border-t border-slate-800 pt-4 flex flex-col gap-4 select-none">
+                          {isSolved ? (
                             <div className="flex flex-col gap-3">
                               <div className="flex items-start gap-2.5 p-3.5 rounded-lg border bg-emerald-950/20 border-emerald-500/20 text-emerald-400 text-xs leading-relaxed">
-                                <CheckCircle2 size={16} className="text-emerald-400 flex-shrink-0 mt-0.5" />
+                                <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
                                 <div>
                                   <span className="font-semibold text-slate-200">Lesson Completed!</span>
-                                  <div className="text-slate-400 mt-0.5">You have read and mastered these study notes.</div>
+                                  <div className="text-slate-400 mt-0.5">
+                                    You have read and mastered these study notes.
+                                  </div>
                                 </div>
                               </div>
                               <div className="flex gap-2">
                                 <button
-                                  onClick={() => handleUncompleteProblem(activeProblem.id)}
-                                  className="flex-1 py-2 bg-slate-800 hover:bg-slate-700 hover:text-red-400 text-slate-300 rounded font-semibold text-xs transition-colors cursor-pointer border border-slate-750"
+                                  onClick={() => unmarkSolved(activeProblem.id)}
+                                  className="flex-1 py-2 bg-slate-800 hover:bg-slate-700 hover:text-red-400 text-slate-300 rounded font-semibold text-xs transition-colors cursor-pointer"
                                 >
                                   Mark Incomplete
                                 </button>
-                                {hasNextLesson() && (
+                                {hasNextLesson && (
                                   <button
                                     onClick={handleNextLesson}
-                                    className="flex-1 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 rounded font-semibold text-xs hover:from-cyan-400 hover:to-blue-500 transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(34,211,238,0.1)]"
+                                    className="flex-1 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 rounded font-semibold text-xs hover:from-cyan-400 hover:to-blue-500 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                                   >
                                     Next Lesson
                                     <ArrowRight size={14} />
@@ -1032,7 +1024,7 @@ export default function Home() {
                             </div>
                           ) : (
                             <button
-                              onClick={handleCompleteTheory}
+                              onClick={() => markSolved(activeProblem.id)}
                               className="w-full py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 rounded font-semibold text-xs hover:from-cyan-400 hover:to-blue-500 transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(34,211,238,0.15)]"
                             >
                               <BookOpen size={14} />
@@ -1044,12 +1036,43 @@ export default function Home() {
                     </div>
                   </div>
                 )}
-
               </div>
             )}
           </div>
+          )}
+          </div>
         )}
       </main>
+
+      {/* Progress & Analytics Modal */}
+      <ProgressModal
+        isOpen={isProgressModalOpen}
+        onClose={() => setIsProgressModalOpen(false)}
+        stats={stats}
+        onJumpToProblem={handleSelectProblem}
+        onExport={exportProgress}
+        onImport={importProgress}
+        onReset={handleResetAllProgress}
+      />
+
+      {/* Firebase Username/Password Auth & Cloud Sync Modal */}
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        isAuthenticated={Boolean(authSync.user)}
+        username={authSync.username}
+        syncStatus={authSync.syncStatus}
+        lastSyncedAt={authSync.lastSyncedAt}
+        syncError={authSync.syncError}
+        dbmsSolved={stats.solvedTotal}
+        dbmsTotal={stats.totalLessons}
+        sdSolved={sdProgress.stats.solvedTotal}
+        sdTotal={sdProgress.stats.totalLessons}
+        onLogin={authSync.login}
+        onSignup={authSync.signup}
+        onLogout={authSync.logout}
+        onSyncNow={() => authSync.syncNow()}
+      />
     </div>
   );
 }

@@ -1,14 +1,14 @@
 [
   {
     "id": "ch3-project-supermarket",
-    "title": "Chapter 12: Practice Project - Supermarket Customers",
+    "title": "Chapter 21: Practice Project - Supermarket Customers",
     "lessons": [
       {
         "id": "cc-gsq53",
         "title": "Project - Customer Database",
         "type": "coding",
         "difficulty": "Easy",
-        "description": "Welcome to the Project to help you practice everything that you learnt about data manipulations.\nImagine you are hired by a Supermarket chain as a database analyst. Your initial task is to create a database of customers.\n\n## Task\n- Create a table 'customer'.\n- Add the below mentioned data to the table 'customer'.\n- Output the entire table.\n\n\n\n| **Id** | **Name**  | **Age** |**address**|\n|:----:|:-----:|:-----:|:-----:|\n|1| John Smith| 25| 123 Main St|\n|2| Sarah Johnson| 30| 456 Broadway|\n|3| Michael Brown| 45|  789 5th Ave|\n|4| Jessica Davis| 28|  321 Elm St|\n|5| David Lee| 35|  555 Park Ave|",
+        "description": "Welcome to the Project to help you practice everything that you learnt about data manipulations.\nImagine you are hired by a Supermarket chain as a database analyst. Your initial task is to create a database of customers.\n\n## Task\n- Create a table 'customer'.\n- Add the below mentioned data to the table 'customer'.\n- Output the entire table.\n\n| **Id** | **Name**  | **Age** |**address**|\n|:----:|:-----:|:-----:|:-----:|\n|1| John Smith| 25| 123 Main St|\n|2| Sarah Johnson| 30| 456 Broadway|\n|3| Michael Brown| 45|  789 5th Ave|\n|4| Jessica Davis| 28|  321 Elm St|\n|5| David Lee| 35|  555 Park Ave|",
         "schema": [],
         "seedSql": "",
         "expectedQuery": "CREATE TABLE customer\n(\n  Id INT,\n  Name TEXT,\n  Age INT,\n  Address TEXT\n);\n\nINSERT INTO customer(Id,Name,Age,Address)\nVALUES(1, 'John Smith', 25,  '123 Main St'),\n(2, 'Sarah Johnson', 30,'456 Broadway'),\n(3, 'Michael Brown', 45, '789 5th Ave'),\n(4, 'Jessica Davis', 28, '321 Elm St'),\n(5, 'David Lee', 35,  '555 Park Ave');\n\n\nselect  * from customer;",
@@ -20,14 +20,18 @@
             "seedSql": ""
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Use `INSERT INTO` on the provided table to add all specified records, making sure column order and value types match.",
+          "Don't forget to end with a `SELECT` query (after a semicolon `;`) so the evaluator can verify the resulting table rows. Expected output columns: `Id`, `Name`, `Age`, `Address`."
+        ]
       },
       {
         "id": "cc-gsq54",
         "title": "Practice - Alter Table and Insert Data",
         "type": "coding",
         "difficulty": "Easy",
-        "description": "Existing table - 'customer' with column headers and 0 rows.\n```sql\n┌────┬───────────────┬─────┬──────────┐\n│ Id │     Name      │ Age │ Address  │\n└────┴───────────────┴─────┴──────────┘\n```\n\n### Task\nWrite a query which does the following\n- Take the table given above and add an additional column 'email' to the table 'customer'.\n- Consider the table 'customer' to be empty and insert the below data\n- Output all the entires in the table. \n\n### Expected output\n```sql\n┌────┬───────────────┬─────┬──────────┬──────────────┐\n│ Id │     Name      │ Age │ Address  │    email     │\n├────┼───────────────┼─────┼──────────┼──────────────┤\n│ 1  │ John Smith    │ 25  │ Main St  │ john@ex.com  │\n│ 2  │ Sarah Johnson │ 30  │ Broadway │ sarah@ex.com │\n└────┴───────────────┴─────┴──────────┴──────────────┘\n```",
+        "description": "Existing table - 'customer' with column headers and 0 rows.\n```sql\n┌────┬───────────────┬─────┬──────────┐\n│ Id │     Name      │ Age │ Address  │\n└────┴───────────────┴─────┴──────────┘\n```\n\n### Task\nWrite a query which does the following\n- Take the table given above and add an additional column 'email' to the table 'customer'.\n- Consider the table 'customer' to be empty and insert the below data\n- Output all the entires in the table. \n\n### Expected output\n```sql\n┌────┬───────────────┬─────┬──────────┬──────────────┐\n│ Id │ Name          │ Age │ Address  │ email        │\n├────┼───────────────┼─────┼──────────┼──────────────┤\n│ 1  │ John Smith    │ 25  │ Main St  │ john@ex.com  │\n│ 2  │ Sarah Johnson │ 30  │ Broadway │ sarah@ex.com │\n└────┴───────────────┴─────┴──────────┴──────────────┘\n```",
         "schema": [
           {
             "name": "customer",
@@ -61,7 +65,11 @@
             "seedSql": "CREATE TABLE customer (Id INT, Name TEXT, Age INT, Address TEXT);"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Use `ALTER TABLE` on `customer` to add the requested column before querying the updated table.",
+          "Don't forget to end with a `SELECT` query (after a semicolon `;`) so the evaluator can verify the resulting table rows. Expected output columns: `Id`, `Name`, `Age`, `Address`, `email`."
+        ]
       },
       {
         "id": "cc-gsq55",
@@ -106,7 +114,11 @@
             "seedSql": "CREATE TABLE customer (Id INT, Name TEXT, Age INT, Address TEXT, email TEXT);\nINSERT INTO customer VALUES (1, 'John Smith', 25, 'Main St', 'john@ex.com');\nINSERT INTO customer VALUES (2, 'Sarah Johnson', 30, 'Broadway', 'sarah@ex.com');"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Use `UPDATE ... SET ...` on `customer` with a `WHERE` filter so only target rows change.",
+          "Add a `WHERE` clause to filter rows before selecting or aggregating. Don't forget to end with a `SELECT` query (after a semicolon `;`) so the evaluator can verify the resulting table rows. Expected output columns: `Id`, `Name`, `Age`, `Address`, `email`."
+        ]
       },
       {
         "id": "cc-gsq56",
@@ -151,7 +163,11 @@
             "seedSql": "CREATE TABLE customer (Id INT, Name TEXT, Age INT, Address TEXT, email TEXT);\nINSERT INTO customer VALUES (1, 'John Smith', 25, 'Main St', 'john@ex.com');\nINSERT INTO customer VALUES (2, 'Sarah Johnson', 30, 'Broadway', 'sarah@ex.com');"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Use `DELETE FROM` on `customer` with a careful `WHERE` condition so you only remove the matching rows.",
+          "Add a `WHERE` clause to filter rows before selecting or aggregating. Don't forget to end with a `SELECT` query (after a semicolon `;`) so the evaluator can verify the resulting table rows. Expected output columns: `Id`, `Name`, `Age`, `Address`, `email`."
+        ]
       },
       {
         "id": "cc-gsq57",
@@ -196,13 +212,17 @@
             "seedSql": ""
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Use `CREATE TABLE <table_name> (col1 TYPE, ...);` with the exact table name, column names, data types, and constraints requested.",
+          "Include the required constraints: `PRIMARY KEY`, `UNIQUE`."
+        ]
       }
     ]
   },
   {
     "id": "ch7-project-food-delivery",
-    "title": "Chapter 13: Practice Project - Food Delivery",
+    "title": "Chapter 22: Practice Project - Food Delivery",
     "lessons": [
       {
         "id": "cc-gsq32",
@@ -252,14 +272,18 @@
             "seedSql": "CREATE TABLE Orders (order_id INT PRIMARY KEY, order_time DOUBLE, customer_id VARCHAR(50), customer_name VARCHAR(50), address_pincode INT, apartment_floor INT);\nINSERT INTO Orders VALUES (1, 11.30, 'C01', 'Sophia', 122001, 4);\nINSERT INTO Orders VALUES (2, 12.15, 'C02', 'Amelia', 122002, 3);\nINSERT INTO Orders VALUES (3, NULL, 'C03', 'John', 122005, 1);\nINSERT INTO Orders VALUES (4, 13.45, 'C04', 'Emma', 122001, 2);\nINSERT INTO Orders VALUES (5, 12.50, 'C05', 'Liam', 122003, 5);\nINSERT INTO Orders VALUES (6, 9.15, 'C06', 'Lucas', 122002, 1);\nINSERT INTO Orders VALUES (7, 18.30, 'C07', 'Olivia', 122001, 6);\nINSERT INTO Orders VALUES (8, 11.10, 'C08', 'Anna', 122002, 3);"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Start with `SELECT ... FROM Orders` and select only the columns required by the task.",
+          "Use `LIMIT` to return only the required number of rows. Expected output columns: `order_id`, `order_time`, `customer_id`, `customer_name`, `address_pincode`, `apartment_floor`."
+        ]
       },
       {
         "id": "cc-gsq33",
         "title": "Project - Distinct values",
         "type": "coding",
         "difficulty": "Easy",
-        "description": "Write a query to output the distinct pin-codes from where orders have been received.\n```sql\nExpected output\n┌─────────────────┐\n│ address_pincode │\n├─────────────────┤\n│ 122001          │\n│ 122002          │\n│ 122003          │\n│ 122004          │\n└─────────────────┘\n```\n\nYour database is named 'Orders' and has the following columns\n- order_id (INT)\n- order_time (DOUBLE)\n- customer_id (VARCHAR)\n- customer_name (VARCHAR)\n- address_pincode (INT)\n- apartment_floor (INT)",
+        "description": "Write a query to output the distinct pin-codes from where orders have been received.\n```sql\nExpected output\n┌─────────────────┐\n│ address_pincode │\n├─────────────────┤\n│ 122001          │\n│ 122002          │\n│ 122005          │\n│ 122003          │\n└─────────────────┘\n```\n\nYour database is named 'Orders' and has the following columns\n- order_id (INT)\n- order_time (DOUBLE)\n- customer_id (VARCHAR)\n- customer_name (VARCHAR)\n- address_pincode (INT)\n- apartment_floor (INT)",
         "schema": [
           {
             "name": "Orders",
@@ -302,14 +326,18 @@
             "seedSql": "CREATE TABLE Orders (order_id INT PRIMARY KEY, order_time DOUBLE, customer_id VARCHAR(50), customer_name VARCHAR(50), address_pincode INT, apartment_floor INT);\nINSERT INTO Orders VALUES (1, 11.30, 'C01', 'Sophia', 122001, 4);\nINSERT INTO Orders VALUES (2, 12.15, 'C02', 'Amelia', 122002, 3);\nINSERT INTO Orders VALUES (3, NULL, 'C03', 'John', 122005, 1);\nINSERT INTO Orders VALUES (4, 13.45, 'C04', 'Emma', 122001, 2);\nINSERT INTO Orders VALUES (5, 12.50, 'C05', 'Liam', 122003, 5);\nINSERT INTO Orders VALUES (6, 9.15, 'C06', 'Lucas', 122002, 1);\nINSERT INTO Orders VALUES (7, 18.30, 'C07', 'Olivia', 122001, 6);\nINSERT INTO Orders VALUES (8, 11.10, 'C08', 'Anna', 122002, 3);"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Start with `SELECT ... FROM Orders` and select only the columns required by the task.",
+          "Use `DISTINCT` to eliminate duplicate values from the result. Expected output columns: `address_pincode`."
+        ]
       },
       {
         "id": "cc-gsq34",
         "title": "Project - Filter Time Range",
         "type": "coding",
         "difficulty": "Easy",
-        "description": "Write a query to output the all the data for orders received between 12 pm and 1 pm.\n- Note that 1 pm in 24 hour conversion is represented as 13\n```sql\nExpected output\n┌────────────┬────────────┬─────────────┬───────────────┬─────────────────┬─────────────────┐\n│  order_id  │ order_time │ customer_id │ customer_name │ address_pincode │ apartment_floor │\n├────────────┼────────────┼─────────────┼───────────────┼─────────────────┼─────────────────┤\n│ 2304111235 │ 12.05      │ 12445       │ Anna          │ 122001          │ 3               │\n│ 2304111236 │ 12.05      │ 12345       │ Alba          │ 122001          │ 4               │\n│ 2304111237 │ 12.15      │ 22212       │ John          │ 122002          │ 5               │\n│ 2304111238 │ 12.16      │ 22213       │ Diya          │ 122002          │ 3               │\n│ 2304111239 │ 12.18      │ 22214       │ Avni          │ 122002          │ 3               │\n│ 2304111240 │ 12.45      │ 12445       │ Anna          │ 122001          │ 3               │\n│ 2304111241 │ 12.55      │ 53421       │ Jack          │ 122001          │ 2               │\n│ 2304111243 │ 12.58      │ 22216       │ Salim         │ 122003          │ 4               │\n└────────────┴────────────┴─────────────┴───────────────┴─────────────────┴─────────────────┘\n```\n\nYour database is named 'Orders' and has the following columns\n- order_id (INT)\n- order_time (DOUBLE)\n- customer_id (VARCHAR)\n- customer_name (VARCHAR)\n- address_pincode (INT)\n- apartment_floor (INT)\n\nNote that the time is stored as a 24 hour clock.",
+        "description": "Write a query to output the all the data for orders received between 12 pm and 1 pm.\n- Note that 1 pm in 24 hour conversion is represented as 13\n```sql\nExpected output\n┌──────────┬────────────┬─────────────┬───────────────┬─────────────────┬─────────────────┐\n│ order_id │ order_time │ customer_id │ customer_name │ address_pincode │ apartment_floor │\n├──────────┼────────────┼─────────────┼───────────────┼─────────────────┼─────────────────┤\n│ 2        │ 12.15      │ C02         │ Amelia        │ 122002          │ 3               │\n│ 5        │ 12.5       │ C05         │ Liam          │ 122003          │ 5               │\n└──────────┴────────────┴─────────────┴───────────────┴─────────────────┴─────────────────┘\n```\n\nYour database is named 'Orders' and has the following columns\n- order_id (INT)\n- order_time (DOUBLE)\n- customer_id (VARCHAR)\n- customer_name (VARCHAR)\n- address_pincode (INT)\n- apartment_floor (INT)\n\nNote that the time is stored as a 24 hour clock.",
         "schema": [
           {
             "name": "Orders",
@@ -352,14 +380,18 @@
             "seedSql": "CREATE TABLE Orders (order_id INT PRIMARY KEY, order_time DOUBLE, customer_id VARCHAR(50), customer_name VARCHAR(50), address_pincode INT, apartment_floor INT);\nINSERT INTO Orders VALUES (1, 11.30, 'C01', 'Sophia', 122001, 4);\nINSERT INTO Orders VALUES (2, 12.15, 'C02', 'Amelia', 122002, 3);\nINSERT INTO Orders VALUES (3, NULL, 'C03', 'John', 122005, 1);\nINSERT INTO Orders VALUES (4, 13.45, 'C04', 'Emma', 122001, 2);\nINSERT INTO Orders VALUES (5, 12.50, 'C05', 'Liam', 122003, 5);\nINSERT INTO Orders VALUES (6, 9.15, 'C06', 'Lucas', 122002, 1);\nINSERT INTO Orders VALUES (7, 18.30, 'C07', 'Olivia', 122001, 6);\nINSERT INTO Orders VALUES (8, 11.10, 'C08', 'Anna', 122002, 3);"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Start with `SELECT ... FROM Orders` and select only the columns required by the task.",
+          "In your `WHERE` clause, filter using `BETWEEN ... AND ...`. Expected output columns: `order_id`, `order_time`, `customer_id`, `customer_name`, `address_pincode`, `apartment_floor`."
+        ]
       },
       {
         "id": "cc-gsq35",
         "title": "Project - Distinct with name pattern",
         "type": "coding",
         "difficulty": "Easy",
-        "description": "Write a query to output the customer id of all distinct users whose name end with the letter 'a'.\n```sql\nExpected output\n┌─────────────┐\n│ customer_id │\n├─────────────┤\n│ 12445       │\n│ 12345       │\n│ 22213       │\n│ 22217       │\n│ 22219       │\n└─────────────┘\n```\n\nYour database is named 'Orders' and has the following columns\n- order_id (INT)\n- order_time (DOUBLE)\n- customer_id (VARCHAR)\n- customer_name (VARCHAR)\n- address_pincode (INT)\n- apartment_floor (INT)",
+        "description": "Write a query to output the customer id of all distinct users whose name end with the letter 'a'.\n```sql\nExpected output\n┌─────────────┐\n│ customer_id │\n├─────────────┤\n│ C01         │\n│ C02         │\n│ C04         │\n│ C07         │\n│ C08         │\n└─────────────┘\n```\n\nYour database is named 'Orders' and has the following columns\n- order_id (INT)\n- order_time (DOUBLE)\n- customer_id (VARCHAR)\n- customer_name (VARCHAR)\n- address_pincode (INT)\n- apartment_floor (INT)",
         "schema": [
           {
             "name": "Orders",
@@ -402,14 +434,18 @@
             "seedSql": "CREATE TABLE Orders (order_id INT PRIMARY KEY, order_time DOUBLE, customer_id VARCHAR(50), customer_name VARCHAR(50), address_pincode INT, apartment_floor INT);\nINSERT INTO Orders VALUES (1, 11.30, 'C01', 'Sophia', 122001, 4);\nINSERT INTO Orders VALUES (2, 12.15, 'C02', 'Amelia', 122002, 3);\nINSERT INTO Orders VALUES (3, NULL, 'C03', 'John', 122005, 1);\nINSERT INTO Orders VALUES (4, 13.45, 'C04', 'Emma', 122001, 2);\nINSERT INTO Orders VALUES (5, 12.50, 'C05', 'Liam', 122003, 5);\nINSERT INTO Orders VALUES (6, 9.15, 'C06', 'Lucas', 122002, 1);\nINSERT INTO Orders VALUES (7, 18.30, 'C07', 'Olivia', 122001, 6);\nINSERT INTO Orders VALUES (8, 11.10, 'C08', 'Anna', 122002, 3);"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Start with `SELECT ... FROM Orders` and select only the columns required by the task.",
+          "In your `WHERE` clause, filter using `LIKE` with `%` or `_` wildcards. Use `DISTINCT` to eliminate duplicate values from the result. Expected output columns: `customer_id`."
+        ]
       },
       {
         "id": "cc-gsq36",
         "title": "Project - Sort Results using Order by",
         "type": "coding",
         "difficulty": "Easy",
-        "description": "You want to ensure that your delivery boys have to climb the least floors. \nWrite a query to output the entire data sorted by the floors in an ascending order.\n```sql\nExpected output\n┌────────────┬────────────┬─────────────┬───────────────┬─────────────────┬─────────────────┐\n│  order_id  │ order_time │ customer_id │ customer_name │ address_pincode │ apartment_floor │\n├────────────┼────────────┼─────────────┼───────────────┼─────────────────┼─────────────────┤\n│ 2304111244 │ 13.13      │ 22217       │ Naisha        │ 122003          │ 0               │\n│ 2304111246 │ 13.25      │ 22219       │ Haifa         │ 122004          │ 0               │\n│ 2304111245 │ NULL       │ 22218       │ Priti         │ 122004          │ 1               │\n│ 2304111234 │ 11.55      │ 53421       │ Jack          │ 122001          │ 2               │\n│ 2304111241 │ 12.55      │ 53421       │ Jack          │ 122001          │ 2               │\n│ 2304111245 │ 13.25      │ 22218       │ Priti         │ 122004          │ 2               │\n│ 2304111235 │ 12.05      │ 12445       │ Anna          │ 122001          │ 3               │\n│ 2304111238 │ 12.16      │ 22213       │ Diya          │ 122002          │ 3               │\n│ 2304111239 │ 12.18      │ 22214       │ Avni          │ 122002          │ 3               │\n│ 2304111240 │ 12.45      │ 12445       │ Anna          │ 122001          │ 3               │\n│ 2304111242 │ NULL       │ 22215       │ Marie         │ 122003          │ 3               │\n│ 2304111236 │ 12.05      │ 12345       │ Alba          │ 122001          │ 4               │\n│ 2304111243 │ 12.58      │ 22216       │ Salim         │ 122003          │ 4               │\n│ 2304111237 │ 12.15      │ 22212       │ John          │ 122002          │ 5               │\n└────────────┴────────────┴─────────────┴───────────────┴─────────────────┴─────────────────┘\n```\n\nYour database is named 'Orders' and has the following columns\n- order_id (INT)\n- order_time (DOUBLE)\n- customer_id (VARCHAR)\n- customer_name (VARCHAR)\n- address_pincode (INT)\n- apartment_floor (INT)",
+        "description": "You want to ensure that your delivery boys have to climb the least floors. \nWrite a query to output the entire data sorted by the floors in an ascending order.\n```sql\nExpected output\n┌──────────┬────────────┬─────────────┬───────────────┬─────────────────┬─────────────────┐\n│ order_id │ order_time │ customer_id │ customer_name │ address_pincode │ apartment_floor │\n├──────────┼────────────┼─────────────┼───────────────┼─────────────────┼─────────────────┤\n│ 3        │ NULL       │ C03         │ John          │ 122005          │ 1               │\n│ 6        │ 9.15       │ C06         │ Lucas         │ 122002          │ 1               │\n│ 4        │ 13.45      │ C04         │ Emma          │ 122001          │ 2               │\n│ 2        │ 12.15      │ C02         │ Amelia        │ 122002          │ 3               │\n│ 8        │ 11.1       │ C08         │ Anna          │ 122002          │ 3               │\n│ 1        │ 11.3       │ C01         │ Sophia        │ 122001          │ 4               │\n│ 5        │ 12.5       │ C05         │ Liam          │ 122003          │ 5               │\n│ 7        │ 18.3       │ C07         │ Olivia        │ 122001          │ 6               │\n└──────────┴────────────┴─────────────┴───────────────┴─────────────────┴─────────────────┘\n```\n\nYour database is named 'Orders' and has the following columns\n- order_id (INT)\n- order_time (DOUBLE)\n- customer_id (VARCHAR)\n- customer_name (VARCHAR)\n- address_pincode (INT)\n- apartment_floor (INT)",
         "schema": [
           {
             "name": "Orders",
@@ -452,14 +488,18 @@
             "seedSql": "CREATE TABLE Orders (order_id INT PRIMARY KEY, order_time DOUBLE, customer_id VARCHAR(50), customer_name VARCHAR(50), address_pincode INT, apartment_floor INT);\nINSERT INTO Orders VALUES (1, 11.30, 'C01', 'Sophia', 122001, 4);\nINSERT INTO Orders VALUES (2, 12.15, 'C02', 'Amelia', 122002, 3);\nINSERT INTO Orders VALUES (3, NULL, 'C03', 'John', 122005, 1);\nINSERT INTO Orders VALUES (4, 13.45, 'C04', 'Emma', 122001, 2);\nINSERT INTO Orders VALUES (5, 12.50, 'C05', 'Liam', 122003, 5);\nINSERT INTO Orders VALUES (6, 9.15, 'C06', 'Lucas', 122002, 1);\nINSERT INTO Orders VALUES (7, 18.30, 'C07', 'Olivia', 122001, 6);\nINSERT INTO Orders VALUES (8, 11.10, 'C08', 'Anna', 122002, 3);"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Start with `SELECT ... FROM Orders` and select only the columns required by the task.",
+          "Sort the final output with `ORDER BY` (ascending (`ASC`)). Expected output columns: `order_id`, `order_time`, `customer_id`, `customer_name`, `address_pincode`, `apartment_floor`."
+        ]
       },
       {
         "id": "cc-gsq36a",
         "title": "Project - Filter Null Values",
         "type": "coding",
         "difficulty": "Easy",
-        "description": "Your order management system sometimes has a bug and does not capture the order_time - i.e., order_time is blank. \nWrite a query to output the order ids which faced this bug.\n```sql\nExpected output\n┌────────────┐\n│  order_id  │\n├────────────┤\n│ 2304111242 │\n│ 2304111245 │\n└────────────┘\n```\n\nYour database is named 'Orders' and has the following columns\n- order_id (INT)\n- order_time (DOUBLE)\n- customer_id (VARCHAR)\n- customer_name (VARCHAR)\n- address_pincode (INT)\n- apartment_floor (INT)",
+        "description": "Your order management system sometimes has a bug and does not capture the order_time - i.e., order_time is blank. \nWrite a query to output the order ids which faced this bug.\n```sql\nExpected output\n┌──────────┐\n│ order_id │\n├──────────┤\n│ 3        │\n└──────────┘\n```\n\nYour database is named 'Orders' and has the following columns\n- order_id (INT)\n- order_time (DOUBLE)\n- customer_id (VARCHAR)\n- customer_name (VARCHAR)\n- address_pincode (INT)\n- apartment_floor (INT)",
         "schema": [
           {
             "name": "Orders",
@@ -502,14 +542,18 @@
             "seedSql": "CREATE TABLE Orders (order_id INT PRIMARY KEY, order_time DOUBLE, customer_id VARCHAR(50), customer_name VARCHAR(50), address_pincode INT, apartment_floor INT);\nINSERT INTO Orders VALUES (1, 11.30, 'C01', 'Sophia', 122001, 4);\nINSERT INTO Orders VALUES (2, 12.15, 'C02', 'Amelia', 122002, 3);\nINSERT INTO Orders VALUES (3, NULL, 'C03', 'John', 122005, 1);\nINSERT INTO Orders VALUES (4, 13.45, 'C04', 'Emma', 122001, 2);\nINSERT INTO Orders VALUES (5, 12.50, 'C05', 'Liam', 122003, 5);\nINSERT INTO Orders VALUES (6, 9.15, 'C06', 'Lucas', 122002, 1);\nINSERT INTO Orders VALUES (7, 18.30, 'C07', 'Olivia', 122001, 6);\nINSERT INTO Orders VALUES (8, 11.10, 'C08', 'Anna', 122002, 3);"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Start with `SELECT ... FROM Orders` and select only the columns required by the task.",
+          "In your `WHERE` clause, filter using `IS NULL` / `IS NOT NULL` (never use `= NULL`). Expected output columns: `order_id`."
+        ]
       },
       {
         "id": "cc-gsq36b",
         "title": "Project - Debug this query",
         "type": "coding",
         "difficulty": "Easy",
-        "description": "### Task\nYou are given a query to do the following but the query is incorrect.\n\nOutput the customer_names for the following query conditions\n- Customers who live in pincodes 122001 **OR** 122002\n- Who placed an order before 12.30 PM\n- Who stay on the 3rd floor or higher\n\n**Note: SQL Operator Precedence**\n- AND has higher precedence than OR.\n- NOT has the highest precedence and will be evaluated first if present.\n- Always apply parentheses when using a combination of AND and OR to avoid unintended results.\n`(A OR B) AND C` ensures both `A` and `B` are evaluated before applying `AND`.\n\n### Expected output\n```sql\n┌───────────────┐\n│ customer_name │\n├───────────────┤\n│ Anna          │\n│ Alba          │\n│ John          │\n│ Diya          │\n│ Avni          │\n└───────────────┘\n```\n\nYour database is named 'Orders' and has the following columns\n- order_id (INT)\n- order_time (DOUBLE)\n- customer_id (VARCHAR)\n- customer_name (VARCHAR)\n- address_pincode (INT)\n- apartment_floor (INT)",
+        "description": "### Task\nYou are given a query to do the following but the query is incorrect.\n\nOutput the customer_names for the following query conditions\n- Customers who live in pincodes 122001 **OR** 122002\n- Who placed an order before 12.30 PM\n- Who stay on the 3rd floor or higher\n\n**Note: SQL Operator Precedence**\n- AND has higher precedence than OR.\n- NOT has the highest precedence and will be evaluated first if present.\n- Always apply parentheses when using a combination of AND and OR to avoid unintended results.\n`(A OR B) AND C` ensures both `A` and `B` are evaluated before applying `AND`.\n\n### Expected output\n```sql\n┌───────────────┐\n│ customer_name │\n├───────────────┤\n│ Sophia        │\n│ Amelia        │\n│ Anna          │\n└───────────────┘\n```\n\nYour database is named 'Orders' and has the following columns\n- order_id (INT)\n- order_time (DOUBLE)\n- customer_id (VARCHAR)\n- customer_name (VARCHAR)\n- address_pincode (INT)\n- apartment_floor (INT)",
         "schema": [
           {
             "name": "Orders",
@@ -544,7 +588,7 @@
         ],
         "seedSql": "CREATE TABLE Orders (order_id INT PRIMARY KEY, order_time DOUBLE, customer_id VARCHAR(50), customer_name VARCHAR(50), address_pincode INT, apartment_floor INT);\nINSERT INTO Orders VALUES (1, 11.30, 'C01', 'Sophia', 122001, 4);\nINSERT INTO Orders VALUES (2, 12.15, 'C02', 'Amelia', 122002, 3);\nINSERT INTO Orders VALUES (3, NULL, 'C03', 'John', 122005, 1);\nINSERT INTO Orders VALUES (4, 13.45, 'C04', 'Emma', 122001, 2);\nINSERT INTO Orders VALUES (5, 12.50, 'C05', 'Liam', 122003, 5);\nINSERT INTO Orders VALUES (6, 9.15, 'C06', 'Lucas', 122002, 1);\nINSERT INTO Orders VALUES (7, 18.30, 'C07', 'Olivia', 122001, 6);\nINSERT INTO Orders VALUES (8, 11.10, 'C08', 'Anna', 122002, 3);",
         "expectedQuery": "select customer_name    \nfrom Orders\nwhere (address_pincode = 122001 OR address_pincode = 122002)    \nand order_time < 12.3\nand apartment_floor >= 3;   --Floor has to be 3rd floor or higher",
-        "defaultCode": "-- Write your SQL query here\n",
+        "defaultCode": "-- Debug this query: fix the operator precedence bug!\nSELECT customer_name\nFROM Orders\nWHERE address_pincode = 122001 OR address_pincode = 122002\nAND order_time < 12.3\nAND apartment_floor >= 3;",
         "ordered": false,
         "testCases": [
           {
@@ -552,20 +596,24 @@
             "seedSql": "CREATE TABLE Orders (order_id INT PRIMARY KEY, order_time DOUBLE, customer_id VARCHAR(50), customer_name VARCHAR(50), address_pincode INT, apartment_floor INT);\nINSERT INTO Orders VALUES (1, 11.30, 'C01', 'Sophia', 122001, 4);\nINSERT INTO Orders VALUES (2, 12.15, 'C02', 'Amelia', 122002, 3);\nINSERT INTO Orders VALUES (3, NULL, 'C03', 'John', 122005, 1);\nINSERT INTO Orders VALUES (4, 13.45, 'C04', 'Emma', 122001, 2);\nINSERT INTO Orders VALUES (5, 12.50, 'C05', 'Liam', 122003, 5);\nINSERT INTO Orders VALUES (6, 9.15, 'C06', 'Lucas', 122002, 1);\nINSERT INTO Orders VALUES (7, 18.30, 'C07', 'Olivia', 122001, 6);\nINSERT INTO Orders VALUES (8, 11.10, 'C08', 'Anna', 122002, 3);"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Start with `SELECT ... FROM Orders` and select only the columns required by the task.",
+          "Add a `WHERE` clause to filter rows before selecting or aggregating. Expected output columns: `customer_name`."
+        ]
       }
     ]
   },
   {
     "id": "ch11-project-student",
-    "title": "Chapter 14: Practice Project - Student Database",
+    "title": "Chapter 23: Practice Project - Student Database",
     "lessons": [
       {
         "id": "cc-gsq48",
         "title": "Project - School database",
         "type": "coding",
         "difficulty": "Easy",
-        "description": "Welcome to the Project to help you practice everything that you learnt about Aggregate Functions.\n\nCodeChef public school has assigned you a task to retrieve couple of data from their student database.\nYour database is named 'student' and has the following columns:\n- Student_Id (INT)\n- Student_Name(VARCHAR)\n- Age (INT)\n- Marks (INT)\n- Fee_outstanding (INT)\n- Department(VARCHAR)\n \n### Task \nFind the numbers of students in the department 'Commerce'. \n```sql\nExpected output\n ──────────\n│ 8        │\n└──────────┘\n```",
+        "description": "Welcome to the Project to help you practice everything that you learnt about Aggregate Functions.\n\nRiverside Public School has assigned you a task to retrieve data from their student database.\nYour database is named 'student' and has the following columns:\n- Student_Id (INT)\n- Student_Name(VARCHAR)\n- Age (INT)\n- Marks (INT)\n- Fee_outstanding (INT)\n- Department(VARCHAR)\n \n### Task \nFind the number of students in the department 'Commerce'. \n```sql\nExpected output\n┌──────────┐\n│ count(*) │\n├──────────┤\n│ 8        │\n└──────────┘\n```",
         "schema": [
           {
             "name": "student",
@@ -608,7 +656,11 @@
             "seedSql": "CREATE TABLE student (Student_Id INT PRIMARY KEY, Student_Name VARCHAR(50), Age INT, Marks INT, Fee_outstanding INT, Department VARCHAR(50));\nINSERT INTO student VALUES (1, 'Alice Smith', 19, 85, 450, 'Commerce');\nINSERT INTO student VALUES (2, 'Bob Jones', 20, 92, 0, 'Commerce');\nINSERT INTO student VALUES (3, 'Charlie Brown', 19, 78, 600, 'Science');\nINSERT INTO student VALUES (4, 'David White', 21, 65, 350, 'Commerce');\nINSERT INTO student VALUES (5, 'Emma Green', 20, 88, 1200, 'Arts');\nINSERT INTO student VALUES (6, 'Frank Black', 22, 72, 100, 'Science');\nINSERT INTO student VALUES (7, 'Grace Kelly', 19, 95, 0, 'Commerce');\nINSERT INTO student VALUES (8, 'Henry Adams', 20, 81, 200, 'Commerce');\nINSERT INTO student VALUES (9, 'Isabella Clark', 21, 90, 480, 'Commerce');\nINSERT INTO student VALUES (10, 'Jack Davis', 20, 74, 550, 'Commerce');\nINSERT INTO student VALUES (11, 'Kate Evans', 19, 84, 0, 'Commerce');\nINSERT INTO student VALUES (12, 'Liam Fox', 20, 69, 1500, 'Arts');"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Query `student` using `COUNT()` to compute the summary value(s).",
+          "Add a `WHERE` clause to filter rows before selecting or aggregating."
+        ]
       },
       {
         "id": "cc-gsq49",
@@ -658,7 +710,11 @@
             "seedSql": "CREATE TABLE student (Student_Id INT PRIMARY KEY, Student_Name VARCHAR(50), Age INT, Marks INT, Fee_outstanding INT, Department VARCHAR(50));\nINSERT INTO student VALUES (1, 'Alice Smith', 19, 85, 450, 'Commerce');\nINSERT INTO student VALUES (2, 'Bob Jones', 20, 92, 0, 'Commerce');\nINSERT INTO student VALUES (3, 'Charlie Brown', 19, 78, 600, 'Science');\nINSERT INTO student VALUES (4, 'David White', 21, 65, 350, 'Commerce');\nINSERT INTO student VALUES (5, 'Emma Green', 20, 88, 1200, 'Arts');\nINSERT INTO student VALUES (6, 'Frank Black', 22, 72, 100, 'Science');\nINSERT INTO student VALUES (7, 'Grace Kelly', 19, 95, 0, 'Commerce');\nINSERT INTO student VALUES (8, 'Henry Adams', 20, 81, 200, 'Commerce');\nINSERT INTO student VALUES (9, 'Isabella Clark', 21, 90, 480, 'Commerce');\nINSERT INTO student VALUES (10, 'Jack Davis', 20, 74, 550, 'Commerce');\nINSERT INTO student VALUES (11, 'Kate Evans', 19, 84, 0, 'Commerce');\nINSERT INTO student VALUES (12, 'Liam Fox', 20, 69, 1500, 'Arts');"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "This task requires **2 separate SQL statements** separated by semicolons (`;`). Query `student` using `MIN()`, `MAX()` to compute the summary value(s).",
+          "Add a `WHERE` clause to filter rows before selecting or aggregating."
+        ]
       },
       {
         "id": "cc-gsq50",
@@ -708,14 +764,18 @@
             "seedSql": "CREATE TABLE student (Student_Id INT PRIMARY KEY, Student_Name VARCHAR(50), Age INT, Marks INT, Fee_outstanding INT, Department VARCHAR(50));\nINSERT INTO student VALUES (1, 'Alice Smith', 19, 85, 450, 'Commerce');\nINSERT INTO student VALUES (2, 'Bob Jones', 20, 92, 0, 'Commerce');\nINSERT INTO student VALUES (3, 'Charlie Brown', 19, 78, 600, 'Science');\nINSERT INTO student VALUES (4, 'David White', 21, 65, 350, 'Commerce');\nINSERT INTO student VALUES (5, 'Emma Green', 20, 88, 1200, 'Arts');\nINSERT INTO student VALUES (6, 'Frank Black', 22, 72, 100, 'Science');\nINSERT INTO student VALUES (7, 'Grace Kelly', 19, 95, 0, 'Commerce');\nINSERT INTO student VALUES (8, 'Henry Adams', 20, 81, 200, 'Commerce');\nINSERT INTO student VALUES (9, 'Isabella Clark', 21, 90, 480, 'Commerce');\nINSERT INTO student VALUES (10, 'Jack Davis', 20, 74, 550, 'Commerce');\nINSERT INTO student VALUES (11, 'Kate Evans', 19, 84, 0, 'Commerce');\nINSERT INTO student VALUES (12, 'Liam Fox', 20, 69, 1500, 'Arts');"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "This task requires **2 separate SQL statements** separated by semicolons (`;`). Query `student` using `SUM()`, `AVG()` to compute the summary value(s).",
+          "Add a `WHERE` clause to filter rows before selecting or aggregating."
+        ]
       },
       {
         "id": "cc-gsq51",
         "title": "Project - Group By with Aggregate Function",
         "type": "coding",
         "difficulty": "Easy",
-        "description": "Write a query to output the following\n- Find the total outstanding fee of the students for each department \nRename the column header as 'fee_outstanding'\n- Group by each department\n```sql\nExpected output\n┌────────────┬──────────────────────┐\n│ Department │ fee_outstanding      │\n├────────────┼──────────────────────┤\n│ Arts       │ 7150                 │\n│ Commerce   │ 7700                 │\n│ Science    │ 2350                 │\n│ Statistics │ 1225                 │\n└────────────┴──────────────────────┘\n```\n\nYour database is named 'student' and has the following columns\n- Student_Id (INT)\n- Student_Name(VARCHAR)\n- Age (INT)\n- Marks (INT)\n- Fee_outstanding (INT)\n- Department(VARCHAR)",
+        "description": "Write a query to output the following\n- Find the total outstanding fee of the students for each department \nRename the column header as 'fee_outstanding'\n- Group by each department\n```sql\nExpected output\n┌────────────┬─────────────────┐\n│ Department │ fee_outstanding │\n├────────────┼─────────────────┤\n│ Arts       │ 2700            │\n│ Commerce   │ 2030            │\n│ Science    │ 700             │\n└────────────┴─────────────────┘\n```\n\nYour database is named 'student' and has the following columns\n- Student_Id (INT)\n- Student_Name(VARCHAR)\n- Age (INT)\n- Marks (INT)\n- Fee_outstanding (INT)\n- Department(VARCHAR)",
         "schema": [
           {
             "name": "student",
@@ -758,14 +818,18 @@
             "seedSql": "CREATE TABLE student (Student_Id INT PRIMARY KEY, Student_Name VARCHAR(50), Age INT, Marks INT, Fee_outstanding INT, Department VARCHAR(50));\nINSERT INTO student VALUES (1, 'Alice Smith', 19, 85, 450, 'Commerce');\nINSERT INTO student VALUES (2, 'Bob Jones', 20, 92, 0, 'Commerce');\nINSERT INTO student VALUES (3, 'Charlie Brown', 19, 78, 600, 'Science');\nINSERT INTO student VALUES (4, 'David White', 21, 65, 350, 'Commerce');\nINSERT INTO student VALUES (5, 'Emma Green', 20, 88, 1200, 'Arts');\nINSERT INTO student VALUES (6, 'Frank Black', 22, 72, 100, 'Science');\nINSERT INTO student VALUES (7, 'Grace Kelly', 19, 95, 0, 'Commerce');\nINSERT INTO student VALUES (8, 'Henry Adams', 20, 81, 200, 'Commerce');\nINSERT INTO student VALUES (9, 'Isabella Clark', 21, 90, 480, 'Commerce');\nINSERT INTO student VALUES (10, 'Jack Davis', 20, 74, 550, 'Commerce');\nINSERT INTO student VALUES (11, 'Kate Evans', 19, 84, 0, 'Commerce');\nINSERT INTO student VALUES (12, 'Liam Fox', 20, 69, 1500, 'Arts');"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Aggregate rows in `student` using `GROUP BY` along with `SUM()`.",
+          "Expected output columns: `Department`, `fee_outstanding`."
+        ]
       },
       {
         "id": "cc-gsq52",
         "title": "Project - Group By with Having Clause",
         "type": "coding",
         "difficulty": "Medium",
-        "description": "Write a query to do the following\n- For each department\n- For each department where the average outstanding fee is less than 500 \n- Find the average marks (round to 2 decimal places) of the students \nRename the column header as 'avg_marks'\n```sql\nExpected Output\n┌────────────┬───────────┐\n│ Department │ avg_marks │\n├────────────┼───────────┤\n│ Science    │ 89.5      │\n│ Statistics │ 92.14     │\n└────────────┴───────────┘\n```\n\nYour database is named 'student' and has the following columns:\n- Student_Id (INT)\n- Student_Name(VARCHAR)\n- Age (INT)\n- Marks (INT)\n- Fee_outstanding (INT)\n- Department(VARCHAR)",
+        "description": "Write a query to do the following\n- For each department\n- For each department where the average outstanding fee is less than 500 \n- Find the average marks (round to 2 decimal places) of the students \nRename the column header as 'avg_marks'\n```sql\nExpected Output\n┌────────────┬───────────┐\n│ Department │ avg_marks │\n├────────────┼───────────┤\n│ Commerce   │ 83.25     │\n│ Science    │ 75.0      │\n└────────────┴───────────┘\n```\n\nYour database is named 'student' and has the following columns:\n- Student_Id (INT)\n- Student_Name(VARCHAR)\n- Age (INT)\n- Marks (INT)\n- Fee_outstanding (INT)\n- Department(VARCHAR)",
         "schema": [
           {
             "name": "student",
@@ -808,175 +872,34 @@
             "seedSql": "CREATE TABLE student (Student_Id INT PRIMARY KEY, Student_Name VARCHAR(50), Age INT, Marks INT, Fee_outstanding INT, Department VARCHAR(50));\nINSERT INTO student VALUES (1, 'Alice Smith', 19, 85, 450, 'Commerce');\nINSERT INTO student VALUES (2, 'Bob Jones', 20, 92, 0, 'Commerce');\nINSERT INTO student VALUES (3, 'Charlie Brown', 19, 78, 600, 'Science');\nINSERT INTO student VALUES (4, 'David White', 21, 65, 350, 'Commerce');\nINSERT INTO student VALUES (5, 'Emma Green', 20, 88, 1200, 'Arts');\nINSERT INTO student VALUES (6, 'Frank Black', 22, 72, 100, 'Science');\nINSERT INTO student VALUES (7, 'Grace Kelly', 19, 95, 0, 'Commerce');\nINSERT INTO student VALUES (8, 'Henry Adams', 20, 81, 200, 'Commerce');\nINSERT INTO student VALUES (9, 'Isabella Clark', 21, 90, 480, 'Commerce');\nINSERT INTO student VALUES (10, 'Jack Davis', 20, 74, 550, 'Commerce');\nINSERT INTO student VALUES (11, 'Kate Evans', 19, 84, 0, 'Commerce');\nINSERT INTO student VALUES (12, 'Liam Fox', 20, 69, 1500, 'Arts');"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Aggregate rows in `student` using `GROUP BY` along with `AVG()`, `ROUND()`.",
+          "Remember: `WHERE` filters rows *before* grouping, while `HAVING` filters groups *after* `GROUP BY`. Expected output columns: `Department`, `avg_marks`."
+        ]
       }
     ]
   },
   {
     "id": "ch15-project-retail",
-    "title": "Chapter 15: Comprehensive Project - Retail Store Management",
+    "title": "Chapter 24: Comprehensive Project - Retail Store Management",
     "lessons": [
       {
         "id": "cc-rsmspr01a",
         "title": "Project - Retail Store Management System",
-        "type": "coding",
+        "type": "theory",
         "difficulty": "Medium",
-        "description": "### Welcome to the **Retail Store Management System** 🛒\n____\n\n\nThis hands-on project will help you apply everything you've learned in the **Learn SQL** course to build and manage a real-world database for a retail business.\n\n____________\nImagine you are a database administrator for a local retail store. Your job is to design, create, and manage a database that stores information about products, customers, and orders. You will use SQL queries to handle tasks like:\n✅ Creating and modifying tables \n✅ Adding, updating, and deleting records \n✅ Filtering and sorting data for better insights \n✅ Using aggregations to analyze store performance \n✅ Working with dates to track sales trends \n\nBy the end of this project, you will have a fully functional database that mimics a real-world retail system. You'll also strengthen your problem-solving skills by debugging and optimizing queries.\n\n### **Let's get started and build something amazing!**",
-        "schema": [
-          {
-            "name": "Products",
-            "columns": [
-              {
-                "name": "product_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "name",
-                "type": "TEXT"
-              },
-              {
-                "name": "category",
-                "type": "TEXT"
-              },
-              {
-                "name": "price",
-                "type": "REAL"
-              },
-              {
-                "name": "stock_quantity",
-                "type": "INT"
-              }
-            ]
-          },
-          {
-            "name": "Customers",
-            "columns": [
-              {
-                "name": "customer_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "name",
-                "type": "TEXT"
-              },
-              {
-                "name": "email",
-                "type": "TEXT"
-              },
-              {
-                "name": "phone",
-                "type": "TEXT"
-              },
-              {
-                "name": "address",
-                "type": "TEXT"
-              }
-            ]
-          },
-          {
-            "name": "Orders",
-            "columns": [
-              {
-                "name": "order_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "customer_id",
-                "type": "INT",
-                "key": "FK",
-                "references": "Customers.customer_id"
-              },
-              {
-                "name": "order_date",
-                "type": "DATE"
-              },
-              {
-                "name": "total_amount",
-                "type": "REAL"
-              },
-              {
-                "name": "Remarks_if_any",
-                "type": "TEXT"
-              }
-            ]
-          },
-          {
-            "name": "OrderItems",
-            "columns": [
-              {
-                "name": "item_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "order_id",
-                "type": "INT",
-                "key": "FK",
-                "references": "Orders.order_id"
-              },
-              {
-                "name": "product_id",
-                "type": "INT",
-                "key": "FK",
-                "references": "Products.product_id"
-              },
-              {
-                "name": "quantity",
-                "type": "INT"
-              },
-              {
-                "name": "price",
-                "type": "REAL"
-              }
-            ]
-          },
-          {
-            "name": "Financials",
-            "columns": [
-              {
-                "name": "record_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "order_id",
-                "type": "INT",
-                "key": "FK",
-                "references": "Orders.order_id"
-              },
-              {
-                "name": "revenue",
-                "type": "REAL"
-              },
-              {
-                "name": "cost",
-                "type": "REAL"
-              },
-              {
-                "name": "profit",
-                "type": "REAL"
-              },
-              {
-                "name": "record_date",
-                "type": "TEXT"
-              }
-            ]
-          }
+        "description": "### Welcome to the **Retail Store Management System** 🛒\n\n---\n\nThis hands-on project will help you apply everything you've learned in the **Learn SQL** course to build and manage a real-world database for a retail business.\n\n---\n\nImagine you are a database administrator for a local retail store. Your job is to design, create, and manage a database that stores information about products, customers, and orders. You will use SQL queries to handle tasks like:\n✅ Creating and modifying tables \n✅ Adding, updating, and deleting records \n✅ Filtering and sorting data for better insights \n✅ Using aggregations to analyze store performance \n✅ Working with dates to track sales trends \n\nBy the end of this project, you will have a fully functional database that mimics a real-world retail system. You'll also strengthen your problem-solving skills by debugging and optimizing queries.\n\n### **Let's get started and build something amazing!**",
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "takeaways": [
+          "Understand the five core entities of a Retail Store Management System: Products, Customers, Orders, Order_Items, and Payments.",
+          "Apply DDL, DML, joins, and aggregations across a realistic multi-table schema.",
+          "Review relationships between primary keys and foreign keys before writing queries."
         ],
-        "seedSql": "CREATE TABLE Products (\n    product_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    category TEXT,\n    price REAL NOT NULL,\n    stock_quantity INTEGER\n);\n\nCREATE TABLE Customers (\n    customer_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    email TEXT UNIQUE NOT NULL,\n    phone TEXT UNIQUE NOT NULL,\n    address TEXT DEFAULT 'Not Provided'\n);\n\nCREATE TABLE Orders (\n    order_id INTEGER PRIMARY KEY,\n    customer_id INTEGER NOT NULL,\n    order_date DATE DEFAULT CURRENT_DATE,\n    total_amount REAL,\n    Remarks_if_any TEXT DEFAULT 'No Remarks'\n);\n\nCREATE TABLE OrderItems (\n    item_id INTEGER PRIMARY KEY,\n    order_id INTEGER NOT NULL,\n    product_id INTEGER NOT NULL,\n    quantity INTEGER,\n    price REAL\n);\n\nCREATE TABLE Financials (\n    record_id INTEGER PRIMARY KEY,\n    order_id INTEGER,\n    revenue REAL,\n    cost REAL,\n    profit REAL,\n    record_date TEXT\n);",
-        "expectedQuery": "select * from Financials\nLIMIT 10;",
-        "defaultCode": "-- Write your SQL query here\n",
-        "ordered": false,
-        "testCases": [
-          {
-            "name": "Default Test",
-            "seedSql": "CREATE TABLE Products (\n    product_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    category TEXT,\n    price REAL NOT NULL,\n    stock_quantity INTEGER\n);\n\nCREATE TABLE Customers (\n    customer_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    email TEXT UNIQUE NOT NULL,\n    phone TEXT UNIQUE NOT NULL,\n    address TEXT DEFAULT 'Not Provided'\n);\n\nCREATE TABLE Orders (\n    order_id INTEGER PRIMARY KEY,\n    customer_id INTEGER NOT NULL,\n    order_date DATE DEFAULT CURRENT_DATE,\n    total_amount REAL,\n    Remarks_if_any TEXT DEFAULT 'No Remarks'\n);\n\nCREATE TABLE OrderItems (\n    item_id INTEGER PRIMARY KEY,\n    order_id INTEGER NOT NULL,\n    product_id INTEGER NOT NULL,\n    quantity INTEGER,\n    price REAL\n);\n\nCREATE TABLE Financials (\n    record_id INTEGER PRIMARY KEY,\n    order_id INTEGER,\n    revenue REAL,\n    cost REAL,\n    profit REAL,\n    record_date TEXT\n);"
-          }
-        ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "selfCheck": [
+          "How do `Orders` and `Order_Items` represent a many-to-many relationship between `Customers` and `Products`?",
+          "Which columns should have `NOT NULL` or `CHECK` constraints in a retail store schema?"
+        ]
       },
       {
         "id": "cc-rsmspr01",
@@ -1138,7 +1061,11 @@
             "seedSql": ""
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Use `CREATE TABLE <table_name> (col1 TYPE, ...);` with the exact table name, column names, data types, and constraints requested.",
+          "Use SQLite date function(s): `DATE`, `CURRENT_DATE`. Include the required constraints: `PRIMARY KEY`, `UNIQUE`, `NOT NULL`, `CHECK`, `DEFAULT`."
+        ]
       },
       {
         "id": "cc-rsmspr02",
@@ -1300,14 +1227,18 @@
             "seedSql": "CREATE TABLE Products (\n    product_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    category TEXT,\n    price REAL NOT NULL,\n    stock_quantity INTEGER\n);\n\nCREATE TABLE Customers (\n    customer_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    email TEXT UNIQUE NOT NULL,\n    phone TEXT UNIQUE NOT NULL,\n    address TEXT DEFAULT 'Not Provided'\n);\n\nCREATE TABLE Orders (\n    order_id INTEGER PRIMARY KEY,\n    customer_id INTEGER NOT NULL,\n    order_date DATE DEFAULT CURRENT_DATE,\n    total_amount REAL,\n    Remarks_if_any TEXT DEFAULT 'No Remarks'\n);\n\nCREATE TABLE OrderItems (\n    item_id INTEGER PRIMARY KEY,\n    order_id INTEGER NOT NULL,\n    product_id INTEGER NOT NULL,\n    quantity INTEGER,\n    price REAL\n);\n\nCREATE TABLE Financials (\n    record_id INTEGER PRIMARY KEY,\n    order_id INTEGER,\n    revenue REAL,\n    cost REAL,\n    profit REAL,\n    record_date TEXT\n);"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Use `INSERT INTO` on `Products`, `Customers`, `Orders`, `OrderItems` to add all specified records, making sure column order and value types match.",
+          "Use `LIMIT` to return only the required number of rows. Don't forget to end with a `SELECT` query (after a semicolon `;`) so the evaluator can verify the resulting table rows."
+        ]
       },
       {
         "id": "cc-rsmspr03a",
         "title": "Task-3 Data Retrieval Using Queries",
         "type": "theory",
         "difficulty": "Easy",
-        "description": "Write queries for the following data retrieval operations based on the tables that we created and the data that we inserted.\n\n\n### Task \nFetch all **distinct** product categories.\n\n### Expected output\n```sql\n┌─────────────┐\n│  category   │\n├─────────────┤\n│ Electronics │\n│ Clothing    │\n│ Furniture   │\n│ Grocery     │\n└─────────────┘\n```\n\n### Tables\n1. Customers\n```sql\n┌─────────────┬─────────────┬──────────────────────┬────────────┬─────────────┐\n│ customer_id │    name     │        email         │   phone    │   address   │\n└─────────────┼─────────────┼──────────────────────┼────────────┼─────────────┘\n```\n\n2. Products\n```sql\n┌────────────┬────────────────────┬─────────────┬────────┬────────────────┐\n│ product_id │        name        │  category   │ price  │ stock_quantity │\n└────────────┴────────────────────┴─────────────┴────────┴────────────────┘\n```\n3. Orders\n```sql\n┌──────────┬─────────────┬────────────┬──────────────┬─────────────────┐\n│ order_id │ customer_id │ order_date │ total_amount │ Remarks_if_any  │\n└──────────┴─────────────┴────────────┴──────────────┴─────────────────┘",
+        "description": "Write queries for the following data retrieval operations based on the tables that we created and the data that we inserted.\n\n### Task \nFetch all **distinct** product categories.\n\n### Expected output\n```sql\n┌─────────────┐\n│  category   │\n├─────────────┤\n│ Electronics │\n│ Clothing    │\n│ Furniture   │\n│ Grocery     │\n└─────────────┘\n```\n\n### Tables\n1. Customers\n```sql\n┌─────────────┬─────────────┬──────────────────────┬────────────┬─────────────┐\n│ customer_id │    name     │        email         │   phone    │   address   │\n└─────────────┼─────────────┼──────────────────────┼────────────┼─────────────┘\n```\n\n2. Products\n```sql\n┌────────────┬────────────────────┬─────────────┬────────┬────────────────┐\n│ product_id │        name        │  category   │ price  │ stock_quantity │\n└────────────┴────────────────────┴─────────────┴────────┴────────────────┘\n```\n3. Orders\n```sql\n┌──────────┬─────────────┬────────────┬──────────────┬─────────────────┐\n│ order_id │ customer_id │ order_date │ total_amount │ Remarks_if_any  │\n└──────────┴─────────────┴────────────┴──────────────┴─────────────────┘",
         "takeaways": [
           "Your task is to write queries for specific data retrieval operations",
           "Fetch all distinct product categories."
@@ -1607,7 +1538,7 @@
         "title": "Task-7C Working with NULL values",
         "type": "theory",
         "difficulty": "Easy",
-        "description": "Write queries for the following operations that deal with NULL values based on the tables that we created and the data that we inserted.\n\n### Task\nUpdate the Orders table by setting the Remarks_if_any field to NULL wherever it currently has the value \"No Remarks\". \nAfter the update, retrieve the order_id and Remarks_if_any for all orders where Remarks_if_any is NULL. \n\n\n**Hint: The `=` operator may not work for NULL. \nUse an appropriate condition to check for NULL values.** \n\n### Expected output\n```sql\n┌──────────┬────────────────┐\n│ order_id │ Remarks_if_any │\n├──────────┼────────────────┤\n│ 1001     │ NULL           │\n│ 1004     │ NULL           │\n│ 1007     │ NULL           │\n│ 1009     │ NULL           │\n└──────────┴────────────────┘\n```\n\n### Tables\n1. Customers\n```sql\n┌─────────────┬─────────────┬──────────────────────┬────────────┬─────────────┐\n│ customer_id │    name     │        email         │   phone    │   address   │\n└─────────────┼─────────────┼──────────────────────┼────────────┼─────────────┘\n```\n\n2. Products\n```sql\n┌────────────┬────────────────────┬─────────────┬────────┬────────────────┐\n│ product_id │        name        │  category   │ price  │ stock_quantity │\n└────────────┴────────────────────┴─────────────┴────────┴────────────────┘\n```\n3. Orders\n```sql\n┌──────────┬─────────────┬────────────┬──────────────┬─────────────────┐\n│ order_id │ customer_id │ order_date │ total_amount │ Remarks_if_any  │\n└──────────┴─────────────┴────────────┴──────────────┴─────────────────┘",
+        "description": "Write queries for the following operations that deal with NULL values based on the tables that we created and the data that we inserted.\n\n### Task\nUpdate the Orders table by setting the Remarks_if_any field to NULL wherever it currently has the value \"No Remarks\". \nAfter the update, retrieve the order_id and Remarks_if_any for all orders where Remarks_if_any is NULL. \n\n**Hint: The `=` operator may not work for NULL. \nUse an appropriate condition to check for NULL values.** \n\n### Expected output\n```sql\n┌──────────┬────────────────┐\n│ order_id │ Remarks_if_any │\n├──────────┼────────────────┤\n│ 1001     │ NULL           │\n│ 1004     │ NULL           │\n│ 1007     │ NULL           │\n│ 1009     │ NULL           │\n└──────────┴────────────────┘\n```\n\n### Tables\n1. Customers\n```sql\n┌─────────────┬─────────────┬──────────────────────┬────────────┬─────────────┐\n│ customer_id │    name     │        email         │   phone    │   address   │\n└─────────────┼─────────────┼──────────────────────┼────────────┼─────────────┘\n```\n\n2. Products\n```sql\n┌────────────┬────────────────────┬─────────────┬────────┬────────────────┐\n│ product_id │        name        │  category   │ price  │ stock_quantity │\n└────────────┴────────────────────┴─────────────┴────────┴────────────────┘\n```\n3. Orders\n```sql\n┌──────────┬─────────────┬────────────┬──────────────┬─────────────────┐\n│ order_id │ customer_id │ order_date │ total_amount │ Remarks_if_any  │\n└──────────┴─────────────┴────────────┴──────────────┴─────────────────┘",
         "takeaways": [
           "Your task is to write queries for operations dealing with NULL values",
           "Here's what you need to do:",
@@ -1623,7 +1554,7 @@
         "title": "Task-8 Date Functions",
         "type": "theory",
         "difficulty": "Medium",
-        "description": "### Write queries for the following operations that deal with Date Functions based on the tables that we created and the data that we inserted.\n\n#### Query 1:\n\nFind the `order_id`, `customer_id`, and `order_date` of all orders placed in **January 2024**. \n**Expected output:**\n\n| **order_id** | **customer_id** | **order_date** |\n| ------------- | ---------------- | --------------- |\n| 1001          | 1                | 2024-01-15      |\n| 1002          | 2                | 2024-01-16      |\n| 1003          | 3                | 2024-01-17      |\n| 1004          | 4                | 2024-01-18      |\n| 1005          | 5                | 2024-01-19      |\n| 1006          | 6                | 2024-01-20      |\n| 1007          | 7                | 2024-01-21      |\n| 1008          | 8                | 2024-01-22      |\n| 1009          | 9                | 2024-01-23      |\n| 1010          | 10               | 2024-01-24      |\n\n\n#### Query 2:\n\nFind the **most recent order date** and display it with the header `'most_recent_order'`. \n**Expected output:**\n\n| **most_recent_order** |\n| ----------------------- |\n| 2024-01-24              |\n\n\n#### Query 3:\n\nCount the number of orders placed each day **between 2024-01-15 and 2024-01-17**.\nDisplay them with the headers `'order_date'` and `'order_count'`. \n**Expected output:**\n\n| **order_date** | **order_count** |\n| --------------- | ---------------- |\n| 2024-01-15      | 1                |\n| 2024-01-16      | 1                |\n| 2024-01-17      | 1                |\n\n\n#### Query 4:\n\nFind the number of days between the **earliest and latest order dates** in the Orders table and display it with the header `'days_between'`.\n*(Hint: Use the `JULIANDAY()` function to calculate the difference between dates.)* \n**Expected output:**\n\n| **days_between** |\n| ----------------- |\n| 9                 |\n\n\n#### Query 5:\n\nRetrieve the `order_id`, `customer_id`, `order_date`, and `total_amount` of all orders that were placed in the **5 days before 2024-01-24** (i.e., from **2024-01-19 to 2024-01-23**)\n*(Hint: Consider using the `DATE()` function to calculate the date range dynamically.)* \n**Expected output:**\n\n| **order_id** | **customer_id** | **order_date** | **total_amount** |\n| ------------- | ---------------- | --------------- | ----------------- |\n| 1005          | 5                | 2024-01-19      | 799.99            |\n| 1006          | 6                | 2024-01-20      | 499.99            |\n| 1007          | 7                | 2024-01-21      | 129.99            |\n| 1008          | 8                | 2024-01-22      | 699.99            |\n| 1009          | 9                | 2024-01-23      | NULL              |",
+        "description": "### Write queries for the following operations that deal with Date Functions based on the tables that we created and the data that we inserted.\n\n#### Query 1:\n\nFind the `order_id`, `customer_id`, and `order_date` of all orders placed in **January 2024**. \n**Expected output:**\n\n| **order_id** | **customer_id** | **order_date** |\n| ------------- | ---------------- | --------------- |\n| 1001          | 1                | 2024-01-15      |\n| 1002          | 2                | 2024-01-16      |\n| 1003          | 3                | 2024-01-17      |\n| 1004          | 4                | 2024-01-18      |\n| 1005          | 5                | 2024-01-19      |\n| 1006          | 6                | 2024-01-20      |\n| 1007          | 7                | 2024-01-21      |\n| 1008          | 8                | 2024-01-22      |\n| 1009          | 9                | 2024-01-23      |\n| 1010          | 10               | 2024-01-24      |\n\n#### Query 2:\n\nFind the **most recent order date** and display it with the header `'most_recent_order'`. \n**Expected output:**\n\n| **most_recent_order** |\n| ----------------------- |\n| 2024-01-24              |\n\n#### Query 3:\n\nCount the number of orders placed each day **between 2024-01-15 and 2024-01-17**.\nDisplay them with the headers `'order_date'` and `'order_count'`. \n**Expected output:**\n\n| **order_date** | **order_count** |\n| --------------- | ---------------- |\n| 2024-01-15      | 1                |\n| 2024-01-16      | 1                |\n| 2024-01-17      | 1                |\n\n#### Query 4:\n\nFind the number of days between the **earliest and latest order dates** in the Orders table and display it with the header `'days_between'`.\n*(Hint: Use the `JULIANDAY()` function to calculate the difference between dates.)* \n**Expected output:**\n\n| **days_between** |\n| ----------------- |\n| 9                 |\n\n#### Query 5:\n\nRetrieve the `order_id`, `customer_id`, `order_date`, and `total_amount` of all orders that were placed in the **5 days before 2024-01-24** (i.e., from **2024-01-19 to 2024-01-23**)\n*(Hint: Consider using the `DATE()` function to calculate the date range dynamically.)* \n**Expected output:**\n\n| **order_id** | **customer_id** | **order_date** | **total_amount** |\n| ------------- | ---------------- | --------------- | ----------------- |\n| 1005          | 5                | 2024-01-19      | 799.99            |\n| 1006          | 6                | 2024-01-20      | 499.99            |\n| 1007          | 7                | 2024-01-21      | 129.99            |\n| 1008          | 8                | 2024-01-22      | 699.99            |\n| 1009          | 9                | 2024-01-23      | NULL              |",
         "takeaways": [
           "Write queries for the following operations that deal with Date Functions based on the tables that we created and the data that we inserted.",
           "Your task is to find the order-ID, customer-ID and order-date of all orders placed in January 2024.",
@@ -1637,340 +1568,38 @@
       {
         "id": "cc-rsmspr09",
         "title": "Congratulations on Completing the Project!",
-        "type": "coding",
+        "type": "theory",
         "difficulty": "Easy",
-        "description": "### Well Done 👏\n____\n\nYou’ve successfully built and worked on the **Retail Store Management System** project, applying all the essential SQL concepts learned throughout the **Learn SQL** course. \nFrom creating tables and inserting data to performing queries, updates, and deletions, you’ve gained hands-on experience in managing a database efficiently.\n____________\nThrough this project, you: \n✅ Designed and structured a database with constraints. \n✅ Retrieved, filtered, and sorted data using SELECT queries. \n✅ Performed aggregations & grouping to extract meaningful insights. \n✅ Updated, altered, and deleted records dynamically. \n✅ Applied date functions to analyze time-based data, such as finding recent orders, calculating time differences, and filtering records within specific date ranges. \n\n_______\nKeep practicing, explore advanced SQL techniques, and challenge yourself with more complex database problems! \n\n#### Happy Querying!",
-        "schema": [
-          {
-            "name": "Products",
-            "columns": [
-              {
-                "name": "product_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "name",
-                "type": "TEXT"
-              },
-              {
-                "name": "category",
-                "type": "TEXT"
-              },
-              {
-                "name": "price",
-                "type": "REAL"
-              },
-              {
-                "name": "stock_quantity",
-                "type": "INT"
-              }
-            ]
-          },
-          {
-            "name": "Customers",
-            "columns": [
-              {
-                "name": "customer_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "name",
-                "type": "TEXT"
-              },
-              {
-                "name": "email",
-                "type": "TEXT"
-              },
-              {
-                "name": "phone",
-                "type": "TEXT"
-              },
-              {
-                "name": "address",
-                "type": "TEXT"
-              }
-            ]
-          },
-          {
-            "name": "Orders",
-            "columns": [
-              {
-                "name": "order_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "customer_id",
-                "type": "INT",
-                "key": "FK",
-                "references": "Customers.customer_id"
-              },
-              {
-                "name": "order_date",
-                "type": "DATE"
-              },
-              {
-                "name": "total_amount",
-                "type": "REAL"
-              },
-              {
-                "name": "Remarks_if_any",
-                "type": "TEXT"
-              }
-            ]
-          },
-          {
-            "name": "OrderItems",
-            "columns": [
-              {
-                "name": "item_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "order_id",
-                "type": "INT",
-                "key": "FK",
-                "references": "Orders.order_id"
-              },
-              {
-                "name": "product_id",
-                "type": "INT",
-                "key": "FK",
-                "references": "Products.product_id"
-              },
-              {
-                "name": "quantity",
-                "type": "INT"
-              },
-              {
-                "name": "price",
-                "type": "REAL"
-              }
-            ]
-          },
-          {
-            "name": "Financials",
-            "columns": [
-              {
-                "name": "record_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "order_id",
-                "type": "INT",
-                "key": "FK",
-                "references": "Orders.order_id"
-              },
-              {
-                "name": "revenue",
-                "type": "REAL"
-              },
-              {
-                "name": "cost",
-                "type": "REAL"
-              },
-              {
-                "name": "profit",
-                "type": "REAL"
-              },
-              {
-                "name": "record_date",
-                "type": "TEXT"
-              }
-            ]
-          }
+        "description": "### Well Done 👏\n\n---\n\nYou’ve successfully built and worked on the **Retail Store Management System** project, applying all the essential SQL concepts learned throughout the **Learn SQL** course. \nFrom creating tables and inserting data to performing queries, updates, and deletions, you’ve gained hands-on experience in managing a database efficiently.\n\n---\n\nThrough this project, you: \n✅ Designed and structured a database with constraints. \n✅ Retrieved, filtered, and sorted data using SELECT queries. \n✅ Performed aggregations & grouping to extract meaningful insights. \n✅ Updated, altered, and deleted records dynamically. \n✅ Applied date functions to analyze time-based data, such as finding recent orders, calculating time differences, and filtering records within specific date ranges. \n\n---\n\nKeep practicing, explore advanced SQL techniques, and challenge yourself with more complex database problems! \n\n#### Happy Querying!",
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "takeaways": [
+          "You designed, populated, updated, and queried a complete Retail Store Management database.",
+          "Multi-table joins, aggregations, and constraints work together to keep business data consistent."
         ],
-        "seedSql": "CREATE TABLE Products (\n    product_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    category TEXT,\n    price REAL NOT NULL,\n    stock_quantity INTEGER\n);\n\nCREATE TABLE Customers (\n    customer_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    email TEXT UNIQUE NOT NULL,\n    phone TEXT UNIQUE NOT NULL,\n    address TEXT DEFAULT 'Not Provided'\n);\n\nCREATE TABLE Orders (\n    order_id INTEGER PRIMARY KEY,\n    customer_id INTEGER NOT NULL,\n    order_date DATE DEFAULT CURRENT_DATE,\n    total_amount REAL,\n    Remarks_if_any TEXT DEFAULT 'No Remarks'\n);\n\nCREATE TABLE OrderItems (\n    item_id INTEGER PRIMARY KEY,\n    order_id INTEGER NOT NULL,\n    product_id INTEGER NOT NULL,\n    quantity INTEGER,\n    price REAL\n);\n\nCREATE TABLE Financials (\n    record_id INTEGER PRIMARY KEY,\n    order_id INTEGER,\n    revenue REAL,\n    cost REAL,\n    profit REAL,\n    record_date TEXT\n);",
-        "expectedQuery": "select * from Financials\nLIMIT 10;",
-        "defaultCode": "-- Write your SQL query here\n",
-        "ordered": false,
-        "testCases": [
-          {
-            "name": "Default Test",
-            "seedSql": "CREATE TABLE Products (\n    product_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    category TEXT,\n    price REAL NOT NULL,\n    stock_quantity INTEGER\n);\n\nCREATE TABLE Customers (\n    customer_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    email TEXT UNIQUE NOT NULL,\n    phone TEXT UNIQUE NOT NULL,\n    address TEXT DEFAULT 'Not Provided'\n);\n\nCREATE TABLE Orders (\n    order_id INTEGER PRIMARY KEY,\n    customer_id INTEGER NOT NULL,\n    order_date DATE DEFAULT CURRENT_DATE,\n    total_amount REAL,\n    Remarks_if_any TEXT DEFAULT 'No Remarks'\n);\n\nCREATE TABLE OrderItems (\n    item_id INTEGER PRIMARY KEY,\n    order_id INTEGER NOT NULL,\n    product_id INTEGER NOT NULL,\n    quantity INTEGER,\n    price REAL\n);\n\nCREATE TABLE Financials (\n    record_id INTEGER PRIMARY KEY,\n    order_id INTEGER,\n    revenue REAL,\n    cost REAL,\n    profit REAL,\n    record_date TEXT\n);"
-          }
-        ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "selfCheck": [
+          "Which SQL query in this project was the most challenging, and how could an index speed it up?"
+        ]
       }
     ]
   },
   {
     "id": "ch16-project-school",
-    "title": "Chapter 16: Comprehensive Project - School Database Management",
+    "title": "Chapter 25: Comprehensive Project - School Database Management",
     "lessons": [
       {
         "id": "cc-sqlpro2",
         "title": "Project - School Database Project",
-        "type": "coding",
+        "type": "theory",
         "difficulty": "Medium",
-        "description": "### **Welcome to the School Database Project 🎓**  \n___  \n\nThis hands-on project will help you apply everything you've learned in the **Learn SQL** course to build and manage a real-world database for an educational institution.  \n\n___  \n\nImagine you are a database administrator for a school. Your job is to design, create, and manage a database that stores information about **students, courses, enrollments, grades, and professors**. You will use SQL queries to handle tasks like:  \n\n✅ Creating and modifying tables to structure school data  \n✅ Adding, updating, and deleting student, professor, and course records  \n✅ Filtering and sorting data to retrieve useful insights  \n✅ Using aggregation functions to analyze student performance  \n✅ Working with dates to track enrollments and academic progress  \n✅ Managing transactions to ensure data integrity  \n\nBy the end of this project, you will have a fully functional **School Management Database** that simulates real-world operations. You'll also sharpen your **problem-solving skills** by debugging queries and optimizing database performance.  \n\n### **Let's get started and build something amazing! 🚀**",
-        "schema": [
-          {
-            "name": "Students",
-            "columns": [
-              {
-                "name": "student_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "name",
-                "type": "TEXT"
-              },
-              {
-                "name": "roll_number",
-                "type": "TEXT"
-              },
-              {
-                "name": "email",
-                "type": "TEXT"
-              },
-              {
-                "name": "phone",
-                "type": "TEXT"
-              },
-              {
-                "name": "address",
-                "type": "TEXT"
-              }
-            ]
-          },
-          {
-            "name": "Faculty",
-            "columns": [
-              {
-                "name": "faculty_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "name",
-                "type": "TEXT"
-              },
-              {
-                "name": "email",
-                "type": "TEXT"
-              },
-              {
-                "name": "phone",
-                "type": "TEXT"
-              },
-              {
-                "name": "department",
-                "type": "TEXT"
-              }
-            ]
-          },
-          {
-            "name": "Courses",
-            "columns": [
-              {
-                "name": "course_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "course_name",
-                "type": "TEXT"
-              },
-              {
-                "name": "course_code",
-                "type": "TEXT"
-              },
-              {
-                "name": "department",
-                "type": "TEXT"
-              },
-              {
-                "name": "credits",
-                "type": "INT"
-              },
-              {
-                "name": "faculty_id",
-                "type": "INT",
-                "key": "FK",
-                "references": "Faculty.faculty_id"
-              }
-            ]
-          },
-          {
-            "name": "Enrollments",
-            "columns": [
-              {
-                "name": "enrollment_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "student_id",
-                "type": "INT",
-                "key": "FK",
-                "references": "Students.student_id"
-              },
-              {
-                "name": "course_id",
-                "type": "INT",
-                "key": "FK",
-                "references": "Courses.course_id"
-              },
-              {
-                "name": "enrollment_date",
-                "type": "TEXT"
-              },
-              {
-                "name": "grade",
-                "type": "TEXT"
-              }
-            ]
-          },
-          {
-            "name": "Financials",
-            "columns": [
-              {
-                "name": "record_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "student_id",
-                "type": "INT",
-                "key": "FK",
-                "references": "Students.student_id"
-              },
-              {
-                "name": "fee_type",
-                "type": "TEXT"
-              },
-              {
-                "name": "amount",
-                "type": "REAL"
-              },
-              {
-                "name": "payment_date",
-                "type": "TEXT"
-              },
-              {
-                "name": "status",
-                "type": "TEXT"
-              }
-            ]
-          }
+        "description": "### **Welcome to the School Database Project 🎓**  \n---\nThis hands-on project will help you apply everything you've learned in the **Learn SQL** course to build and manage a real-world database for an educational institution.  \n---\nImagine you are a database administrator for a school. Your job is to design, create, and manage a database that stores information about **students, courses, enrollments, grades, and professors**. You will use SQL queries to handle tasks like:  \n\n✅ Creating and modifying tables to structure school data  \n✅ Adding, updating, and deleting student, professor, and course records  \n✅ Filtering and sorting data to retrieve useful insights  \n✅ Using aggregation functions to analyze student performance  \n✅ Working with dates to track enrollments and academic progress  \n✅ Managing transactions to ensure data integrity  \n\nBy the end of this project, you will have a fully functional **School Management Database** that simulates real-world operations. You'll also sharpen your **problem-solving skills** by debugging queries and optimizing database performance.  \n\n### **Let's get started and build something amazing! 🚀**",
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "takeaways": [
+          "Explore the five tables of the School Database Management System: Students, Faculty, Courses, Enrollments, and Financials.",
+          "Practice end-to-end schema creation, data insertion, updates, deletions, and analytical reporting."
         ],
-        "seedSql": "CREATE TABLE Students (\n    student_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    roll_number TEXT,\n    email TEXT,\n    phone TEXT,\n    address TEXT DEFAULT 'Not Provided'\n);\n\nCREATE TABLE Faculty (\n    faculty_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    email TEXT,\n    phone TEXT,\n    department TEXT\n);\n\nCREATE TABLE Courses (\n    course_id INTEGER PRIMARY KEY,\n    course_name TEXT NOT NULL,\n    course_code TEXT,\n    department TEXT,\n    credits INTEGER,\n    faculty_id INTEGER\n);\n\nCREATE TABLE Enrollments (\n    enrollment_id INTEGER PRIMARY KEY,\n    student_id INTEGER,\n    course_id INTEGER,\n    enrollment_date TEXT,\n    grade TEXT\n);\n\nCREATE TABLE Financials (\n    record_id INTEGER PRIMARY KEY,\n    student_id INTEGER,\n    fee_type TEXT,\n    amount REAL,\n    payment_date TEXT,\n    status TEXT\n);",
-        "expectedQuery": "select * from Financials\nLIMIT 10;",
-        "defaultCode": "-- Write your SQL query here\n",
-        "ordered": false,
-        "testCases": [
-          {
-            "name": "Default Test",
-            "seedSql": "CREATE TABLE Students (\n    student_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    roll_number TEXT,\n    email TEXT,\n    phone TEXT,\n    address TEXT DEFAULT 'Not Provided'\n);\n\nCREATE TABLE Faculty (\n    faculty_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    email TEXT,\n    phone TEXT,\n    department TEXT\n);\n\nCREATE TABLE Courses (\n    course_id INTEGER PRIMARY KEY,\n    course_name TEXT NOT NULL,\n    course_code TEXT,\n    department TEXT,\n    credits INTEGER,\n    faculty_id INTEGER\n);\n\nCREATE TABLE Enrollments (\n    enrollment_id INTEGER PRIMARY KEY,\n    student_id INTEGER,\n    course_id INTEGER,\n    enrollment_date TEXT,\n    grade TEXT\n);\n\nCREATE TABLE Financials (\n    record_id INTEGER PRIMARY KEY,\n    student_id INTEGER,\n    fee_type TEXT,\n    amount REAL,\n    payment_date TEXT,\n    status TEXT\n);"
-          }
-        ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "selfCheck": [
+          "Why is `Enrollments` modeled as a separate junction table between `Students` and `Courses`?"
+        ]
       },
       {
         "id": "cc-sqlpro2b",
@@ -2140,7 +1769,11 @@
             "seedSql": ""
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Use `CREATE TABLE <table_name> (col1 TYPE, ...);` with the exact table name, column names, data types, and constraints requested.",
+          "Use SQLite date function(s): `DATE`, `CURRENT_DATE`. Include the required constraints: `PRIMARY KEY`, `UNIQUE`, `NOT NULL`, `CHECK`, `DEFAULT`."
+        ]
       },
       {
         "id": "cc-sqlpro2c",
@@ -2310,7 +1943,11 @@
             "seedSql": "CREATE TABLE Students (\n    student_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    roll_number TEXT,\n    email TEXT,\n    phone TEXT,\n    address TEXT DEFAULT 'Not Provided'\n);\n\nCREATE TABLE Faculty (\n    faculty_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    email TEXT,\n    phone TEXT,\n    department TEXT\n);\n\nCREATE TABLE Courses (\n    course_id INTEGER PRIMARY KEY,\n    course_name TEXT NOT NULL,\n    course_code TEXT,\n    department TEXT,\n    credits INTEGER,\n    faculty_id INTEGER\n);\n\nCREATE TABLE Enrollments (\n    enrollment_id INTEGER PRIMARY KEY,\n    student_id INTEGER,\n    course_id INTEGER,\n    enrollment_date TEXT,\n    grade TEXT\n);\n\nCREATE TABLE Financials (\n    record_id INTEGER PRIMARY KEY,\n    student_id INTEGER,\n    fee_type TEXT,\n    amount REAL,\n    payment_date TEXT,\n    status TEXT\n);"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Use `INSERT INTO` on `Students`, `Faculty`, `Courses`, `Enrollments` to add all specified records, making sure column order and value types match.",
+          "Sort the final output with `ORDER BY` (descending (`DESC`)) and restrict rows with `LIMIT`. Don't forget to end with a `SELECT` query (after a semicolon `;`) so the evaluator can verify the resulting table rows."
+        ]
       },
       {
         "id": "cc-sqlpro2da",
@@ -2568,14 +2205,18 @@
             "seedSql": "CREATE TABLE Students (student_id INTEGER PRIMARY KEY, name TEXT NOT NULL, roll_number TEXT UNIQUE, email TEXT UNIQUE, phone TEXT UNIQUE, address TEXT);\nCREATE TABLE Faculty (faculty_id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE, phone TEXT UNIQUE, department TEXT);\nCREATE TABLE Courses (course_id INTEGER PRIMARY KEY, course_name TEXT NOT NULL, course_code TEXT UNIQUE, department TEXT, credits INTEGER, faculty_id INTEGER);\nCREATE TABLE Enrollments (enrollment_id INTEGER PRIMARY KEY, student_id INTEGER, course_id INTEGER, enrollment_date DATE, grade TEXT);\nINSERT INTO Students VALUES (1, 'John Doe', '101', 'john.doe@email.com', '9876543210', '123 Main St');\nINSERT INTO Students VALUES (2, 'Jane Smith', '102', 'jane.smith@email.com', '9823456789', '45 Elm St');\nINSERT INTO Faculty VALUES (1, 'Dr. Smith', 'smith@univ.com', '9876543211', 'Science');\nINSERT INTO Faculty VALUES (2, 'Dr. Johnson', 'johnson@univ.com', '9823456781', 'Arts');\nINSERT INTO Courses VALUES (1, 'Mathematics', 'MATH101', 'Science', 4, 1);\nINSERT INTO Courses VALUES (2, 'English Literature', 'ENG102', 'Arts', 3, 2);\nINSERT INTO Enrollments VALUES (1, 1, 1, '2024-01-15', 'A');\nINSERT INTO Enrollments VALUES (2, 2, 2, '2024-01-16', 'B');"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "hints": [
+          "Use `DELETE FROM` on `Students`, `Faculty`, `Courses`, `Enrollments` with a careful `WHERE` condition so you only remove the matching rows.",
+          "In your `WHERE` clause, filter using `LIKE` with `%` or `_` wildcards. Don't forget to end with a `SELECT` query (after a semicolon `;`) so the evaluator can verify the resulting table rows."
+        ]
       },
       {
         "id": "cc-sqlpro2g",
         "title": "Task-6 Salary Analysis and Modification",
         "type": "theory",
         "difficulty": "Medium",
-        "description": "Write queries for the following operations based on the tables that we created and the data that we inserted.\n\n\n**Note:** Before making changes, create a **SAVEPOINT S1** after altering the table to ensure that we can roll back if data is needed to be changed.\n\n\n### **Step 1: Altering and Updating the Faculty Table**\n- Alter Table: Add a new `column` named salary to the `Faculty` table. Use an appropriate data type (e.g., DECIMAL(10,2) or INT).\n- Transaction Control: Create a SAVEPOINT named S1. This ensures we can rollback changes if the subsequent updates are incorrect.\n- Update Data: Write queries to update the salary column for the existing faculty members based on the reference table below:\n\n#### **Faculty Table (with Salary)**\n| **faculty_id** | **name**      | **email**           | **phone**    | **department**  | **salary** |\n|--------------|--------------|-----------------|------------|------------|------------|\n| 1            | Dr. Smith    | smith@univ.com | 9876543211 | Science    | 100000     |\n| 2            | Dr. Johnson  | johnson@univ.com | 9823456781 | Arts       | 95000      |\n| 3            | Dr. Williams | williams@univ.com | 9988776611 | Commerce   | 85000      |\n| 4            | Dr. Brown    | brown@univ.com | 9765432191 | Engineering | 110000     |\n| 5            | Dr. Davis    | davis@univ.com | 9234567811 | Science    | 92000      |\n\n---\n\n### **Step 2: Retrieving Aggregated Data**\n#### **Query 1:** Calculate and display the average salary of all faculty members.  \n*Expected Output:*\n| **avg_salary** |\n|--------------|\n| 96,400 |\n\n#### **Query 2:**  Calculate the total credit points available across all courses (using the Courses table created in previous tasks).  \n*Expected Output:*\n| **total_credits** |\n|----------------|\n| 18             |",
+        "description": "Write queries for the following operations based on the tables that we created and the data that we inserted.\n\n**Note:** Before making changes, create a **SAVEPOINT S1** after altering the table to ensure that we can roll back if data is needed to be changed.\n\n### **Step 1: Altering and Updating the Faculty Table**\n- Alter Table: Add a new `column` named salary to the `Faculty` table. Use an appropriate data type (e.g., DECIMAL(10,2) or INT).\n- Transaction Control: Create a SAVEPOINT named S1. This ensures we can rollback changes if the subsequent updates are incorrect.\n- Update Data: Write queries to update the salary column for the existing faculty members based on the reference table below:\n\n#### **Faculty Table (with Salary)**\n| **faculty_id** | **name**      | **email**           | **phone**    | **department**  | **salary** |\n|--------------|--------------|-----------------|------------|------------|------------|\n| 1            | Dr. Smith    | smith@univ.com | 9876543211 | Science    | 100000     |\n| 2            | Dr. Johnson  | johnson@univ.com | 9823456781 | Arts       | 95000      |\n| 3            | Dr. Williams | williams@univ.com | 9988776611 | Commerce   | 85000      |\n| 4            | Dr. Brown    | brown@univ.com | 9765432191 | Engineering | 110000     |\n| 5            | Dr. Davis    | davis@univ.com | 9234567811 | Science    | 92000      |\n\n---\n\n### **Step 2: Retrieving Aggregated Data**\n#### **Query 1:** Calculate and display the average salary of all faculty members.  \n*Expected Output:*\n| **avg_salary** |\n|--------------|\n| 96,400 |\n\n#### **Query 2:**  Calculate the total credit points available across all courses (using the Courses table created in previous tasks).  \n*Expected Output:*\n| **total_credits** |\n|----------------|\n| 18             |",
         "takeaways": [
           "Write queries for the following operations based on the tables that we created and the data that we inserted.",
           "SAVEPOINT S1",
@@ -2605,178 +2246,23 @@
       {
         "id": "cc-sqlpro2i",
         "title": "Congratulations on Completing the Project!",
-        "type": "coding",
+        "type": "theory",
         "difficulty": "Easy",
         "description": "### Well Done! 👏  \n\nYou’ve successfully built and managed the **School Database Project**, applying all the essential SQL concepts learned throughout the **Learn SQL** course. From designing tables and managing relationships to querying and analyzing data, you've gained hands-on experience in real-world database administration.  \n\n### Through this project, you:  \n✅ Designed and structured a fully functional school database.  \n✅ Created, modified, and managed tables with constraints.  \n✅ Retrieved, filtered, and sorted student, professor, and course data efficiently.  \n✅ Used aggregation functions to analyze student performance, worked with dates to track enrollments.   \n✅ Ensured data integrity using transactions and constraints.  \n\nKeep practicing, explore advanced SQL techniques, and challenge yourself with more complex database problems! 🚀  \n\n**Happy Querying!** 🖥️",
-        "schema": [
-          {
-            "name": "Students",
-            "columns": [
-              {
-                "name": "student_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "name",
-                "type": "TEXT"
-              },
-              {
-                "name": "roll_number",
-                "type": "TEXT"
-              },
-              {
-                "name": "email",
-                "type": "TEXT"
-              },
-              {
-                "name": "phone",
-                "type": "TEXT"
-              },
-              {
-                "name": "address",
-                "type": "TEXT"
-              }
-            ]
-          },
-          {
-            "name": "Faculty",
-            "columns": [
-              {
-                "name": "faculty_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "name",
-                "type": "TEXT"
-              },
-              {
-                "name": "email",
-                "type": "TEXT"
-              },
-              {
-                "name": "phone",
-                "type": "TEXT"
-              },
-              {
-                "name": "department",
-                "type": "TEXT"
-              }
-            ]
-          },
-          {
-            "name": "Courses",
-            "columns": [
-              {
-                "name": "course_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "course_name",
-                "type": "TEXT"
-              },
-              {
-                "name": "course_code",
-                "type": "TEXT"
-              },
-              {
-                "name": "department",
-                "type": "TEXT"
-              },
-              {
-                "name": "credits",
-                "type": "INT"
-              },
-              {
-                "name": "faculty_id",
-                "type": "INT",
-                "key": "FK",
-                "references": "Faculty.faculty_id"
-              }
-            ]
-          },
-          {
-            "name": "Enrollments",
-            "columns": [
-              {
-                "name": "enrollment_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "student_id",
-                "type": "INT",
-                "key": "FK",
-                "references": "Students.student_id"
-              },
-              {
-                "name": "course_id",
-                "type": "INT",
-                "key": "FK",
-                "references": "Courses.course_id"
-              },
-              {
-                "name": "enrollment_date",
-                "type": "TEXT"
-              },
-              {
-                "name": "grade",
-                "type": "TEXT"
-              }
-            ]
-          },
-          {
-            "name": "Financials",
-            "columns": [
-              {
-                "name": "record_id",
-                "type": "INT",
-                "key": "PK"
-              },
-              {
-                "name": "student_id",
-                "type": "INT",
-                "key": "FK",
-                "references": "Students.student_id"
-              },
-              {
-                "name": "fee_type",
-                "type": "TEXT"
-              },
-              {
-                "name": "amount",
-                "type": "REAL"
-              },
-              {
-                "name": "payment_date",
-                "type": "TEXT"
-              },
-              {
-                "name": "status",
-                "type": "TEXT"
-              }
-            ]
-          }
+        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "takeaways": [
+          "You built and managed a full School Database Management System using DDL, DML, joins, and aggregations.",
+          "You are ready to tackle conceptual review exercises and interview-style SQL challenges."
         ],
-        "seedSql": "CREATE TABLE Students (\n    student_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    roll_number TEXT,\n    email TEXT,\n    phone TEXT,\n    address TEXT DEFAULT 'Not Provided'\n);\n\nCREATE TABLE Faculty (\n    faculty_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    email TEXT,\n    phone TEXT,\n    department TEXT\n);\n\nCREATE TABLE Courses (\n    course_id INTEGER PRIMARY KEY,\n    course_name TEXT NOT NULL,\n    course_code TEXT,\n    department TEXT,\n    credits INTEGER,\n    faculty_id INTEGER\n);\n\nCREATE TABLE Enrollments (\n    enrollment_id INTEGER PRIMARY KEY,\n    student_id INTEGER,\n    course_id INTEGER,\n    enrollment_date TEXT,\n    grade TEXT\n);\n\nCREATE TABLE Financials (\n    record_id INTEGER PRIMARY KEY,\n    student_id INTEGER,\n    fee_type TEXT,\n    amount REAL,\n    payment_date TEXT,\n    status TEXT\n);",
-        "expectedQuery": "select * from Financials\nLIMIT 10;",
-        "defaultCode": "-- Write your SQL query here\n",
-        "ordered": false,
-        "testCases": [
-          {
-            "name": "Default Test",
-            "seedSql": "CREATE TABLE Students (\n    student_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    roll_number TEXT,\n    email TEXT,\n    phone TEXT,\n    address TEXT DEFAULT 'Not Provided'\n);\n\nCREATE TABLE Faculty (\n    faculty_id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    email TEXT,\n    phone TEXT,\n    department TEXT\n);\n\nCREATE TABLE Courses (\n    course_id INTEGER PRIMARY KEY,\n    course_name TEXT NOT NULL,\n    course_code TEXT,\n    department TEXT,\n    credits INTEGER,\n    faculty_id INTEGER\n);\n\nCREATE TABLE Enrollments (\n    enrollment_id INTEGER PRIMARY KEY,\n    student_id INTEGER,\n    course_id INTEGER,\n    enrollment_date TEXT,\n    grade TEXT\n);\n\nCREATE TABLE Financials (\n    record_id INTEGER PRIMARY KEY,\n    student_id INTEGER,\n    fee_type TEXT,\n    amount REAL,\n    payment_date TEXT,\n    status TEXT\n);"
-          }
-        ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise."
+        "selfCheck": [
+          "How would you enforce that a student cannot enroll in the same course twice?"
+        ]
       }
     ]
   },
   {
     "id": "ch17-review-design",
-    "title": "Chapter 17: Conceptual Review - Database Design",
+    "title": "Chapter 26: Conceptual Review - Database Design",
     "lessons": [
       {
         "id": "l0-intro-to-sql",
@@ -2846,7 +2332,7 @@
   },
   {
     "id": "ch18-review-basics",
-    "title": "Chapter 18: Conceptual Review - SQL Basics & DDL",
+    "title": "Chapter 27: Conceptual Review - SQL Basics & DDL",
     "lessons": [
       {
         "id": "l35-literal-select",
@@ -2865,7 +2351,11 @@
             "seedSql": ""
           }
         ],
-        "explanation": "Selecting literal values directly returns a single-row result table with your values under the alias column name. The FROM clause is not required for queries that evaluate literal expressions."
+        "explanation": "Selecting literal values directly returns a single-row result table with your values under the alias column name. The FROM clause is not required for queries that evaluate literal expressions.",
+        "hints": [
+          "Start with `SELECT ... FROM table` and select only the columns required by the task.",
+          "Expected output columns: `greeting`."
+        ]
       },
       {
         "id": "l36-select-single",
@@ -2907,7 +2397,11 @@
             "seedSql": "CREATE TABLE Users (id INT PRIMARY KEY, name VARCHAR(255), email VARCHAR(255), age INT);\nINSERT INTO Users VALUES (1, 'David', 'david@gmail.com', 30);"
           }
         ],
-        "explanation": "The SELECT statement extracts specific columns, and the FROM clause tells the engine which table to search. Only the requested column data is returned."
+        "explanation": "The SELECT statement extracts specific columns, and the FROM clause tells the engine which table to search. Only the requested column data is returned.",
+        "hints": [
+          "Start with `SELECT ... FROM Users` and select only the columns required by the task.",
+          "Expected output columns: `name`."
+        ]
       },
       {
         "id": "l37-select-multi",
@@ -2949,7 +2443,11 @@
             "seedSql": "CREATE TABLE Users (id INT PRIMARY KEY, name VARCHAR(255), email VARCHAR(255), age INT);\nINSERT INTO Users VALUES (10, 'Eve', 'eve@gmail.com', 25);"
           }
         ],
-        "explanation": "Separating column names with a comma tells the query parser to project multiple columns in the final output dataset."
+        "explanation": "Separating column names with a comma tells the query parser to project multiple columns in the final output dataset.",
+        "hints": [
+          "Start with `SELECT ... FROM Users` and select only the columns required by the task.",
+          "Expected output columns: `name`, `email`."
+        ]
       },
       {
         "id": "l38-dual-tables",
@@ -2968,13 +2466,17 @@
             "seedSql": ""
           }
         ],
-        "explanation": "According to Lecture 9, calculations like arithmetic operations, functions (`now()`, `ucase()`), and static text expressions can be executed in database engines using SELECT. The DUAL table is traditionally used in databases that strictly require a FROM clause."
+        "explanation": "According to Lecture 9, calculations like arithmetic operations, functions (`now()`, `ucase()`), and static text expressions can be executed in database engines using SELECT. The DUAL table is traditionally used in databases that strictly require a FROM clause.",
+        "hints": [
+          "Start with `SELECT ... FROM table` and select only the columns required by the task.",
+          "Expected output columns: `total`."
+        ]
       }
     ]
   },
   {
     "id": "ch19-review-querying",
-    "title": "Chapter 19: Conceptual Review - Querying & Filters",
+    "title": "Chapter 28: Conceptual Review - Querying & Filters",
     "lessons": [
       {
         "id": "l39-where-filter",
@@ -3016,7 +2518,11 @@
             "seedSql": "CREATE TABLE Customers (id INT PRIMARY KEY, name VARCHAR(255), age INT, city VARCHAR(255));\nINSERT INTO Customers VALUES (5, 'Sophia', 15, 'Pune');\nINSERT INTO Customers VALUES (6, 'Liam', 22, 'Delhi');"
           }
         ],
-        "explanation": "The WHERE clause acts as a row filter. It inspects each row's values against the boolean expression, only keeping rows that evaluate to true."
+        "explanation": "The WHERE clause acts as a row filter. It inspects each row's values against the boolean expression, only keeping rows that evaluate to true.",
+        "hints": [
+          "Start with `SELECT ... FROM Customers` and select only the columns required by the task.",
+          "Add a `WHERE` clause to filter rows before selecting or aggregating. Expected output columns: `id`, `name`, `age`, `city`."
+        ]
       },
       {
         "id": "l40-between-range",
@@ -3054,7 +2560,11 @@
             "seedSql": "CREATE TABLE Customers (id INT PRIMARY KEY, name VARCHAR(255), age INT);\nINSERT INTO Customers VALUES (1, 'Rex', 18);\nINSERT INTO Customers VALUES (2, 'Sam', 26);"
           }
         ],
-        "explanation": "The BETWEEN operator checks if a column value falls within the lower and upper bounds, including both boundary values. It is a shorthand for `col >= lower AND col <= upper`."
+        "explanation": "The BETWEEN operator checks if a column value falls within the lower and upper bounds, including both boundary values. It is a shorthand for `col >= lower AND col <= upper`.",
+        "hints": [
+          "Start with `SELECT ... FROM Customers` and select only the columns required by the task.",
+          "In your `WHERE` clause, filter using `BETWEEN ... AND ...`. Expected output columns: `id`, `name`, `age`."
+        ]
       },
       {
         "id": "l41-in-list",
@@ -3092,7 +2602,11 @@
             "seedSql": "CREATE TABLE Customers (id INT PRIMARY KEY, name VARCHAR(255), city VARCHAR(255));\nINSERT INTO Customers VALUES (4, 'John', 'Chennai');\nINSERT INTO Customers VALUES (5, 'Karan', 'Delhi');"
           }
         ],
-        "explanation": "The IN operator checks if a column's value matches any element in the specified list of values, allowing clean and readable query writing."
+        "explanation": "The IN operator checks if a column's value matches any element in the specified list of values, allowing clean and readable query writing.",
+        "hints": [
+          "Start with `SELECT ... FROM Customers` and select only the columns required by the task.",
+          "In your `WHERE` clause, filter using `IN (...)`. Expected output columns: `id`, `name`, `city`."
+        ]
       },
       {
         "id": "l42-like-wildcard",
@@ -3126,7 +2640,11 @@
             "seedSql": "CREATE TABLE Customers (id INT PRIMARY KEY, name VARCHAR(255));\nINSERT INTO Customers VALUES (10, 'Andy');\nINSERT INTO Customers VALUES (11, 'Billy');"
           }
         ],
-        "explanation": "The % wildcard matches any text string of any length. Using '%y' forces the engine to filter for string values that terminate with the letter 'y'."
+        "explanation": "The % wildcard matches any text string of any length. Using '%y' forces the engine to filter for string values that terminate with the letter 'y'.",
+        "hints": [
+          "Start with `SELECT ... FROM Customers` and select only the columns required by the task.",
+          "In your `WHERE` clause, filter using `LIKE` with `%` or `_` wildcards. Expected output columns: `id`, `name`."
+        ]
       },
       {
         "id": "l43-order-by",
@@ -3164,13 +2682,17 @@
             "seedSql": "CREATE TABLE Customers (id INT PRIMARY KEY, name VARCHAR(255), age INT);\nINSERT INTO Customers VALUES (4, 'Sophia', 30);\nINSERT INTO Customers VALUES (5, 'Liam', 18);"
           }
         ],
-        "explanation": "ORDER BY processes the resulting rows and sorts them lexicographically or numerically based on the key columns provided. Setting ordered=true forces validation to check sort sequence correctness."
+        "explanation": "ORDER BY processes the resulting rows and sorts them lexicographically or numerically based on the key columns provided. Setting ordered=true forces validation to check sort sequence correctness.",
+        "hints": [
+          "Start with `SELECT ... FROM Customers` and select only the columns required by the task.",
+          "Sort the final output with `ORDER BY` (descending (`DESC`)). Expected output columns: `id`, `name`, `age`."
+        ]
       }
     ]
   },
   {
     "id": "ch20-review-aggregations",
-    "title": "Chapter 20: Conceptual Review - Aggregations & Grouping",
+    "title": "Chapter 29: Conceptual Review - Aggregations & Grouping",
     "lessons": [
       {
         "id": "l44-aggregate-functions",
@@ -3208,7 +2730,11 @@
             "seedSql": "CREATE TABLE Employees (id INT PRIMARY KEY, name VARCHAR(255), salary INT);\nINSERT INTO Employees VALUES (4, 'Nikhil', 70000);"
           }
         ],
-        "explanation": "Aggregate functions process multiple column entries across all selected rows to calculate and return a single summary metric."
+        "explanation": "Aggregate functions process multiple column entries across all selected rows to calculate and return a single summary metric.",
+        "hints": [
+          "Query `Employees` using `COUNT()`, `SUM()` to compute the summary value(s).",
+          "Expected output columns: `total_count`, `total_salary`."
+        ]
       },
       {
         "id": "l45-group-by",
@@ -3246,7 +2772,11 @@
             "seedSql": "CREATE TABLE Employees (id INT PRIMARY KEY, name VARCHAR(255), department VARCHAR(255));\nINSERT INTO Employees VALUES (6, 'Kunal', 'IT');\nINSERT INTO Employees VALUES (7, 'Ritu', 'Finance');"
           }
         ],
-        "explanation": "GROUP BY splits the rows into buckets based on the grouping key columns, applies the aggregate function (like COUNT) to each bucket, and outputs one row per group."
+        "explanation": "GROUP BY splits the rows into buckets based on the grouping key columns, applies the aggregate function (like COUNT) to each bucket, and outputs one row per group.",
+        "hints": [
+          "Aggregate rows in `Employees` using `GROUP BY` along with `COUNT()`.",
+          "Expected output columns: `department`, `emp_count`."
+        ]
       },
       {
         "id": "l46-having-clause",
@@ -3280,11 +2810,19 @@
         "ordered": false,
         "testCases": [
           {
-            "name": "Filter Group Count",
-            "seedSql": "CREATE TABLE Employees (id INT PRIMARY KEY, name VARCHAR(255), department VARCHAR(255));\nINSERT INTO Employees VALUES (6, 'Neha', 'Finance');"
+            "name": "Sample Employees Dataset",
+            "seedSql": "CREATE TABLE Employees (id INT PRIMARY KEY, name VARCHAR(255), department VARCHAR(255));\nINSERT INTO Employees VALUES (1, 'Alice', 'HR');\nINSERT INTO Employees VALUES (2, 'Bob', 'IT');\nINSERT INTO Employees VALUES (3, 'Charlie', 'IT');\nINSERT INTO Employees VALUES (4, 'David', 'HR');\nINSERT INTO Employees VALUES (5, 'Eve', 'Finance');"
+          },
+          {
+            "name": "Single Large Department",
+            "seedSql": "CREATE TABLE Employees (id INT PRIMARY KEY, name VARCHAR(255), department VARCHAR(255));\nINSERT INTO Employees VALUES (1, 'Neha', 'Finance');\nINSERT INTO Employees VALUES (2, 'Rohan', 'Finance');\nINSERT INTO Employees VALUES (3, 'Asha', 'Finance');\nINSERT INTO Employees VALUES (4, 'Vikram', 'Legal');"
           }
         ],
-        "explanation": "HAVING acts as a filter on the aggregated groups. In this example, the HR and IT groups have count=2 (so they are output), while Finance (count=1) is discarded."
+        "explanation": "HAVING acts as a filter on the aggregated groups. In this example, the HR and IT groups have count=2 (so they are output), while Finance (count=1) is discarded.",
+        "hints": [
+          "Aggregate rows in `Employees` using `GROUP BY` along with `COUNT()`.",
+          "Remember: `WHERE` filters rows *before* grouping, while `HAVING` filters groups *after* `GROUP BY`. Expected output columns: `department`, `emp_count`."
+        ]
       },
       {
         "id": "l47-distinct-rows",
@@ -3322,13 +2860,17 @@
             "seedSql": "CREATE TABLE Employees (id INT PRIMARY KEY, name VARCHAR(255), department VARCHAR(255));\nINSERT INTO Employees VALUES (5, 'Eve', 'Finance');\nINSERT INTO Employees VALUES (6, 'Kunal', 'IT');"
           }
         ],
-        "explanation": "DISTINCT filters out any duplicate records from the final projection, returning only the unique set of values found in the target columns."
+        "explanation": "DISTINCT filters out any duplicate records from the final projection, returning only the unique set of values found in the target columns.",
+        "hints": [
+          "Start with `SELECT ... FROM Employees` and select only the columns required by the task.",
+          "Use `DISTINCT` to eliminate duplicate values from the result. Expected output columns: `department`."
+        ]
       }
     ]
   },
   {
     "id": "ch21-review-constraints",
-    "title": "Chapter 21: Conceptual Review - Constraints & Altering",
+    "title": "Chapter 30: Conceptual Review - Constraints & Altering",
     "lessons": [
       {
         "id": "l48-alter-table",
@@ -3362,7 +2904,11 @@
             "seedSql": "CREATE TABLE Customers (id INT PRIMARY KEY, name VARCHAR(255));"
           }
         ],
-        "explanation": "The DDL ALTER TABLE statement directly modifies the table's catalog metadata, adding the column definition to the relation schema."
+        "explanation": "The DDL ALTER TABLE statement directly modifies the table's catalog metadata, adding the column definition to the relation schema.",
+        "hints": [
+          "Use `ALTER TABLE` on `Customers` to add the requested column before querying the updated table.",
+          "Double-check your column names, spelling, and data values against the **Database Schema** and **Input Tables** tabs."
+        ]
       },
       {
         "id": "l49-table-constraints",
@@ -3381,7 +2927,11 @@
             "seedSql": ""
           }
         ],
-        "explanation": "Declaring key constraints inside CREATE TABLE instructs the database engine to validate records against these rules during all future insertions and updates."
+        "explanation": "Declaring key constraints inside CREATE TABLE instructs the database engine to validate records against these rules during all future insertions and updates.",
+        "hints": [
+          "Use `CREATE TABLE <table_name> (col1 TYPE, ...);` with the exact table name, column names, data types, and constraints requested.",
+          "Include the required constraints: `PRIMARY KEY`, `UNIQUE`, `CHECK`."
+        ]
       },
       {
         "id": "l50-update-rows",
@@ -3419,7 +2969,11 @@
             "seedSql": "CREATE TABLE Users (id INT PRIMARY KEY, name VARCHAR(255), email VARCHAR(255));\nINSERT INTO Users VALUES (2, 'Sam', 'sam@gmail.com');"
           }
         ],
-        "explanation": "The DML UPDATE statement identifies candidate rows using the WHERE filter and modifies the values of target columns as specified in the SET clause."
+        "explanation": "The DML UPDATE statement identifies candidate rows using the WHERE filter and modifies the values of target columns as specified in the SET clause.",
+        "hints": [
+          "Use `UPDATE ... SET ...` on `Users` with a `WHERE` filter so only target rows change.",
+          "Add a `WHERE` clause to filter rows before selecting or aggregating. Don't forget to end with a `SELECT` query (after a semicolon `;`) so the evaluator can verify the resulting table rows. Expected output columns: `id`, `name`, `email`."
+        ]
       },
       {
         "id": "l51-delete-rows",
@@ -3449,11 +3003,19 @@
         "ordered": false,
         "testCases": [
           {
-            "name": "Check Row Deletion",
-            "seedSql": "CREATE TABLE Users (id INT PRIMARY KEY, name VARCHAR(255));\nINSERT INTO Users VALUES (1, 'Charlie');"
+            "name": "Sample Users Dataset",
+            "seedSql": "CREATE TABLE Users (id INT PRIMARY KEY, name VARCHAR(255));\nINSERT INTO Users VALUES (1, 'Alice');\nINSERT INTO Users VALUES (2, 'Bob');"
+          },
+          {
+            "name": "Multiple Users Remaining",
+            "seedSql": "CREATE TABLE Users (id INT PRIMARY KEY, name VARCHAR(255));\nINSERT INTO Users VALUES (1, 'Charlie');\nINSERT INTO Users VALUES (2, 'Diana');\nINSERT INTO Users VALUES (3, 'Evan');"
           }
         ],
-        "explanation": "The DELETE statement removes tuples matching the WHERE condition from the physical database table storage."
+        "explanation": "The DELETE statement removes tuples matching the WHERE condition from the physical database table storage.",
+        "hints": [
+          "Use `DELETE FROM` on `Users` with a careful `WHERE` condition so you only remove the matching rows.",
+          "Add a `WHERE` clause to filter rows before selecting or aggregating. Don't forget to end with a `SELECT` query (after a semicolon `;`) so the evaluator can verify the resulting table rows. Expected output columns: `id`, `name`."
+        ]
       },
       {
         "id": "l52-replace-rows",
@@ -3487,7 +3049,11 @@
             "seedSql": "CREATE TABLE Student (id INT PRIMARY KEY, class INT);\nINSERT INTO Student VALUES (1, 9);"
           }
         ],
-        "explanation": "The REPLACE command checks for unique/primary key conflicts. If a match is found, it removes the conflicting record and inserts the new record, avoiding primary key clashes."
+        "explanation": "The REPLACE command checks for unique/primary key conflicts. If a match is found, it removes the conflicting record and inserts the new record, avoiding primary key clashes.",
+        "hints": [
+          "Use `INSERT INTO` on `Student` to add all specified records, making sure column order and value types match.",
+          "Don't forget to end with a `SELECT` query (after a semicolon `;`) so the evaluator can verify the resulting table rows. Expected output columns: `id`, `class`."
+        ]
       }
     ]
   }

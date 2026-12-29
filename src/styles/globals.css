@@ -36,68 +36,124 @@
   --color-blue-100: var(--blue-100);
   --color-blue-200: var(--blue-200);
   --color-blue-300: var(--blue-300);
-  --color-blue-400: var(--color-blue-400);
+  --color-blue-400: var(--blue-400);
   --color-blue-500: var(--blue-500);
   --color-blue-600: var(--blue-600);
   --color-blue-700: var(--blue-700);
   --color-blue-800: var(--blue-800);
   --color-blue-900: var(--blue-900);
   --color-blue-950: var(--blue-950);
+
+  /* Theme-aware semantic colors (Emerald, Amber, Rose, Red) for sharp Light & Dark contrast */
+  --color-emerald-300: var(--emerald-300);
+  --color-emerald-400: var(--emerald-400);
+  --color-emerald-500: var(--emerald-500);
+  --color-emerald-600: var(--emerald-600);
+  --color-emerald-900: var(--emerald-900);
+  --color-emerald-950: var(--emerald-950);
+
+  --color-amber-300: var(--amber-300);
+  --color-amber-400: var(--amber-400);
+  --color-amber-500: var(--amber-500);
+  --color-amber-900: var(--amber-900);
+  --color-amber-950: var(--amber-950);
+
+  --color-rose-300: var(--rose-300);
+  --color-rose-400: var(--rose-400);
+  --color-rose-500: var(--rose-500);
+  --color-rose-900: var(--rose-900);
+  --color-rose-950: var(--rose-950);
+
+  --color-red-300: var(--red-300);
+  --color-red-400: var(--red-400);
+  --color-red-500: var(--red-500);
+  --color-red-600: var(--red-600);
+  --color-red-900: var(--red-900);
+  --color-red-950: var(--red-950);
 }
 
 :root, [data-theme='light'] {
-  /* Warm Sepia Light Book Theme */
-  --slate-950: #f6efe2; /* Book page base bg */
-  --slate-900: #ede4d0; /* Muted card background */
-  --slate-800: #decfae; /* Book page borders */
-  --slate-700: #ccbfa0; /* Accent borders / hover state */
-  --slate-600: #a89a80; /* Muted utility icons */
-  --slate-500: #887a60; /* Muted texts / secondary icons */
-  --slate-400: #554937; /* Body texts */
-  --slate-300: #3b3224; /* Main headers / sidebar items */
-  --slate-200: #221c13; /* Bold headings */
-  --slate-100: #120e0a; /* Deepest black titles */
-  --slate-50: #0d0a08;
+  /* Warm Sepia Light Book Theme (High-Contrast Readable Palette) */
+  --slate-950: #f7f1e5; /* Book page base bg */
+  --slate-900: #efe6d4; /* Card & panel background */
+  --slate-800: #d9c9a8; /* Crisp warm borders */
+  --slate-700: #bfa982; /* Hover borders */
+  --slate-600: #7f7058; /* Secondary utility icons */
+  --slate-500: #665843; /* Labels & metadata (high readability) */
+  --slate-400: #463b2b; /* Body copy */
+  --slate-300: #2f271b; /* Main sub-headers & sidebar items */
+  --slate-200: #1e1810; /* Bold headings */
+  --slate-100: #120e09; /* Deepest ink titles */
+  --slate-50: #0a0805;
 
-  /* Terracotta Leather Accents for Cyan */
+  /* Terracotta Leather Accents for Cyan (Dark Ink Text + Soft Tinted Badge BGs) */
   --cyan-50: #fdf5f0;
   --cyan-100: #fbe6d8;
   --cyan-200: #f8ccb0;
-  --cyan-300: #f3aa7c;
-  --cyan-400: #e07438; /* Warm orange leather */
-  --cyan-500: #c95d24; /* Rich terracotta */
-  --cyan-600: #ab4716;
-  --cyan-700: #8a330f;
-  --cyan-800: #6d260c;
-  --cyan-900: #571e0b;
-  --cyan-950: #2e0c03;
+  --cyan-300: #8f350a; /* Deep terracotta for inline code/math */
+  --cyan-400: #a84210; /* High-contrast burnt terracotta text & icons */
+  --cyan-500: #be4f18; /* Rich terracotta for buttons & progress bars */
+  --cyan-600: #9f3d0e;
+  --cyan-700: #c48458;
+  --cyan-800: #d9aa86;
+  --cyan-900: #ebd0b9;
+  --cyan-950: #f3dfd0; /* Soft warm peach tint for badge/pill backgrounds */
 
   /* Leather Brown Accents for Blue (to blend in gradients) */
   --blue-50: #fbf5f2;
   --blue-100: #f6e6dc;
   --blue-200: #edcebe;
-  --blue-300: #e0ac93;
-  --blue-400: #cd7f5d;
-  --blue-500: #b85e3c; /* Book leather brown */
-  --blue-600: #9b482a;
-  --blue-700: #80371e;
-  --blue-800: #662a17;
-  --blue-900: #522112;
-  --blue-950: #2b0e06;
+  --blue-300: #8b3a1c;
+  --blue-400: #9f4624;
+  --blue-500: #a64d2a;
+  --blue-600: #8f3e1e;
+  --blue-700: #783217;
+  --blue-800: #602712;
+  --blue-900: #4a1d0d;
+  --blue-950: #f0dcd2;
+
+  /* Semantic Emerald (Easy / Beginner / Active / Solved) */
+  --emerald-300: #065f46;
+  --emerald-400: #046c4e; /* Deep forest green text (WCAG AA+) */
+  --emerald-500: #059669;
+  --emerald-600: #047857;
+  --emerald-900: #bce7d2;
+  --emerald-950: #d6f3e4; /* Clean soft mint pill background */
+
+  /* Semantic Amber (Medium / Intermediate / Streak / Bookmarks / Hints) */
+  --amber-300: #78350f;
+  --amber-400: #9a4708; /* Deep ochre-amber text (WCAG AA+) */
+  --amber-500: #b45309;
+  --amber-900: #f3d6a4;
+  --amber-950: #fae8c8; /* Soft warm honey pill background */
+
+  /* Semantic Rose & Red (Hard / Advanced / SQL Errors / Failed Tests) */
+  --rose-300: #881337;
+  --rose-400: #9f1239;
+  --rose-500: #be123c;
+  --rose-900: #f5c2c7;
+  --rose-950: #fbe0e2;
+
+  --red-300: #991b1b;
+  --red-400: #b91c1c;
+  --red-500: #dc2626;
+  --red-600: #dc2626;
+  --red-900: #f5c2c2;
+  --red-950: #fde2e2;
 }
 
 [data-theme='dark'] {
   /* Cozy Dark Book Theme (Night Reading) */
-  --slate-950: #161310; /* Cozy dark sepia background */
-  --slate-900: #221d18; /* Cozy dark panel background */
-  --slate-800: #332b24; /* Soft dark borders */
-  --slate-700: #42382f; /* Highlight / Hover border */
+  --slate-950: #161310;
+  --slate-900: #221d18;
+  --slate-800: #332b24;
+  --slate-700: #42382f;
   --slate-600: #5e5145;
-  --slate-500: #827263; /* Secondary text */
-  --slate-400: #ad9e90; /* Body texts */
-  --slate-300: #d6cabf; /* Main headings / descriptions */
-  --slate-200: #ebdcd0; /* Highlight headers */
-  --slate-100: #fcf6f0; /* Brightest cream headings */
+  --slate-500: #827263;
+  --slate-400: #ad9e90;
+  --slate-300: #d6cabf;
+  --slate-200: #ebdcd0;
+  --slate-100: #fcf6f0;
   --slate-50: #fffdfa;
 
   /* Radiant Amber Gold Accents for Dark Cyan */
@@ -105,7 +161,7 @@
   --cyan-100: #ffeccc;
   --cyan-200: #ffd699;
   --cyan-300: #ffbd66;
-  --cyan-400: #e69138; /* Soft golden book accent */
+  --cyan-400: #e69138;
   --cyan-500: #c97824;
   --cyan-600: #a85f16;
   --cyan-700: #85470d;
@@ -119,12 +175,39 @@
   --blue-200: #fddcbd;
   --blue-300: #fbc28d;
   --blue-400: #f4a259;
-  --blue-500: #d48855; /* Soft terracotta brown */
+  --blue-500: #d48855;
   --blue-600: #b36b3f;
   --blue-700: #91512f;
   --blue-800: #733c21;
   --blue-900: #5c2c16;
   --blue-950: #331508;
+
+  /* Standard Vivid Dark-Mode Semantic Colors */
+  --emerald-300: #6ee7b7;
+  --emerald-400: #34d399;
+  --emerald-500: #10b981;
+  --emerald-600: #059669;
+  --emerald-900: #064e3b;
+  --emerald-950: #022c22;
+
+  --amber-300: #fcd34d;
+  --amber-400: #fbbf24;
+  --amber-500: #f59e0b;
+  --amber-900: #78350f;
+  --amber-950: #451a03;
+
+  --rose-300: #fda4af;
+  --rose-400: #fb7185;
+  --rose-500: #f43f5e;
+  --rose-900: #881337;
+  --rose-950: #4c0519;
+
+  --red-300: #fca5a5;
+  --red-400: #f87171;
+  --red-500: #ef4444;
+  --red-600: #dc2626;
+  --red-900: #7f1d1d;
+  --red-950: #450a0a;
 }
 
 /* Scrollbar customization */

@@ -3,30 +3,30 @@ import Script from "next/script";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
-  title: "dbmsQuest | Interactive SQL & DBMS Learning Platform",
-  description: "Master SQL and Database Management Systems (DBMS) interactively. Learn SELECT queries, aggregates, GROUP BY, joins, and indexing directly in your browser with real-time evaluation.",
+  title: "DevQuest | Interactive Engineering Learning Platform",
+  description: "A unified interactive engineering learning hub featuring DBMSQuest (hands-on SQLite sandbox & DBMS mastery) and System Design (HLD/LLD, architecture diagrams & 16 real-world case studies).",
   keywords: [
-    "DBMS", "SQL", "SQL queries", "Learn SQL", "Interactive SQL", 
-    "Database Management", "SQL Practice", "Online SQL Editor", 
-    "SQLite compiler", "Database tutorials", "SQL questions", "dbmsQuest"
+    "DevQuest", "DBMSQuest", "System Design", "DBMS", "SQL", "Learn SQL",
+    "Interactive SQL", "Backend Engineering", "HLD", "LLD", "SQLite compiler",
+    "Database tutorials", "Distributed Systems", "Study Plan"
   ],
-  authors: [{ name: "dbmsQuest Team" }],
+  authors: [{ name: "DevQuest Team" }],
   metadataBase: new URL("https://dbms-quest.vercel.app"),
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "dbmsQuest | Interactive SQL & DBMS Learning Platform",
-    description: "Learn and practice SQL/DBMS queries directly in your browser with zero latency. Hands-on coding exercises, theory guides, cheatsheets, and more.",
+    title: "DevQuest | Interactive Engineering Learning Platform",
+    description: "Learn SQL/DBMS interactively with DBMSQuest and master scalable System Design with architecture diagrams, real-world case studies, and structured study plans.",
     url: "https://dbms-quest.vercel.app",
-    siteName: "dbmsQuest",
+    siteName: "DevQuest",
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "dbmsQuest | Interactive SQL & DBMS Learning Platform",
-    description: "Learn and practice SQL/DBMS queries directly in your browser. Complete free coding sandbox and structural database tutorials.",
+    title: "DevQuest | Interactive Engineering Learning Platform",
+    description: "Interactive SQL/DBMS practice (DBMSQuest) + Complete System Design roadmap & study plans in one unified learning hub.",
   },
   icons: {
     icon: "/favicon.png",
