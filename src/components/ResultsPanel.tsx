@@ -11,6 +11,7 @@ import {
   ArrowRight,
   Info,
 } from 'lucide-react';
+import { parseInlineCode } from './MarkdownRenderer';
 
 interface ResultsPanelProps {
   seedTables: { [tableName: string]: QueryResult };
@@ -299,9 +300,9 @@ const ResultsPanel = React.memo(function ResultsPanel({
                       <CheckCircle2 size={14} className="text-cyan-400" />
                       Explanation
                     </h4>
-                    <p className="text-slate-300 font-serif text-[13px] leading-relaxed mt-1">
-                      {explanation}
-                    </p>
+                    <div className="text-slate-300 font-serif text-[13px] leading-relaxed mt-1">
+                      {parseInlineCode(explanation)}
+                    </div>
                   </div>
                 )}
 

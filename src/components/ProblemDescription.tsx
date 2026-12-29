@@ -381,9 +381,9 @@ const ProblemDescription = React.memo(function ProblemDescription({
                     <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
                       Explanation
                     </span>
-                    <p className="text-xs text-slate-300 leading-relaxed font-serif text-[13px]">
-                      {problem.explanation}
-                    </p>
+                    <div className="text-slate-300 leading-relaxed font-serif text-[13px]">
+                      {parseInlineCode(problem.explanation)}
+                    </div>
                   </div>
                 )}
               </>

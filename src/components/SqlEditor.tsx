@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useEffect, useMemo } from 'react';
+import React, { useRef, useEffect, useMemo, useState, useCallback } from 'react';
 import { Play, CheckSquare, RotateCcw, Code } from 'lucide-react';
 import { TableSchema } from '../data/problems';
 
@@ -17,8 +17,68 @@ const SQL_KEYWORDS = new Set([
   'date', 'time', 'datetime', 'strftime', 'julianday', 'current_date', 'current_time',
   'begin', 'transaction', 'commit', 'rollback', 'savepoint', 'to',
   'auto_increment', 'autoincrement', 'unique', 'default', 'check',
-  'int', 'integer', 'text', 'varchar', 'char', 'date', 'real', 'double', 'float', 'numeric', 'boolean',
+  'int', 'integer', 'text', 'varchar', 'char', 'real', 'double', 'float', 'numeric', 'boolean',
 ]);
+
+type CompletionKind = 'table' | 'column' | 'function' | 'keyword';
+
+interface CompletionItem {
+  label: string;
+  insertText: string;
+  kind: CompletionKind;
+  detail?: string;
+  /** Optional cursor offset backwards from end of insertText (e.g., 1 to place caret inside `()`) */
+  cursorBack?: number;
+}
+
+const AUTOCOMPLETE_KEYWORDS: CompletionItem[] = [
+  'SELECT', 'FROM', 'WHERE', 'DISTINCT', 'ORDER BY', 'GROUP BY', 'HAVING',
+  'INNER JOIN', 'LEFT JOIN', 'RIGHT JOIN', 'CROSS JOIN', 'JOIN', 'ON',
+  'AND', 'OR', 'NOT', 'IN', 'BETWEEN', 'LIKE', 'REGEXP', 'IS NULL', 'IS NOT NULL',
+  'AS', 'ASC', 'DESC', 'LIMIT', 'OFFSET', 'UNION', 'UNION ALL', 'EXCEPT', 'INTERSECT',
+  'CASE WHEN', 'THEN', 'ELSE', 'END', 'WITH', 'OVER', 'PARTITION BY', 'EXISTS',
+  'INSERT INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE FROM',
+  'CREATE TABLE', 'CREATE VIEW', 'ALTER TABLE', 'ADD COLUMN', 'DROP TABLE',
+  'PRIMARY KEY', 'FOREIGN KEY', 'REFERENCES', 'NOT NULL', 'UNIQUE', 'DEFAULT', 'CHECK',
+  'BEGIN TRANSACTION', 'COMMIT', 'ROLLBACK', 'SAVEPOINT',
+].map((kw) => ({ label: kw, insertText: kw, kind: 'keyword', detail: 'SQL' }));
+
+const AUTOCOMPLETE_FUNCTIONS: CompletionItem[] = [
+  { label: 'COUNT(*)', insertText: 'COUNT(*)', kind: 'function', detail: 'Aggregate' },
+  { label: 'COUNT()', insertText: 'COUNT()', kind: 'function', detail: 'Aggregate', cursorBack: 1 },
+  { label: 'SUM()', insertText: 'SUM()', kind: 'function', detail: 'Aggregate', cursorBack: 1 },
+  { label: 'AVG()', insertText: 'AVG()', kind: 'function', detail: 'Aggregate', cursorBack: 1 },
+  { label: 'MIN()', insertText: 'MIN()', kind: 'function', detail: 'Aggregate', cursorBack: 1 },
+  { label: 'MAX()', insertText: 'MAX()', kind: 'function', detail: 'Aggregate', cursorBack: 1 },
+  { label: 'ROUND()', insertText: 'ROUND()', kind: 'function', detail: 'Math', cursorBack: 1 },
+  { label: 'COALESCE()', insertText: 'COALESCE()', kind: 'function', detail: 'Nulls', cursorBack: 1 },
+  { label: 'IFNULL()', insertText: 'IFNULL()', kind: 'function', detail: 'Nulls', cursorBack: 1 },
+  { label: 'UPPER()', insertText: 'UPPER()', kind: 'function', detail: 'String', cursorBack: 1 },
+  { label: 'LOWER()', insertText: 'LOWER()', kind: 'function', detail: 'String', cursorBack: 1 },
+  { label: 'SUBSTR()', insertText: 'SUBSTR()', kind: 'function', detail: 'String', cursorBack: 1 },
+  { label: 'LENGTH()', insertText: 'LENGTH()', kind: 'function', detail: 'String', cursorBack: 1 },
+  { label: 'TRIM()', insertText: 'TRIM()', kind: 'function', detail: 'String', cursorBack: 1 },
+  { label: 'REPLACE()', insertText: 'REPLACE()', kind: 'function', detail: 'String', cursorBack: 1 },
+  { label: 'INSTR()', insertText: 'INSTR()', kind: 'function', detail: 'String', cursorBack: 1 },
+  { label: 'GROUP_CONCAT()', insertText: 'GROUP_CONCAT()', kind: 'function', detail: 'Aggregate', cursorBack: 1 },
+  { label: 'DATE()', insertText: 'DATE()', kind: 'function', detail: 'Date/Time', cursorBack: 1 },
+  { label: 'TIME()', insertText: 'TIME()', kind: 'function', detail: 'Date/Time', cursorBack: 1 },
+  { label: 'DATETIME()', insertText: 'DATETIME()', kind: 'function', detail: 'Date/Time', cursorBack: 1 },
+  { label: 'STRFTIME()', insertText: "STRFTIME('%Y-%m-%d', )", kind: 'function', detail: 'Date/Time', cursorBack: 1 },
+  { label: 'JULIANDAY()', insertText: 'JULIANDAY()', kind: 'function', detail: 'Date/Time', cursorBack: 1 },
+  { label: 'ROW_NUMBER() OVER()', insertText: 'ROW_NUMBER() OVER()', kind: 'function', detail: 'Window', cursorBack: 1 },
+  { label: 'RANK() OVER()', insertText: 'RANK() OVER()', kind: 'function', detail: 'Window', cursorBack: 1 },
+  { label: 'DENSE_RANK() OVER()', insertText: 'DENSE_RANK() OVER()', kind: 'function', detail: 'Window', cursorBack: 1 },
+  { label: 'LAG() OVER()', insertText: 'LAG() OVER()', kind: 'function', detail: 'Window', cursorBack: 8 },
+  { label: 'LEAD() OVER()', insertText: 'LEAD() OVER()', kind: 'function', detail: 'Window', cursorBack: 8 },
+];
+
+const KIND_BADGE: Record<CompletionKind, { short: string; cls: string }> = {
+  table: { short: 'TBL', cls: 'bg-cyan-950 text-cyan-400 border-cyan-500/30' },
+  column: { short: 'COL', cls: 'bg-emerald-950 text-emerald-400 border-emerald-500/30' },
+  function: { short: 'FN', cls: 'bg-amber-950 text-amber-400 border-amber-500/30' },
+  keyword: { short: 'KW', cls: 'bg-slate-950 text-slate-400 border-slate-700' },
+};
 
 const TOKEN_REGEX =
   /(--.*|\/\*[\s\S]*?\*\/|'[^']*'|"[^"]*"|\b[a-zA-Z_][a-zA-Z0-9_]*\b|[-+*/%=<>&|!]+|\b\d+(?:\.\d+)?\b|[^\s\w]+|\s+)/g;
@@ -94,6 +154,56 @@ const QUICK_KEYWORDS = [
   'AVG()',
 ];
 
+/**
+ * Extract table aliases declared in the current SQL query (e.g. `FROM Employees e` or `JOIN Orders AS o`)
+ */
+function extractTableAliases(sql: string, schemas: TableSchema[]): Map<string, TableSchema> {
+  const byLowerName = new Map(schemas.map((s) => [s.name.toLowerCase(), s]));
+  const aliasMap = new Map<string, TableSchema>();
+
+  for (const s of schemas) {
+    aliasMap.set(s.name.toLowerCase(), s);
+  }
+
+  const aliasRegex = /\b(?:FROM|JOIN|UPDATE|INTO)\s+([a-zA-Z_][a-zA-Z0-9_]*)(?:\s+(?:AS\s+)?([a-zA-Z_][a-zA-Z0-9_]*))?/gi;
+  let match: RegExpExecArray | null;
+  while ((match = aliasRegex.exec(sql)) !== null) {
+    const tblName = match[1]?.toLowerCase();
+    const alias = match[2]?.toLowerCase();
+    const schema = tblName ? byLowerName.get(tblName) : undefined;
+    if (schema && alias && !SQL_KEYWORDS.has(alias)) {
+      aliasMap.set(alias, schema);
+    }
+  }
+  return aliasMap;
+}
+
+/**
+ * Returns true if cursor is currently inside a single/double-quoted string or line comment
+ */
+function isInsideStringOrComment(textBeforeCursor: string): boolean {
+  const currentLine = textBeforeCursor.split('\n').pop() || '';
+  if (currentLine.includes('--')) {
+    // Check if '--' appears outside quotes
+    let inS = false;
+    let inD = false;
+    for (let i = 0; i < currentLine.length; i++) {
+      const ch = currentLine[i];
+      if (ch === "'" && !inD) inS = !inS;
+      else if (ch === '"' && !inS) inD = !inD;
+      else if (ch === '-' && currentLine[i + 1] === '-' && !inS && !inD) return true;
+    }
+  }
+  let inSingle = false;
+  let inDouble = false;
+  for (let i = 0; i < textBeforeCursor.length; i++) {
+    const ch = textBeforeCursor[i];
+    if (ch === "'" && !inDouble) inSingle = !inSingle;
+    else if (ch === '"' && !inSingle) inDouble = !inDouble;
+  }
+  return inSingle || inDouble;
+}
+
 interface SqlEditorProps {
   value: string;
   onChange: (val: string) => void;
@@ -103,6 +213,9 @@ interface SqlEditorProps {
   schemas: TableSchema[];
   isEvaluating: boolean;
 }
+
+const LINE_HEIGHT_PX = 22.4;
+const CHAR_WIDTH_PX = 8.42;
 
 const SqlEditor = React.memo(function SqlEditor({
   value,
@@ -116,6 +229,214 @@ const SqlEditor = React.memo(function SqlEditor({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const lineNumbersRef = useRef<HTMLDivElement>(null);
+  const editorContainerRef = useRef<HTMLDivElement>(null);
+
+  const [suggestions, setSuggestions] = useState<CompletionItem[]>([]);
+  const [selectedIndex, setSelectedIndex] = useState<number>(0);
+  const [replaceRange, setReplaceRange] = useState<{ start: number; end: number }>({
+    start: 0,
+    end: 0,
+  });
+  const [popupPos, setPopupPos] = useState<{ top: number; left: number }>({ top: 36, left: 16 });
+
+  const closeAutocomplete = useCallback(() => {
+    setSuggestions([]);
+    setSelectedIndex(0);
+  }, []);
+
+  // Build schema completion items
+  const schemaItems = useMemo(() => {
+    const tableItems: CompletionItem[] = schemas.map((s) => ({
+      label: s.name,
+      insertText: s.name,
+      kind: 'table',
+      detail: `${s.columns.length} cols`,
+    }));
+
+    const seenCols = new Map<string, CompletionItem>();
+    for (const s of schemas) {
+      for (const col of s.columns) {
+        const key = `${col.name.toLowerCase()}:${s.name.toLowerCase()}`;
+        if (!seenCols.has(key)) {
+          seenCols.set(key, {
+            label: col.name,
+            insertText: col.name,
+            kind: 'column',
+            detail: `${s.name}.${col.type}`,
+          });
+        }
+      }
+    }
+
+    return {
+      tableItems,
+      columnItems: Array.from(seenCols.values()),
+    };
+  }, [schemas]);
+
+  const computeAutocomplete = useCallback(
+    (code: string, cursorPos: number, forceOpen: boolean = false) => {
+      const textarea = textareaRef.current;
+      const container = editorContainerRef.current;
+      const beforeCursor = code.slice(0, cursorPos);
+
+      if (isInsideStringOrComment(beforeCursor)) {
+        closeAutocomplete();
+        return;
+      }
+
+      // Check for dot-qualified column completion: e.g. `e.sal` or `Flights.`
+      const dotMatch = beforeCursor.match(/([a-zA-Z_][a-zA-Z0-9_]*)\.([a-zA-Z0-9_]*)$/);
+      // Otherwise match current word token being typed
+      const wordMatch = beforeCursor.match(/([a-zA-Z_][a-zA-Z0-9_]*)$/);
+
+      let matches: CompletionItem[] = [];
+      let tokenStart = cursorPos;
+
+      if (dotMatch) {
+        const qualifier = dotMatch[1].toLowerCase();
+        const colPrefix = dotMatch[2].toLowerCase();
+        tokenStart = cursorPos - dotMatch[2].length;
+
+        const aliasMap = extractTableAliases(code, schemas);
+        const targetSchema = aliasMap.get(qualifier);
+        if (targetSchema) {
+          matches = targetSchema.columns
+            .filter((c) => c.name.toLowerCase().includes(colPrefix))
+            .sort((a, b) => {
+              const aStarts = a.name.toLowerCase().startsWith(colPrefix) ? 0 : 1;
+              const bStarts = b.name.toLowerCase().startsWith(colPrefix) ? 0 : 1;
+              return aStarts - bStarts || a.name.localeCompare(b.name);
+            })
+            .map((c) => ({
+              label: c.name,
+              insertText: c.name,
+              kind: 'column' as const,
+              detail: `${targetSchema.name} • ${c.type}`,
+            }));
+        }
+      } else if (wordMatch || forceOpen) {
+        const rawPrefix = wordMatch ? wordMatch[1] : '';
+        const prefix = rawPrefix.toLowerCase();
+        tokenStart = cursorPos - rawPrefix.length;
+
+        if (!forceOpen && prefix.length < 1) {
+          closeAutocomplete();
+          return;
+        }
+
+        // Check previous keyword before the current token to prioritize Tables after FROM/JOIN/INTO/UPDATE
+        const beforeToken = beforeCursor.slice(0, tokenStart).trimEnd();
+        const expectsTable = /\b(FROM|JOIN|INTO|UPDATE|TABLE)\s*$/i.test(beforeToken);
+
+        const pool: CompletionItem[] = expectsTable
+          ? [
+              ...schemaItems.tableItems,
+              ...AUTOCOMPLETE_KEYWORDS,
+              ...schemaItems.columnItems,
+              ...AUTOCOMPLETE_FUNCTIONS,
+            ]
+          : [
+              ...schemaItems.columnItems,
+              ...schemaItems.tableItems,
+              ...AUTOCOMPLETE_KEYWORDS,
+              ...AUTOCOMPLETE_FUNCTIONS,
+            ];
+
+        // Deduplicate by label + kind while scoring matches
+        const seen = new Set<string>();
+        const scored: { item: CompletionItem; score: number }[] = [];
+
+        for (const item of pool) {
+          const dedupKey = `${item.kind}:${item.label.toLowerCase()}`;
+          if (seen.has(dedupKey)) continue;
+
+          const lowerLabel = item.label.toLowerCase();
+          // Don't pop up if the user already typed the exact match (unless force-opened)
+          if (!forceOpen && lowerLabel === prefix) continue;
+
+          let matchScore = -1;
+          if (!prefix) {
+            matchScore = 10;
+          } else if (lowerLabel.startsWith(prefix)) {
+            matchScore = 0;
+          } else if (lowerLabel.includes(prefix)) {
+            matchScore = 5;
+          }
+
+          if (matchScore >= 0) {
+            seen.add(dedupKey);
+            const contextBoost =
+              expectsTable && item.kind === 'table'
+                ? -4
+                : !expectsTable && item.kind === 'column'
+                ? -2
+                : !expectsTable && item.kind === 'table'
+                ? -1
+                : 0;
+            scored.push({ item, score: matchScore + contextBoost });
+          }
+        }
+
+        scored.sort((a, b) => a.score - b.score || a.item.label.length - b.item.label.length);
+        matches = scored.slice(0, 8).map((s) => s.item);
+      }
+
+      if (matches.length === 0) {
+        closeAutocomplete();
+        return;
+      }
+
+      // Calculate pixel position of caret inside the editor wrapper
+      const linesBefore = beforeCursor.split('\n');
+      const lineIdx = linesBefore.length - 1;
+      const colIdx = linesBefore[lineIdx].length;
+      const scrollTop = textarea?.scrollTop || 0;
+      const scrollLeft = textarea?.scrollLeft || 0;
+      const containerW = container?.clientWidth || 400;
+      const containerH = container?.clientHeight || 260;
+
+      const rawTop = 16 + (lineIdx + 1) * LINE_HEIGHT_PX - scrollTop + 4;
+      const rawLeft = 16 + colIdx * CHAR_WIDTH_PX - scrollLeft;
+      const popupHeight = Math.min(matches.length * 32 + 28, 260);
+      const popupWidth = 250;
+
+      // Flip popup above cursor if near bottom edge
+      const top =
+        rawTop + popupHeight > containerH && rawTop - LINE_HEIGHT_PX - popupHeight > 4
+          ? rawTop - LINE_HEIGHT_PX - popupHeight - 6
+          : Math.max(8, Math.min(rawTop, containerH - 80));
+
+      const left = Math.max(8, Math.min(rawLeft, Math.max(8, containerW - popupWidth - 12)));
+
+      setPopupPos({ top, left });
+      setReplaceRange({ start: tokenStart, end: cursorPos });
+      setSuggestions(matches);
+      setSelectedIndex(0);
+    },
+    [schemas, schemaItems, closeAutocomplete]
+  );
+
+  const acceptSuggestion = useCallback(
+    (item: CompletionItem) => {
+      const textarea = textareaRef.current;
+      if (!textarea) return;
+
+      const newValue =
+        value.slice(0, replaceRange.start) + item.insertText + value.slice(replaceRange.end);
+      onChange(newValue);
+      closeAutocomplete();
+
+      const nextCursor =
+        replaceRange.start + item.insertText.length - (item.cursorBack || 0);
+
+      requestAnimationFrame(() => {
+        textarea.focus();
+        textarea.selectionStart = textarea.selectionEnd = nextCursor;
+      });
+    },
+    [value, replaceRange, onChange, closeAutocomplete]
+  );
 
   const handleScroll = (e: React.UIEvent<HTMLTextAreaElement>) => {
     const textarea = e.currentTarget;
@@ -126,6 +447,7 @@ const SqlEditor = React.memo(function SqlEditor({
     if (lineNumbersRef.current) {
       lineNumbersRef.current.scrollTop = textarea.scrollTop;
     }
+    if (suggestions.length > 0) closeAutocomplete();
   };
 
   useEffect(() => {
@@ -154,18 +476,59 @@ const SqlEditor = React.memo(function SqlEditor({
     [schemas]
   );
 
+  const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const nextVal = e.target.value;
+    const cursorPos = e.target.selectionStart;
+    onChange(nextVal);
+    computeAutocomplete(nextVal, cursorPos, false);
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     // Cmd/Ctrl + Shift + Enter => Submit
     if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === 'Enter') {
       e.preventDefault();
+      closeAutocomplete();
       if (!isEvaluating) onSubmit();
       return;
     }
     // Cmd/Ctrl + Enter => Run
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       e.preventDefault();
+      closeAutocomplete();
       if (!isEvaluating) onRun();
       return;
+    }
+    // Ctrl + Space => Manual Autocomplete Trigger
+    if (e.ctrlKey && e.code === 'Space') {
+      e.preventDefault();
+      const pos = e.currentTarget.selectionStart;
+      computeAutocomplete(value, pos, true);
+      return;
+    }
+
+    // Autocomplete popup keyboard navigation
+    if (suggestions.length > 0) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSelectedIndex((prev) => (prev + 1) % suggestions.length);
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setSelectedIndex((prev) => (prev - 1 + suggestions.length) % suggestions.length);
+        return;
+      }
+      if (e.key === 'Enter' || e.key === 'Tab') {
+        e.preventDefault();
+        const chosen = suggestions[selectedIndex] || suggestions[0];
+        if (chosen) acceptSuggestion(chosen);
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeAutocomplete();
+        return;
+      }
     }
 
     if (e.key === 'Tab') {
@@ -194,10 +557,12 @@ const SqlEditor = React.memo(function SqlEditor({
 
     const newValue = value.substring(0, start) + text + value.substring(end);
     onChange(newValue);
+    closeAutocomplete();
     textarea.focus();
 
+    const offset = text.endsWith('()') ? 1 : 0;
     requestAnimationFrame(() => {
-      textarea.selectionStart = textarea.selectionEnd = start + text.length;
+      textarea.selectionStart = textarea.selectionEnd = start + text.length - offset;
     });
   };
 
@@ -209,7 +574,7 @@ const SqlEditor = React.memo(function SqlEditor({
           <Code size={16} className="text-cyan-400" />
           <span>SQL Editor</span>
           <span className="hidden xl:inline text-[10px] font-normal text-slate-500 bg-slate-950 px-2 py-0.5 rounded border border-slate-800/80">
-            ⌘/Ctrl+Enter Run • ⇧+⌘/Ctrl+Enter Submit
+            Ctrl+Space Autocomplete • ⌘/Ctrl+Enter Run
           </span>
         </div>
 
@@ -259,29 +624,86 @@ const SqlEditor = React.memo(function SqlEditor({
           ))}
         </div>
 
-        {/* Highlight Backdrop + Transparent Textarea */}
-        <div className="relative flex-1 h-full overflow-hidden">
+        {/* Highlight Backdrop + Transparent Textarea + Floating Autocomplete Popup */}
+        <div ref={editorContainerRef} className="relative flex-1 h-full overflow-hidden">
           <div
             ref={backdropRef}
             className="absolute inset-0 p-4 font-mono text-sm leading-[22.4px] text-slate-300 pointer-events-none overflow-hidden whitespace-pre border-0 m-0 z-0 select-none"
             aria-hidden="true"
           >
             {highlighted}
-            {/* Trailing newline ensures backdrop height stays synced with textarea */}
             {'\n'}
           </div>
 
           <textarea
             ref={textareaRef}
             value={value}
-            onChange={(e) => onChange(e.target.value)}
+            onChange={handleChange}
             onKeyDown={handleKeyDown}
             onScroll={handleScroll}
+            onClick={closeAutocomplete}
+            onBlur={() => {
+              // Slight delay allows mouse click on autocomplete option before closing
+              setTimeout(closeAutocomplete, 150);
+            }}
             wrap="off"
             className="absolute inset-0 p-4 bg-transparent border-0 resize-none outline-none text-transparent caret-slate-200 leading-[22.4px] font-mono overflow-auto whitespace-pre z-10 selection:bg-slate-800/80"
             spellCheck={false}
-            placeholder="-- Write your SQL query here"
+            placeholder="-- Write your SQL query here (start typing or press Ctrl+Space for autocomplete)"
           />
+
+          {/* Live Inline SQL Autocomplete Popup */}
+          {suggestions.length > 0 && (
+            <div
+              style={{ top: `${popupPos.top}px`, left: `${popupPos.left}px` }}
+              className="absolute z-30 w-[260px] max-w-[90%] bg-slate-900 border border-slate-700 rounded-lg shadow-2xl overflow-hidden font-sans select-none"
+              role="listbox"
+              aria-label="SQL Autocomplete Suggestions"
+            >
+              <div className="max-h-[224px] overflow-y-auto divide-y divide-slate-800/60">
+                {suggestions.map((item, idx) => {
+                  const isActive = idx === selectedIndex;
+                  const badge = KIND_BADGE[item.kind];
+                  return (
+                    <button
+                      key={`${item.kind}-${item.label}-${idx}`}
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        acceptSuggestion(item);
+                      }}
+                      onMouseEnter={() => setSelectedIndex(idx)}
+                      className={`w-full px-2.5 py-1.5 flex items-center justify-between gap-2 text-left text-xs cursor-pointer transition-colors ${
+                        isActive
+                          ? 'bg-cyan-500/20 text-slate-100'
+                          : 'text-slate-300 hover:bg-slate-800/50'
+                      }`}
+                      role="option"
+                      aria-selected={isActive}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded border shrink-0 font-mono ${badge.cls}`}
+                        >
+                          {badge.short}
+                        </span>
+                        <span className="font-mono font-semibold truncate">{item.label}</span>
+                      </div>
+                      {item.detail && (
+                        <span className="text-[10px] text-slate-500 truncate max-w-[85px] shrink-0">
+                          {item.detail}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="px-2.5 py-1 bg-slate-950/80 border-t border-slate-800 text-[9px] text-slate-500 flex items-center justify-between">
+                <span>↑↓ move • Tab/Enter insert</span>
+                <span>Esc close</span>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

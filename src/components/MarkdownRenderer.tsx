@@ -5,9 +5,22 @@ import ErdViewer from './ErdViewer';
 import SystemDesignDiagram, { SdDiagramType } from './SystemDesignDiagram';
 
 export function parseInlineCode(text: string): React.ReactNode[] {
-  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*|\$[^$0-9][^$]*?\$|\*[^*]+\*|_[^_]+_)/);
+  const parts = text.split(
+    /(\*\*`[^`]+`\*\*|`[^`]+`|\*\*(?:[^*]|\*(?!\*))+?\*\*|\$[^$0-9][^$]*?\$|\*[^*\s][^*]*?\*|(?<!\w)_[^_\s][^_]*?_(?!\w))/
+  );
   return parts.map((part, idx) => {
-    if (part.startsWith('`') && part.endsWith('`')) {
+    if (!part) return null;
+    if (part.startsWith('**`') && part.endsWith('`**') && part.length > 6) {
+      return (
+        <code
+          key={idx}
+          className="bg-slate-950 border border-slate-800 text-cyan-400 px-1.5 py-0.5 rounded font-mono text-[11px] font-bold whitespace-nowrap"
+        >
+          {part.slice(3, -3)}
+        </code>
+      );
+    }
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
       return (
         <code
           key={idx}
@@ -17,14 +30,14 @@ export function parseInlineCode(text: string): React.ReactNode[] {
         </code>
       );
     }
-    if (part.startsWith('**') && part.endsWith('**')) {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
         <strong key={idx} className="font-bold text-slate-200">
-          {part.slice(2, -2)}
+          {parseInlineCode(part.slice(2, -2))}
         </strong>
       );
     }
-    if (part.startsWith('$') && part.endsWith('$')) {
+    if (part.startsWith('$') && part.endsWith('$') && part.length > 2) {
       const mathContent = part.slice(1, -1);
       const formatted = mathContent
         .replace(/\\rightarrow/g, '→')
@@ -42,14 +55,14 @@ export function parseInlineCode(text: string): React.ReactNode[] {
         </span>
       );
     }
-    if (part.startsWith('*') && part.endsWith('*') && !part.startsWith('**')) {
+    if (part.startsWith('*') && part.endsWith('*') && !part.startsWith('**') && part.length > 2) {
       return (
         <em key={idx} className="italic text-slate-300 font-medium">
           {part.slice(1, -1)}
         </em>
       );
     }
-    if (part.startsWith('_') && part.endsWith('_') && !part.startsWith('__')) {
+    if (part.startsWith('_') && part.endsWith('_') && !part.startsWith('__') && part.length > 2) {
       return (
         <em key={idx} className="italic text-slate-300 font-medium">
           {part.slice(1, -1)}
@@ -207,7 +220,7 @@ function renderMarkdownNodes(desc: string): React.ReactNode[] {
       if (trimmed.includes(':---') || trimmed.match(/^\|[\s:|\-]+$/)) {
         continue;
       }
-      const cells = line.split('|').map((c) => c.trim());
+      const cells = line.split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
       if (cells[0] === '') cells.shift();
       if (cells[cells.length - 1] === '') cells.pop();
 
