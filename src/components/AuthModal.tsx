@@ -17,6 +17,7 @@ import {
   AlertCircle,
   Database,
   Network,
+  FileCode2,
 } from 'lucide-react';
 import { SyncStatus } from '../hooks/useAuthSync';
 
@@ -32,6 +33,8 @@ interface AuthModalProps {
   dbmsTotal: number;
   sdSolved: number;
   sdTotal: number;
+  jsSolved: number;
+  jsTotal: number;
   onLogin: (username: string, password: string) => Promise<unknown>;
   onSignup: (username: string, password: string) => Promise<unknown>;
   onLogout: () => Promise<void>;
@@ -50,6 +53,8 @@ export default function AuthModal({
   dbmsTotal,
   sdSolved,
   sdTotal,
+  jsSolved,
+  jsTotal,
   onLogin,
   onSignup,
   onLogout,
@@ -138,7 +143,7 @@ export default function AuthModal({
               <p className="text-[11px] text-slate-500">
                 {isAuthenticated
                   ? 'Progress saved automatically to Firebase'
-                  : 'Save DBMSQuest & System Design progress across devices'}
+                  : 'Save DBMSQuest, System Design & JavaScript progress across devices'}
               </p>
             </div>
           </div>
@@ -195,23 +200,32 @@ export default function AuthModal({
             )}
 
             {/* Synced Courses Summary */}
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="p-3 rounded-lg bg-slate-950/50 border border-slate-800">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                  <Database size={11} className="text-cyan-400" />
-                  <span>DBMSQuest</span>
+            <div className="grid grid-cols-3 gap-2">
+              <div className="p-2.5 rounded-lg bg-slate-950/50 border border-slate-800">
+                <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                  <Database size={10} className="text-cyan-400 shrink-0" />
+                  <span className="truncate">DBMS</span>
                 </div>
                 <div className="text-sm font-extrabold text-slate-100 mt-1 font-mono">
-                  {dbmsSolved} / {dbmsTotal}
+                  {dbmsSolved}/{dbmsTotal}
                 </div>
               </div>
-              <div className="p-3 rounded-lg bg-slate-950/50 border border-slate-800">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                  <Network size={11} className="text-cyan-400" />
-                  <span>System Design</span>
+              <div className="p-2.5 rounded-lg bg-slate-950/50 border border-slate-800">
+                <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                  <Network size={10} className="text-cyan-400 shrink-0" />
+                  <span className="truncate">Sys Design</span>
                 </div>
                 <div className="text-sm font-extrabold text-slate-100 mt-1 font-mono">
-                  {sdSolved} / {sdTotal}
+                  {sdSolved}/{sdTotal}
+                </div>
+              </div>
+              <div className="p-2.5 rounded-lg bg-slate-950/50 border border-slate-800">
+                <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                  <FileCode2 size={10} className="text-cyan-400 shrink-0" />
+                  <span className="truncate">JavaScript</span>
+                </div>
+                <div className="text-sm font-extrabold text-slate-100 mt-1 font-mono">
+                  {jsSolved}/{jsTotal}
                 </div>
               </div>
             </div>
@@ -368,7 +382,7 @@ export default function AuthModal({
             </button>
 
             <p className="text-[10px] text-slate-500 text-center leading-relaxed">
-              Your existing local progress in DBMSQuest &amp; System Design is automatically merged when you sign in.
+              Your existing local progress across DBMSQuest, System Design &amp; JavaScript is automatically merged when you sign in.
             </p>
           </form>
         )}

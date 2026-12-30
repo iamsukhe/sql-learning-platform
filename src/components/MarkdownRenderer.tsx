@@ -6,10 +6,26 @@ import SystemDesignDiagram, { SdDiagramType } from './SystemDesignDiagram';
 
 export function parseInlineCode(text: string): React.ReactNode[] {
   const parts = text.split(
-    /(\*\*`[^`]+`\*\*|`[^`]+`|\*\*(?:[^*]|\*(?!\*))+?\*\*|\$[^$0-9][^$]*?\$|\*[^*\s][^*]*?\*|(?<!\w)_[^_\s][^_]*?_(?!\w))/
+    /(\[[^\]]+\]\(https?:\/\/[^)]+\)|\*\*`[^`]+`\*\*|`[^`]+`|\*\*(?:[^*]|\*(?!\*))+?\*\*|\$[^$0-9][^$]*?\$|\*[^*\s][^*]*?\*|(?<!\w)_[^_\s][^_]*?_(?!\w))/
   );
   return parts.map((part, idx) => {
     if (!part) return null;
+    if (part.startsWith('[') && part.includes('](') && part.endsWith(')')) {
+      const m = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/);
+      if (m) {
+        return (
+          <a
+            key={idx}
+            href={m[2]}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-cyan-400 hover:underline font-semibold"
+          >
+            {m[1]}
+          </a>
+        );
+      }
+    }
     if (part.startsWith('**`') && part.endsWith('`**') && part.length > 6) {
       return (
         <code
@@ -244,6 +260,46 @@ function renderMarkdownNodes(desc: string): React.ReactNode[] {
         continue;
       }
 
+      // Markdown Image: ![alt](src "optional title")
+      const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^\s")]+)(?:\s+"([^"]*)")?\)$/);
+      if (imgMatch) {
+        const [, alt, src, title] = imgMatch;
+        elements.push(
+          <figure
+            key={`img-${i}`}
+            className="my-4 p-3 rounded-xl border border-slate-800 bg-slate-950/60 flex flex-col items-center gap-2 shadow-md"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={src}
+              alt={alt || title || 'Diagram'}
+              title={title || alt}
+              loading="lazy"
+              className="max-w-full h-auto rounded-lg border border-slate-800/70 bg-white"
+            />
+            {(alt || title) && (
+              <figcaption className="text-[11px] text-slate-400 font-sans text-center">
+                {alt || title}
+              </figcaption>
+            )}
+          </figure>
+        );
+        continue;
+      }
+
+      // Blockquote: > quote text
+      if (trimmed.startsWith('> ')) {
+        elements.push(
+          <blockquote
+            key={`bq-${i}`}
+            className="my-3 pl-3.5 py-2 pr-3 border-l-3 border-cyan-500 bg-cyan-950/30 rounded-r-lg text-slate-300 text-sm italic leading-relaxed"
+          >
+            {parseInlineCode(trimmed.slice(2).trim())}
+          </blockquote>
+        );
+        continue;
+      }
+
       if (trimmed.startsWith('#### ')) {
         elements.push(
           <h5 key={i} className="mt-4 mb-2 text-slate-200 text-sm font-semibold tracking-wide pb-0.5">
@@ -287,8 +343,10 @@ function renderMarkdownNodes(desc: string): React.ReactNode[] {
           </h4>
         );
       } else if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+        const leadingSpaces = line.length - line.trimStart().length;
+        const nestedMargin = leadingSpaces >= 4 ? 'ml-10' : leadingSpaces >= 2 ? 'ml-7' : 'ml-4';
         elements.push(
-          <li key={i} className="ml-4 mb-1.5 text-slate-400 text-sm list-disc leading-relaxed pl-1.5">
+          <li key={i} className={`${nestedMargin} mb-1.5 text-slate-400 text-sm list-disc leading-relaxed pl-1.5`}>
             {parseInlineCode(trimmed.slice(2).trim())}
           </li>
         );

@@ -9,6 +9,7 @@ import {
   BookOpen,
   FileText,
   FileCode,
+  FileCode2,
   CheckCircle2,
   Layers,
   Flame,
@@ -25,13 +26,16 @@ import {
 import { ProgressStats } from '../hooks/useProgress';
 import { SyncStatus } from '../hooks/useAuthSync';
 import { SystemDesignProgressApi } from './SystemDesignService';
+import { JavaScriptProgressApi } from './JavaScriptService';
 import { problemMetaMap } from '../data/problems';
 import { sdLessonMetaMap } from '../data/systemDesign';
+import { jsLessonMetaMap } from '../data/javascript';
 
 interface PlatformHomeProps {
   dbmsStats: ProgressStats;
   dbmsCurrentProblemId: string;
   sdProgress: SystemDesignProgressApi;
+  jsProgress: JavaScriptProgressApi;
   isAuthenticated: boolean;
   username: string;
   syncStatus: SyncStatus;
@@ -40,6 +44,8 @@ interface PlatformHomeProps {
   onOpenDbmsProblem: (problemId: string) => void;
   onOpenSystemDesign: (subView?: 'lessons' | 'plan') => void;
   onOpenSdLesson: (lessonId: string) => void;
+  onOpenJavaScript: (subView?: 'lessons' | 'plan' | 'pdf') => void;
+  onOpenJsLesson: (lessonId: string) => void;
   onOpenDbmsAnalytics: () => void;
 }
 
@@ -68,6 +74,7 @@ export default function PlatformHome({
   dbmsStats,
   dbmsCurrentProblemId,
   sdProgress,
+  jsProgress,
   isAuthenticated,
   username,
   syncStatus,
@@ -76,22 +83,35 @@ export default function PlatformHome({
   onOpenDbmsProblem,
   onOpenSystemDesign,
   onOpenSdLesson,
+  onOpenJavaScript,
+  onOpenJsLesson,
   onOpenDbmsAnalytics,
 }: PlatformHomeProps) {
   const sdStats = sdProgress.stats;
+  const jsStats = jsProgress.stats;
 
-  const totalLessonsAll = dbmsStats.totalLessons + sdStats.totalLessons;
-  const totalSolvedAll = dbmsStats.solvedTotal + sdStats.solvedTotal;
+  const totalLessonsAll =
+    dbmsStats.totalLessons + sdStats.totalLessons + jsStats.totalLessons;
+  const totalSolvedAll =
+    dbmsStats.solvedTotal + sdStats.solvedTotal + jsStats.solvedTotal;
   const combinedPercent =
     totalLessonsAll > 0 ? Math.round((totalSolvedAll / totalLessonsAll) * 100) : 0;
 
-  const totalChaptersAll = dbmsStats.totalChapters + sdStats.totalChapters;
-  const completedChaptersAll = dbmsStats.completedChapters + sdStats.completedChapters;
-  const bestStreak = Math.max(dbmsStats.currentStreak, sdStats.currentStreak);
-  const totalBookmarks = dbmsStats.bookmarkedCount + sdStats.bookmarkedCount;
+  const totalChaptersAll =
+    dbmsStats.totalChapters + sdStats.totalChapters + jsStats.totalChapters;
+  const completedChaptersAll =
+    dbmsStats.completedChapters + sdStats.completedChapters + jsStats.completedChapters;
+  const bestStreak = Math.max(
+    dbmsStats.currentStreak,
+    sdStats.currentStreak,
+    jsStats.currentStreak
+  );
+  const totalBookmarks =
+    dbmsStats.bookmarkedCount + sdStats.bookmarkedCount + jsStats.bookmarkedCount;
 
   const currentDbmsMeta = problemMetaMap.get(dbmsCurrentProblemId);
   const currentSdMeta = sdLessonMetaMap.get(sdProgress.currentLessonId);
+  const currentJsMeta = jsLessonMetaMap.get(jsProgress.currentLessonId);
 
   return (
     <div className="h-full w-full overflow-y-auto bg-slate-950/30 text-slate-100 select-none">
@@ -109,7 +129,8 @@ export default function PlatformHome({
             <p className="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">
               Master core software engineering subjects in one place. Track unified progress across{' '}
               <strong className="text-slate-200">DBMSQuest</strong>,{' '}
-              <strong className="text-slate-200">System Design</strong>, and upcoming engineering tracks with structured study plans and hands-on practice.
+              <strong className="text-slate-200">System Design</strong>,{' '}
+              <strong className="text-slate-200">JavaScript (Namaste JS)</strong>, and upcoming engineering tracks with structured study plans and hands-on practice.
             </p>
           </div>
 
@@ -129,6 +150,14 @@ export default function PlatformHome({
             >
               <Network size={14} className="text-cyan-400" />
               <span>Launch System Design</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenJavaScript('lessons')}
+              className="px-3.5 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-cyan-500/60 text-slate-100 hover:text-cyan-400 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-all"
+            >
+              <FileCode2 size={14} className="text-cyan-400" />
+              <span>Launch JavaScript</span>
             </button>
           </div>
         </section>
@@ -159,7 +188,7 @@ export default function PlatformHome({
                   </div>
                   <div className="text-[11px] text-slate-400">
                     {syncStatus === 'syncing'
-                      ? 'Syncing your DBMSQuest & System Design progress to Firebase...'
+                      ? 'Syncing your DBMSQuest, System Design & JavaScript progress to Firebase...'
                       : syncStatus === 'error'
                       ? 'Cloud sync paused — progress is safely stored locally.'
                       : 'Cloud Sync active — your progress is automatically backed up across devices.'}
@@ -171,7 +200,7 @@ export default function PlatformHome({
                     Save Your Progress to the Cloud
                   </div>
                   <div className="text-[11px] text-slate-400">
-                    Create a quick username &amp; password account to sync DBMSQuest &amp; System Design across any device.
+                    Create a quick username &amp; password account to sync DBMSQuest, System Design &amp; JavaScript across any device.
                   </div>
                 </>
               )}
@@ -247,7 +276,7 @@ export default function PlatformHome({
                 <span className="text-xs font-normal text-slate-500"> / {totalChaptersAll}</span>
               </div>
               <div className="text-[11px] text-slate-400">
-                Across 2 active learning tracks
+                Across 3 active learning tracks
               </div>
             </div>
 
@@ -277,7 +306,7 @@ export default function PlatformHome({
                 {totalBookmarks}
               </div>
               <div className="text-[11px] text-slate-400">
-                {dbmsStats.bookmarkedCount} DBMS • {sdStats.bookmarkedCount} System Design
+                {dbmsStats.bookmarkedCount} DBMS • {sdStats.bookmarkedCount} Sys Design • {jsStats.bookmarkedCount} JS
               </div>
             </div>
           </div>
@@ -287,11 +316,11 @@ export default function PlatformHome({
         <section className="flex flex-col gap-3.5">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Available Learning Platforms (2 Active Courses)
+              Available Learning Platforms (3 Active Courses)
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
             {/* Course 1: DBMSQuest */}
             <div className="bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-lg transition-colors">
               <div className="flex flex-col gap-4">
@@ -513,6 +542,122 @@ export default function PlatformHome({
                 </button>
               </div>
             </div>
+
+            {/* Course 3: JavaScript (Namaste JavaScript) */}
+            <div className="bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-lg transition-colors">
+              <div className="flex flex-col gap-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-xl bg-cyan-950/50 border border-cyan-500/30 flex items-center justify-center shrink-0">
+                      <FileCode2 size={22} className="text-cyan-400" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h4 className="text-lg font-extrabold text-slate-100 tracking-tight">
+                          Java<span className="text-cyan-400">Script</span>
+                        </h4>
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-950/40 text-emerald-400 border border-emerald-500/30">
+                          Active
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-400">
+                        Namaste JavaScript — Season 1 &amp; Season 2 Deep Dive
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-sm font-extrabold font-mono text-cyan-400">
+                    {jsStats.overallPercent}%
+                  </span>
+                </div>
+
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Master how JavaScript works under the hood: Execution Context, Hoisting, Scope Chain, Closures, Event Loop, V8 Engine, Promises, async/await, Promise APIs, and the{' '}
+                  <code className="text-cyan-400 font-mono">this</code> keyword with {jsStats.totalImages} visual diagrams &amp; animated GIFs.
+                </p>
+
+                {/* Progress Bar & Breakdown */}
+                <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 flex flex-col gap-2.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-slate-300">Course Progress</span>
+                    <span className="font-mono text-slate-400">
+                      {jsStats.solvedTotal} / {jsStats.totalLessons} Episodes •{' '}
+                      {jsStats.completedChapters}/{jsStats.totalChapters} Chapters
+                    </span>
+                  </div>
+                  <div className="h-2 w-full bg-slate-900 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-300"
+                      style={{ width: `${jsStats.overallPercent}%` }}
+                    />
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 pt-1 text-[11px]">
+                    <div className="flex items-center gap-1.5 text-slate-400">
+                      <Layers size={12} className="text-cyan-400 shrink-0" />
+                      <span>
+                        <strong className="text-slate-200">{jsStats.season1Solved}</strong>/{jsStats.season1Total} S1
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-slate-400">
+                      <BookOpen size={12} className="text-amber-400 shrink-0" />
+                      <span>
+                        <strong className="text-slate-200">{jsStats.season2Solved}</strong>/{jsStats.season2Total} S2
+                      </span>
+                    </div>
+                    <div className="text-right text-slate-500 font-mono text-[10px]">
+                      {jsStats.totalImages} Diagrams
+                    </div>
+                  </div>
+                </div>
+
+                {/* Current Episode Resume Strip */}
+                {currentJsMeta && (
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-950/40 border border-slate-800/80 text-[11px]">
+                    <div className="min-w-0">
+                      <span className="text-slate-500">Last visited: </span>
+                      <span className="text-slate-200 font-semibold truncate">
+                        {currentJsMeta.lesson.title}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onOpenJsLesson(jsProgress.currentLessonId)}
+                      className="text-cyan-400 hover:underline font-bold shrink-0 cursor-pointer"
+                    >
+                      Resume →
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Card Actions */}
+              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
+                <button
+                  type="button"
+                  onClick={() => onOpenJavaScript('lessons')}
+                  className="flex-1 min-w-[140px] py-2.5 px-4 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+                >
+                  <Play size={12} className="fill-current" />
+                  <span>Open JavaScript</span>
+                  <ArrowRight size={13} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenJavaScript('plan')}
+                  className="py-2.5 px-3 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <CalendarDays size={13} />
+                  <span>Study Plan</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenJavaScript('pdf')}
+                  className="py-2.5 px-3 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <FileText size={13} />
+                  <span>PDF</span>
+                </button>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -529,25 +674,31 @@ export default function PlatformHome({
                   label: 'Complete DBMS Lecture Notes (PDF)',
                   sub: 'Full textbook slides for fast exam & interview review',
                   icon: BookOpen,
-                  view: 'notes' as const,
+                  onClick: () => onOpenDbms('notes'),
                 },
                 {
                   label: 'SQL Cheat Sheet (PDF)',
                   sub: 'Quick reference for JOINs, GROUP BY, Window Functions & DDL',
                   icon: FileText,
-                  view: 'cheatsheet' as const,
+                  onClick: () => onOpenDbms('cheatsheet'),
                 },
                 {
                   label: '50 Must-Know SQL Practice Queries (PDF)',
                   sub: 'Curated interview SQL query bank with explanations',
                   icon: FileCode,
-                  view: 'queries50' as const,
+                  onClick: () => onOpenDbms('queries50'),
                 },
-              ].map(({ label, sub, icon: Icon, view }) => (
+                {
+                  label: 'Namaste JavaScript Complete Notes (PDF)',
+                  sub: 'Full visual notes for Season 1 & 2 episodes & diagrams',
+                  icon: FileCode2,
+                  onClick: () => onOpenJavaScript('pdf'),
+                },
+              ].map(({ label, sub, icon: Icon, onClick }) => (
                 <button
-                  key={view}
+                  key={label}
                   type="button"
-                  onClick={() => onOpenDbms(view)}
+                  onClick={onClick}
                   className="p-3 rounded-lg bg-slate-950/60 border border-slate-800 hover:border-cyan-500/40 flex items-center justify-between gap-3 text-left cursor-pointer transition-colors group"
                 >
                   <div className="flex items-center gap-3 min-w-0">

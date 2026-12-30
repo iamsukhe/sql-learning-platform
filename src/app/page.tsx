@@ -16,6 +16,7 @@ import {
   AlertCircle,
   FileText,
   FileCode,
+  FileCode2,
   Flame,
   ChevronLeft,
   ChevronRight,
@@ -33,6 +34,7 @@ import {
 } from 'lucide-react';
 import { problems, problemMetaMap, COURSE_STATS } from '../data/problems';
 import { sdLessons } from '../data/systemDesign';
+import { jsLessons } from '../data/javascript';
 import {
   getSqlLib,
   createDatabase,
@@ -45,6 +47,7 @@ import {
 } from '../utils/dbEngine';
 import { useProgress } from '../hooks/useProgress';
 import { useSystemDesignProgress } from '../hooks/useSystemDesignProgress';
+import { useJavaScriptProgress } from '../hooks/useJavaScriptProgress';
 import { useAuthSync } from '../hooks/useAuthSync';
 import Sidebar from '../components/Sidebar';
 import SchemaViewer from '../components/SchemaViewer';
@@ -56,6 +59,7 @@ import ProblemDescription from '../components/ProblemDescription';
 import ProgressModal from '../components/ProgressModal';
 import StudyPlanView from '../components/StudyPlanView';
 import SystemDesignService from '../components/SystemDesignService';
+import JavaScriptService from '../components/JavaScriptService';
 import PlatformHome from '../components/PlatformHome';
 import AuthModal from '../components/AuthModal';
 
@@ -85,17 +89,23 @@ export default function Home() {
   } = useProgress();
 
   const sdProgress = useSystemDesignProgress();
+  const jsProgress = useJavaScriptProgress();
   const authSync = useAuthSync({
     dbmsHydrated,
     sdHydrated: sdProgress.hydrated,
+    jsHydrated: jsProgress.hydrated,
     dbmsSnapshot,
     sdSnapshot: sdProgress.snapshot,
+    jsSnapshot: jsProgress.snapshot,
     applyDbmsSnapshot,
     applySdSnapshot: sdProgress.applySnapshot,
+    applyJsSnapshot: jsProgress.applySnapshot,
   });
 
   const [sdLaunchSubView, setSdLaunchSubView] = useState<'lessons' | 'plan'>('lessons');
   const [sdLaunchVersion, setSdLaunchVersion] = useState<number>(0);
+  const [jsLaunchSubView, setJsLaunchSubView] = useState<'lessons' | 'plan' | 'pdf'>('lessons');
+  const [jsLaunchVersion, setJsLaunchVersion] = useState<number>(0);
 
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
@@ -420,8 +430,9 @@ export default function Home() {
         currentProblemId: problems[0].id,
       },
       systemDesign: sdProgress.snapshot,
+      javascript: jsProgress.snapshot,
     });
-  }, [resetProgress, authSync, sdProgress.snapshot]);
+  }, [resetProgress, authSync, sdProgress.snapshot, jsProgress.snapshot]);
 
   const handleAfterSdReset = useCallback(() => {
     authSync.syncNow({
@@ -432,8 +443,22 @@ export default function Home() {
         activityDates: [],
         currentLessonId: sdLessons[0].id,
       },
+      javascript: jsProgress.snapshot,
     });
-  }, [authSync, dbmsSnapshot]);
+  }, [authSync, dbmsSnapshot, jsProgress.snapshot]);
+
+  const handleAfterJsReset = useCallback(() => {
+    authSync.syncNow({
+      dbms: dbmsSnapshot,
+      systemDesign: sdProgress.snapshot,
+      javascript: {
+        solvedIds: [],
+        bookmarkedIds: [],
+        activityDates: [],
+        currentLessonId: jsLessons[0].id,
+      },
+    });
+  }, [authSync, dbmsSnapshot, sdProgress.snapshot]);
 
   const handleOpenDbms = useCallback(
     (subView: 'sql' | 'plan' | 'notes' | 'cheatsheet' | 'queries50' = 'sql') => {
@@ -461,6 +486,25 @@ export default function Home() {
     [sdProgress, selectView]
   );
 
+  const handleOpenJavaScript = useCallback(
+    (subView: 'lessons' | 'plan' | 'pdf' = 'lessons') => {
+      setJsLaunchSubView(subView);
+      setJsLaunchVersion((v) => v + 1);
+      selectView('javascript');
+    },
+    [selectView]
+  );
+
+  const handleOpenJsLesson = useCallback(
+    (lessonId: string) => {
+      jsProgress.selectLesson(lessonId);
+      setJsLaunchSubView('lessons');
+      setJsLaunchVersion((v) => v + 1);
+      selectView('javascript');
+    },
+    [jsProgress, selectView]
+  );
+
   const isSolved = solvedSet.has(activeProblem.id);
   const isBookmarked = bookmarkedSet.has(activeProblem.id);
   const isDbmsView =
@@ -470,13 +514,19 @@ export default function Home() {
     activeView === 'cheatsheet' ||
     activeView === 'queries50';
 
-  const combinedTotalLessons = stats.totalLessons + sdProgress.stats.totalLessons;
-  const combinedSolvedLessons = stats.solvedTotal + sdProgress.stats.solvedTotal;
+  const combinedTotalLessons =
+    stats.totalLessons + sdProgress.stats.totalLessons + jsProgress.stats.totalLessons;
+  const combinedSolvedLessons =
+    stats.solvedTotal + sdProgress.stats.solvedTotal + jsProgress.stats.solvedTotal;
   const combinedPercent =
     combinedTotalLessons > 0
       ? Math.round((combinedSolvedLessons / combinedTotalLessons) * 100)
       : 0;
-  const combinedStreak = Math.max(stats.currentStreak, sdProgress.stats.currentStreak);
+  const combinedStreak = Math.max(
+    stats.currentStreak,
+    sdProgress.stats.currentStreak,
+    jsProgress.stats.currentStreak
+  );
 
   return (
     <div className="grid grid-rows-[56px_1fr] h-screen w-screen bg-slate-950 text-slate-100 overflow-hidden font-sans select-none">
@@ -539,6 +589,20 @@ export default function Home() {
             <span className="hidden sm:inline">System Design</span>
             <span className="sm:hidden">Sys Design</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => handleOpenJavaScript('lessons')}
+            className={`px-2.5 py-1.5 sm:px-3.5 rounded-md text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
+              activeView === 'javascript'
+                ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 shadow-[0_0_12px_rgba(34,211,238,0.2)] font-extrabold'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <FileCode2 size={13} />
+            <span className="hidden sm:inline">JavaScript</span>
+            <span className="sm:hidden">JS</span>
+          </button>
         </nav>
 
         {/* Right Side Combined Progress & Theme Toggler */}
@@ -559,7 +623,7 @@ export default function Home() {
             type="button"
             onClick={() => (isDbmsView ? setIsProgressModalOpen(true) : selectView('home'))}
             className="hidden md:flex items-center gap-2 text-slate-300 bg-slate-950/80 hover:border-cyan-500/50 px-3 py-1 rounded-full border border-slate-800 text-xs font-semibold cursor-pointer transition-colors"
-            title="Overall platform progress across DBMSQuest & System Design"
+            title="Overall platform progress across DBMSQuest, System Design & JavaScript"
           >
             <BarChart3 size={13} className="text-cyan-400" />
             <span>
@@ -619,6 +683,7 @@ export default function Home() {
             dbmsStats={stats}
             dbmsCurrentProblemId={currentProblemId}
             sdProgress={sdProgress}
+            jsProgress={jsProgress}
             isAuthenticated={Boolean(authSync.user)}
             username={authSync.username}
             syncStatus={authSync.syncStatus}
@@ -627,6 +692,8 @@ export default function Home() {
             onOpenDbmsProblem={handleSelectProblem}
             onOpenSystemDesign={handleOpenSystemDesign}
             onOpenSdLesson={handleOpenSdLesson}
+            onOpenJavaScript={handleOpenJavaScript}
+            onOpenJsLesson={handleOpenJsLesson}
             onOpenDbmsAnalytics={() => setIsProgressModalOpen(true)}
           />
         ) : activeView === 'system-design' ? (
@@ -635,6 +702,13 @@ export default function Home() {
             sdProgress={sdProgress}
             initialSubView={sdLaunchSubView}
             onAfterReset={handleAfterSdReset}
+          />
+        ) : activeView === 'javascript' ? (
+          <JavaScriptService
+            key={jsLaunchVersion}
+            jsProgress={jsProgress}
+            initialSubView={jsLaunchSubView}
+            onAfterReset={handleAfterJsReset}
           />
         ) : (
           /* DBMSQuest Sub-Platform Container with its own Sub-Header */
@@ -1068,6 +1142,8 @@ export default function Home() {
         dbmsTotal={stats.totalLessons}
         sdSolved={sdProgress.stats.solvedTotal}
         sdTotal={sdProgress.stats.totalLessons}
+        jsSolved={jsProgress.stats.solvedTotal}
+        jsTotal={jsProgress.stats.totalLessons}
         onLogin={authSync.login}
         onSignup={authSync.signup}
         onLogout={authSync.logout}

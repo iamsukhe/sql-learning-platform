@@ -6,11 +6,13 @@ import { firebaseAuth, initFirebaseAnalytics } from '../lib/firebase';
 import {
   DbmsProgressSnapshot,
   SdProgressSnapshot,
+  JsProgressSnapshot,
   getDisplayUsername,
   loadCloudProgress,
   saveCloudProgress,
   mergeDbmsSnapshots,
   mergeSdSnapshots,
+  mergeJsSnapshots,
   signInWithUsername,
   signUpWithUsername,
   signOutAccount,
@@ -21,19 +23,25 @@ export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'error';
 interface UseAuthSyncParams {
   dbmsHydrated: boolean;
   sdHydrated: boolean;
+  jsHydrated: boolean;
   dbmsSnapshot: DbmsProgressSnapshot;
   sdSnapshot: SdProgressSnapshot;
+  jsSnapshot: JsProgressSnapshot;
   applyDbmsSnapshot: (snap: DbmsProgressSnapshot) => void;
   applySdSnapshot: (snap: SdProgressSnapshot) => void;
+  applyJsSnapshot: (snap: JsProgressSnapshot) => void;
 }
 
 export function useAuthSync({
   dbmsHydrated,
   sdHydrated,
+  jsHydrated,
   dbmsSnapshot,
   sdSnapshot,
+  jsSnapshot,
   applyDbmsSnapshot,
   applySdSnapshot,
+  applyJsSnapshot,
 }: UseAuthSyncParams) {
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState<boolean>(true);
@@ -48,10 +56,12 @@ export function useAuthSync({
   // Keep latest snapshots in refs so async handlers never read stale state
   const dbmsSnapRef = useRef(dbmsSnapshot);
   const sdSnapRef = useRef(sdSnapshot);
+  const jsSnapRef = useRef(jsSnapshot);
   useEffect(() => {
     dbmsSnapRef.current = dbmsSnapshot;
     sdSnapRef.current = sdSnapshot;
-  }, [dbmsSnapshot, sdSnapshot]);
+    jsSnapRef.current = jsSnapshot;
+  }, [dbmsSnapshot, sdSnapshot, jsSnapshot]);
 
   // 1. Initialize Firebase Analytics & subscribe to Firebase Auth state
   useEffect(() => {
@@ -75,7 +85,7 @@ export function useAuthSync({
 
   // 2. Perform initial Cloud Load + Union Merge once authenticated & local storage hydrated
   useEffect(() => {
-    if (!user || !dbmsHydrated || !sdHydrated) return;
+    if (!user || !dbmsHydrated || !sdHydrated || !jsHydrated) return;
     if (syncedUidRef.current === user.uid) return;
 
     let cancelled = false;
@@ -91,11 +101,17 @@ export function useAuthSync({
 
         const mergedDbms = mergeDbmsSnapshots(dbmsSnapRef.current, cloud?.dbms);
         const mergedSd = mergeSdSnapshots(sdSnapRef.current, cloud?.systemDesign);
+        const mergedJs = mergeJsSnapshots(jsSnapRef.current, cloud?.javascript);
 
         applyDbmsSnapshot(mergedDbms);
         applySdSnapshot(mergedSd);
+        applyJsSnapshot(mergedJs);
 
-        const serialized = JSON.stringify({ dbms: mergedDbms, systemDesign: mergedSd });
+        const serialized = JSON.stringify({
+          dbms: mergedDbms,
+          systemDesign: mergedSd,
+          javascript: mergedJs,
+        });
         lastSavedPayloadRef.current = serialized;
         syncedUidRef.current = uid;
 
@@ -103,6 +119,7 @@ export function useAuthSync({
         await saveCloudProgress(uid, username, {
           dbms: mergedDbms,
           systemDesign: mergedSd,
+          javascript: mergedJs,
         });
         if (!cancelled) {
           setSyncStatus('synced');
@@ -126,13 +143,13 @@ export function useAuthSync({
     return () => {
       cancelled = true;
     };
-  }, [user, dbmsHydrated, sdHydrated, applyDbmsSnapshot, applySdSnapshot]);
+  }, [user, dbmsHydrated, sdHydrated, jsHydrated, applyDbmsSnapshot, applySdSnapshot, applyJsSnapshot]);
 
   // 3. Debounced auto-sync to Cloud Firestore whenever progress changes while signed in
   useEffect(() => {
     if (!user || syncedUidRef.current !== user.uid) return;
 
-    const payload = { dbms: dbmsSnapshot, systemDesign: sdSnapshot };
+    const payload = { dbms: dbmsSnapshot, systemDesign: sdSnapshot, javascript: jsSnapshot };
     const serialized = JSON.stringify(payload);
     if (serialized === lastSavedPayloadRef.current) return;
 
@@ -160,13 +177,14 @@ export function useAuthSync({
     return () => {
       if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
     };
-  }, [user, dbmsSnapshot, sdSnapshot]);
+  }, [user, dbmsSnapshot, sdSnapshot, jsSnapshot]);
 
   // Manual / immediate cloud flush (used by "Sync Now" & Reset Progress)
   const syncNow = useCallback(
     async (overridePayload?: {
       dbms: DbmsProgressSnapshot;
       systemDesign: SdProgressSnapshot;
+      javascript: JsProgressSnapshot;
     }) => {
       if (!user) return;
       if (syncTimerRef.current) {
@@ -176,6 +194,7 @@ export function useAuthSync({
       const payload = overridePayload || {
         dbms: dbmsSnapRef.current,
         systemDesign: sdSnapRef.current,
+        javascript: jsSnapRef.current,
       };
       setSyncStatus('syncing');
       setSyncError(null);
