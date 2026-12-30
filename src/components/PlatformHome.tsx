@@ -320,342 +320,320 @@ export default function PlatformHome({
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
             {/* Course 1: DBMSQuest */}
-            <div className="bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-lg transition-colors">
-              <div className="flex flex-col gap-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-cyan-950/50 border border-cyan-500/30 flex items-center justify-center shrink-0">
-                      <Database size={22} className="text-cyan-400" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h4 className="text-lg font-extrabold text-slate-100 tracking-tight">
-                          DBMS<span className="text-cyan-400">Quest</span>
-                        </h4>
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-950/40 text-emerald-400 border border-emerald-500/30">
-                          Active
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-400">
-                        Interactive SQL Sandbox &amp; Complete DBMS Course
-                      </p>
-                    </div>
+            <div className="bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-5 flex flex-col gap-4 shadow-lg transition-colors">
+              <div className="flex items-start justify-between gap-2 min-h-[56px]">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-cyan-950/50 border border-cyan-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                    <Database size={20} className="text-cyan-400" />
                   </div>
-                  <span className="text-sm font-extrabold font-mono text-cyan-400">
-                    {dbmsStats.overallPercent}%
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="text-base font-extrabold text-slate-100 tracking-tight whitespace-nowrap">
+                        DBMS<span className="text-cyan-400">Quest</span>
+                      </h4>
+                      <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-950/40 text-emerald-400 border border-emerald-500/30 shrink-0">
+                        Active
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-400 leading-snug mt-0.5">
+                      Interactive SQL Sandbox &amp; Complete DBMS Course
+                    </p>
+                  </div>
+                </div>
+                <span className="text-sm font-extrabold font-mono text-cyan-400 shrink-0">
+                  {dbmsStats.overallPercent}%
+                </span>
+              </div>
+
+              <p className="text-xs text-slate-400 leading-relaxed flex-1">
+                Practice live SQLite queries in the browser with automated test evaluation, schema explorer, progressive hints, ER diagrams, real-world projects, and complete DBMS lecture theory.
+              </p>
+
+              {/* Progress Bar & Breakdown */}
+              <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between gap-2 text-[11px] whitespace-nowrap">
+                  <span className="font-semibold text-slate-300">Course Progress</span>
+                  <span className="font-mono text-slate-400">
+                    {dbmsStats.solvedTotal}/{dbmsStats.totalLessons} Lessons
                   </span>
                 </div>
+                <div className="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-300"
+                    style={{ width: `${dbmsStats.overallPercent}%` }}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px] whitespace-nowrap">
+                  <span className="flex items-center gap-1 text-slate-400">
+                    <Code2 size={11} className="text-cyan-400 shrink-0" />
+                    <strong className="text-slate-200">{dbmsStats.codingSolved}</strong>/{dbmsStats.codingTotal} SQL
+                  </span>
+                  <span className="flex items-center gap-1 text-slate-400">
+                    <BookOpen size={11} className="text-amber-400 shrink-0" />
+                    <strong className="text-slate-200">{dbmsStats.theorySolved}</strong>/{dbmsStats.theoryTotal} Theory
+                  </span>
+                  <span className="text-slate-500 font-mono text-[10px]">
+                    {dbmsStats.completedChapters}/{dbmsStats.totalChapters} Ch
+                  </span>
+                </div>
+              </div>
 
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Practice live SQLite queries in the browser with automated test evaluation, schema explorer, progressive hints, ER diagrams, real-world database projects, and complete DBMS lecture theory.
-                </p>
-
-                {/* Progress Bar & Breakdown */}
-                <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 flex flex-col gap-2.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-300">Course Progress</span>
-                    <span className="font-mono text-slate-400">
-                      {dbmsStats.solvedTotal} / {dbmsStats.totalLessons} Lessons •{' '}
-                      {dbmsStats.completedChapters}/{dbmsStats.totalChapters} Chapters
-                    </span>
-                  </div>
-                  <div className="h-2 w-full bg-slate-900 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-300"
-                      style={{ width: `${dbmsStats.overallPercent}%` }}
-                    />
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 pt-1 text-[11px]">
-                    <div className="flex items-center gap-1.5 text-slate-400">
-                      <Code2 size={12} className="text-cyan-400 shrink-0" />
-                      <span>
-                        <strong className="text-slate-200">{dbmsStats.codingSolved}</strong>/{dbmsStats.codingTotal} SQL
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-slate-400">
-                      <BookOpen size={12} className="text-amber-400 shrink-0" />
-                      <span>
-                        <strong className="text-slate-200">{dbmsStats.theorySolved}</strong>/{dbmsStats.theoryTotal} Theory
-                      </span>
-                    </div>
-                    <div className="text-right text-slate-500 font-mono text-[10px]">
-                      E:{dbmsStats.easySolved} M:{dbmsStats.mediumSolved} H:{dbmsStats.hardSolved}
-                    </div>
+              {/* Current Lesson Resume Strip */}
+              <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-slate-950/40 border border-slate-800/80">
+                <div className="min-w-0 flex-1">
+                  <div className="text-[10px] text-slate-500 leading-tight">Last visited</div>
+                  <div className="text-[11px] text-slate-200 font-semibold truncate mt-0.5">
+                    {currentDbmsMeta ? currentDbmsMeta.problem.title : 'Start Course'}
                   </div>
                 </div>
-
-                {/* Current Lesson Resume Strip */}
-                {currentDbmsMeta && (
-                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-950/40 border border-slate-800/80 text-[11px]">
-                    <div className="min-w-0">
-                      <span className="text-slate-500">Last visited: </span>
-                      <span className="text-slate-200 font-semibold truncate">
-                        {currentDbmsMeta.problem.title}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onOpenDbmsProblem(dbmsCurrentProblemId)}
-                      className="text-cyan-400 hover:underline font-bold shrink-0 cursor-pointer"
-                    >
-                      Resume →
-                    </button>
-                  </div>
-                )}
+                <button
+                  type="button"
+                  onClick={() => onOpenDbmsProblem(dbmsCurrentProblemId)}
+                  className="text-[11px] text-cyan-400 hover:underline font-bold shrink-0 whitespace-nowrap cursor-pointer"
+                >
+                  Resume →
+                </button>
               </div>
 
               {/* Card Actions */}
-              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
+              <div className="flex flex-col gap-2 pt-3 border-t border-slate-800/80">
                 <button
                   type="button"
                   onClick={() => onOpenDbms('sql')}
-                  className="flex-1 min-w-[150px] py-2.5 px-4 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+                  className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-all"
                 >
-                  <Play size={12} className="fill-current" />
+                  <Play size={12} className="fill-current shrink-0" />
                   <span>Open DBMSQuest</span>
-                  <ArrowRight size={13} />
+                  <ArrowRight size={13} className="shrink-0" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenDbms('plan')}
-                  className="py-2.5 px-3 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
-                >
-                  <CalendarDays size={13} />
-                  <span>Study Plan</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenDbms('notes')}
-                  className="py-2.5 px-3 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
-                >
-                  <BookOpen size={13} />
-                  <span>Notes</span>
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onOpenDbms('plan')}
+                    className="py-2 px-3 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 font-semibold text-xs flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+                  >
+                    <CalendarDays size={13} className="shrink-0" />
+                    <span>Study Plan</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenDbms('notes')}
+                    className="py-2 px-3 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 font-semibold text-xs flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+                  >
+                    <BookOpen size={13} className="shrink-0" />
+                    <span>Notes</span>
+                  </button>
+                </div>
               </div>
             </div>
 
             {/* Course 2: System Design */}
-            <div className="bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-lg transition-colors">
-              <div className="flex flex-col gap-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-cyan-950/50 border border-cyan-500/30 flex items-center justify-center shrink-0">
-                      <Network size={22} className="text-cyan-400" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h4 className="text-lg font-extrabold text-slate-100 tracking-tight">
-                          System <span className="text-cyan-400">Design</span>
-                        </h4>
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-950/40 text-emerald-400 border border-emerald-500/30">
-                          Active
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-400">
-                        Scalable Backend Architecture, HLD/LLD &amp; Case Studies
-                      </p>
-                    </div>
+            <div className="bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-5 flex flex-col gap-4 shadow-lg transition-colors">
+              <div className="flex items-start justify-between gap-2 min-h-[56px]">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-cyan-950/50 border border-cyan-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                    <Network size={20} className="text-cyan-400" />
                   </div>
-                  <span className="text-sm font-extrabold font-mono text-cyan-400">
-                    {sdStats.overallPercent}%
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="text-base font-extrabold text-slate-100 tracking-tight whitespace-nowrap">
+                        System <span className="text-cyan-400">Design</span>
+                      </h4>
+                      <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-950/40 text-emerald-400 border border-emerald-500/30 shrink-0">
+                        Active
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-400 leading-snug mt-0.5">
+                      Scalable Backend Architecture &amp; Case Studies
+                    </p>
+                  </div>
+                </div>
+                <span className="text-sm font-extrabold font-mono text-cyan-400 shrink-0">
+                  {sdStats.overallPercent}%
+                </span>
+              </div>
+
+              <p className="text-xs text-slate-400 leading-relaxed flex-1">
+                Learn networking, caching, load balancing, sharding, Kafka, microservices, and distributed systems with 10 architecture diagrams and 16 real-world projects (Uber, WhatsApp, YouTube, ChatGPT).
+              </p>
+
+              {/* Progress Bar & Breakdown */}
+              <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between gap-2 text-[11px] whitespace-nowrap">
+                  <span className="font-semibold text-slate-300">Course Progress</span>
+                  <span className="font-mono text-slate-400">
+                    {sdStats.solvedTotal}/{sdStats.totalLessons} Topics
                   </span>
                 </div>
+                <div className="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-300"
+                    style={{ width: `${sdStats.overallPercent}%` }}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px] whitespace-nowrap">
+                  <span className="flex items-center gap-1 text-slate-400">
+                    <Layers size={11} className="text-cyan-400 shrink-0" />
+                    <strong className="text-slate-200">{sdStats.caseStudySolved}</strong>/{sdStats.caseStudyTotal} Projects
+                  </span>
+                  <span className="flex items-center gap-1 text-slate-400">
+                    <BookOpen size={11} className="text-amber-400 shrink-0" />
+                    <strong className="text-slate-200">10</strong> Diagrams
+                  </span>
+                  <span className="text-slate-500 font-mono text-[10px]">
+                    {sdStats.completedChapters}/{sdStats.totalChapters} Ch
+                  </span>
+                </div>
+              </div>
 
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Learn networking, caching, load balancing, sharding, Kafka, microservices, and distributed systems with 10 architecture diagrams, 16 real-world projects (Uber, WhatsApp, YouTube, S3, Google Docs, ChatGPT), and Big Tech deep dives.
-                </p>
-
-                {/* Progress Bar & Breakdown */}
-                <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 flex flex-col gap-2.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-300">Course Progress</span>
-                    <span className="font-mono text-slate-400">
-                      {sdStats.solvedTotal} / {sdStats.totalLessons} Topics •{' '}
-                      {sdStats.completedChapters}/{sdStats.totalChapters} Chapters
-                    </span>
-                  </div>
-                  <div className="h-2 w-full bg-slate-900 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-300"
-                      style={{ width: `${sdStats.overallPercent}%` }}
-                    />
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 pt-1 text-[11px]">
-                    <div className="flex items-center gap-1.5 text-slate-400">
-                      <Layers size={12} className="text-cyan-400 shrink-0" />
-                      <span>
-                        <strong className="text-slate-200">{sdStats.caseStudySolved}</strong>/{sdStats.caseStudyTotal} Projects
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-slate-400">
-                      <BookOpen size={12} className="text-amber-400 shrink-0" />
-                      <span>
-                        <strong className="text-slate-200">10</strong> Diagrams
-                      </span>
-                    </div>
-                    <div className="text-right text-slate-500 font-mono text-[10px]">
-                      B:{sdStats.beginnerSolved} I:{sdStats.intermediateSolved} A:{sdStats.advancedSolved}
-                    </div>
+              {/* Current Topic Resume Strip */}
+              <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-slate-950/40 border border-slate-800/80">
+                <div className="min-w-0 flex-1">
+                  <div className="text-[10px] text-slate-500 leading-tight">Last visited</div>
+                  <div className="text-[11px] text-slate-200 font-semibold truncate mt-0.5">
+                    {currentSdMeta ? currentSdMeta.lesson.title : 'Start Course'}
                   </div>
                 </div>
-
-                {/* Current Topic Resume Strip */}
-                {currentSdMeta && (
-                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-950/40 border border-slate-800/80 text-[11px]">
-                    <div className="min-w-0">
-                      <span className="text-slate-500">Last visited: </span>
-                      <span className="text-slate-200 font-semibold truncate">
-                        {currentSdMeta.lesson.title}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onOpenSdLesson(sdProgress.currentLessonId)}
-                      className="text-cyan-400 hover:underline font-bold shrink-0 cursor-pointer"
-                    >
-                      Resume →
-                    </button>
-                  </div>
-                )}
+                <button
+                  type="button"
+                  onClick={() => onOpenSdLesson(sdProgress.currentLessonId)}
+                  className="text-[11px] text-cyan-400 hover:underline font-bold shrink-0 whitespace-nowrap cursor-pointer"
+                >
+                  Resume →
+                </button>
               </div>
 
               {/* Card Actions */}
-              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
+              <div className="flex flex-col gap-2 pt-3 border-t border-slate-800/80">
                 <button
                   type="button"
                   onClick={() => onOpenSystemDesign('lessons')}
-                  className="flex-1 min-w-[150px] py-2.5 px-4 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+                  className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-all"
                 >
-                  <Play size={12} className="fill-current" />
+                  <Play size={12} className="fill-current shrink-0" />
                   <span>Open System Design</span>
-                  <ArrowRight size={13} />
+                  <ArrowRight size={13} className="shrink-0" />
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenSystemDesign('plan')}
-                  className="py-2.5 px-3 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="w-full py-2 px-3 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 font-semibold text-xs flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
                 >
-                  <CalendarDays size={13} />
+                  <CalendarDays size={13} className="shrink-0" />
                   <span>Study Plan</span>
                 </button>
               </div>
             </div>
 
             {/* Course 3: JavaScript (Namaste JavaScript) */}
-            <div className="bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-lg transition-colors">
-              <div className="flex flex-col gap-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-cyan-950/50 border border-cyan-500/30 flex items-center justify-center shrink-0">
-                      <FileCode2 size={22} className="text-cyan-400" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h4 className="text-lg font-extrabold text-slate-100 tracking-tight">
-                          Java<span className="text-cyan-400">Script</span>
-                        </h4>
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-950/40 text-emerald-400 border border-emerald-500/30">
-                          Active
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-400">
-                        Namaste JavaScript — Season 1 &amp; Season 2 Deep Dive
-                      </p>
-                    </div>
+            <div className="bg-slate-900 border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-5 flex flex-col gap-4 shadow-lg transition-colors">
+              <div className="flex items-start justify-between gap-2 min-h-[56px]">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-cyan-950/50 border border-cyan-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                    <FileCode2 size={20} className="text-cyan-400" />
                   </div>
-                  <span className="text-sm font-extrabold font-mono text-cyan-400">
-                    {jsStats.overallPercent}%
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="text-base font-extrabold text-slate-100 tracking-tight whitespace-nowrap">
+                        Java<span className="text-cyan-400">Script</span>
+                      </h4>
+                      <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-950/40 text-emerald-400 border border-emerald-500/30 shrink-0">
+                        Active
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-400 leading-snug mt-0.5">
+                      Namaste JavaScript — Season 1 &amp; Season 2
+                    </p>
+                  </div>
+                </div>
+                <span className="text-sm font-extrabold font-mono text-cyan-400 shrink-0">
+                  {jsStats.overallPercent}%
+                </span>
+              </div>
+
+              <p className="text-xs text-slate-400 leading-relaxed flex-1">
+                Master Execution Context, Hoisting, Scope Chain, Closures, Event Loop, V8 Engine, Promises, async/await, and the{' '}
+                <code className="text-cyan-400 font-mono">this</code> keyword with{' '}
+                {jsStats.totalImages} visual diagrams and a live JS Playground.
+              </p>
+
+              {/* Progress Bar & Breakdown */}
+              <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between gap-2 text-[11px] whitespace-nowrap">
+                  <span className="font-semibold text-slate-300">Course Progress</span>
+                  <span className="font-mono text-slate-400">
+                    {jsStats.solvedTotal}/{jsStats.totalLessons} Episodes
                   </span>
                 </div>
+                <div className="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-300"
+                    style={{ width: `${jsStats.overallPercent}%` }}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px] whitespace-nowrap">
+                  <span className="flex items-center gap-1 text-slate-400">
+                    <Layers size={11} className="text-cyan-400 shrink-0" />
+                    <strong className="text-slate-200">{jsStats.season1Solved}</strong>/{jsStats.season1Total} S1
+                  </span>
+                  <span className="flex items-center gap-1 text-slate-400">
+                    <BookOpen size={11} className="text-amber-400 shrink-0" />
+                    <strong className="text-slate-200">{jsStats.season2Solved}</strong>/{jsStats.season2Total} S2
+                  </span>
+                  <span className="text-slate-500 font-mono text-[10px]">
+                    {jsStats.completedChapters}/{jsStats.totalChapters} Ch
+                  </span>
+                </div>
+              </div>
 
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Master how JavaScript works under the hood: Execution Context, Hoisting, Scope Chain, Closures, Event Loop, V8 Engine, Promises, async/await, Promise APIs, and the{' '}
-                  <code className="text-cyan-400 font-mono">this</code> keyword with {jsStats.totalImages} visual diagrams &amp; animated GIFs.
-                </p>
-
-                {/* Progress Bar & Breakdown */}
-                <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 flex flex-col gap-2.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-300">Course Progress</span>
-                    <span className="font-mono text-slate-400">
-                      {jsStats.solvedTotal} / {jsStats.totalLessons} Episodes •{' '}
-                      {jsStats.completedChapters}/{jsStats.totalChapters} Chapters
-                    </span>
-                  </div>
-                  <div className="h-2 w-full bg-slate-900 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-300"
-                      style={{ width: `${jsStats.overallPercent}%` }}
-                    />
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 pt-1 text-[11px]">
-                    <div className="flex items-center gap-1.5 text-slate-400">
-                      <Layers size={12} className="text-cyan-400 shrink-0" />
-                      <span>
-                        <strong className="text-slate-200">{jsStats.season1Solved}</strong>/{jsStats.season1Total} S1
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-slate-400">
-                      <BookOpen size={12} className="text-amber-400 shrink-0" />
-                      <span>
-                        <strong className="text-slate-200">{jsStats.season2Solved}</strong>/{jsStats.season2Total} S2
-                      </span>
-                    </div>
-                    <div className="text-right text-slate-500 font-mono text-[10px]">
-                      {jsStats.totalImages} Diagrams
-                    </div>
+              {/* Current Episode Resume Strip */}
+              <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-slate-950/40 border border-slate-800/80">
+                <div className="min-w-0 flex-1">
+                  <div className="text-[10px] text-slate-500 leading-tight">Last visited</div>
+                  <div className="text-[11px] text-slate-200 font-semibold truncate mt-0.5">
+                    {currentJsMeta ? currentJsMeta.lesson.title : 'Start Course'}
                   </div>
                 </div>
-
-                {/* Current Episode Resume Strip */}
-                {currentJsMeta && (
-                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-950/40 border border-slate-800/80 text-[11px]">
-                    <div className="min-w-0">
-                      <span className="text-slate-500">Last visited: </span>
-                      <span className="text-slate-200 font-semibold truncate">
-                        {currentJsMeta.lesson.title}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onOpenJsLesson(jsProgress.currentLessonId)}
-                      className="text-cyan-400 hover:underline font-bold shrink-0 cursor-pointer"
-                    >
-                      Resume →
-                    </button>
-                  </div>
-                )}
+                <button
+                  type="button"
+                  onClick={() => onOpenJsLesson(jsProgress.currentLessonId)}
+                  className="text-[11px] text-cyan-400 hover:underline font-bold shrink-0 whitespace-nowrap cursor-pointer"
+                >
+                  Resume →
+                </button>
               </div>
 
               {/* Card Actions */}
-              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
+              <div className="flex flex-col gap-2 pt-3 border-t border-slate-800/80">
                 <button
                   type="button"
                   onClick={() => onOpenJavaScript('lessons')}
-                  className="flex-1 min-w-[140px] py-2.5 px-4 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+                  className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-all"
                 >
-                  <Play size={12} className="fill-current" />
+                  <Play size={12} className="fill-current shrink-0" />
                   <span>Open JavaScript</span>
-                  <ArrowRight size={13} />
+                  <ArrowRight size={13} className="shrink-0" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenJavaScript('plan')}
-                  className="py-2.5 px-3 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
-                >
-                  <CalendarDays size={13} />
-                  <span>Study Plan</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenJavaScript('pdf')}
-                  className="py-2.5 px-3 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
-                >
-                  <FileText size={13} />
-                  <span>PDF</span>
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onOpenJavaScript('plan')}
+                    className="py-2 px-3 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 font-semibold text-xs flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+                  >
+                    <CalendarDays size={13} className="shrink-0" />
+                    <span>Study Plan</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenJavaScript('pdf')}
+                    className="py-2 px-3 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 font-semibold text-xs flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+                  >
+                    <FileText size={13} className="shrink-0" />
+                    <span>Notes PDF</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
