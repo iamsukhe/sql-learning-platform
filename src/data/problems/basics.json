@@ -2088,7 +2088,7 @@
           }
         ],
         "seedSql": "CREATE TABLE employee (Employee_id INT PRIMARY KEY, Employee_Name VARCHAR(50), Department VARCHAR(50), Hourly_Pay REAL, Payout REAL);\nINSERT INTO employee VALUES (1, 'Kayla Thompson', 'Sales', 44, 22.66);\nINSERT INTO employee VALUES (2, 'Ethan Chen', 'Operations', 26, 6.55);\nINSERT INTO employee VALUES (3, 'Julia Lee', 'Hr', 66, 25.18);\nINSERT INTO employee VALUES (4, 'Marcus Garcia', 'Product', 34, 0.71);\nINSERT INTO employee VALUES (5, 'Samantha Park', 'Operations', 43, 24.0);\nINSERT INTO employee VALUES (6, 'Brandon Kim', 'Operations', 28, 5.48);\nINSERT INTO employee VALUES (7, 'Olivia Nguyen', 'Sales', 30, 18.56);\nINSERT INTO employee VALUES (8, 'Dylan Patel', 'Operations', 35, 13.65);\nINSERT INTO employee VALUES (9, 'Chloe Davis', 'Hr', 31, 18.73);\nINSERT INTO employee VALUES (10, 'Brandon Adams', 'Product', 43, 19.82);",
-        "expectedQuery": "SELECT SUM(Payout) as 'total_payout'\nFROM employee;",
+        "expectedQuery": "SELECT SUM(Payout) AS total_payout\nFROM employee;",
         "defaultCode": "-- Write your SQL query here\n",
         "ordered": false,
         "testCases": [
@@ -2097,7 +2097,7 @@
             "seedSql": "CREATE TABLE employee (Employee_id INT PRIMARY KEY, Employee_Name VARCHAR(50), Department VARCHAR(50), Hourly_Pay REAL, Payout REAL);\nINSERT INTO employee VALUES (1, 'Kayla Thompson', 'Sales', 44, 22.66);\nINSERT INTO employee VALUES (2, 'Ethan Chen', 'Operations', 26, 6.55);\nINSERT INTO employee VALUES (3, 'Julia Lee', 'Hr', 66, 25.18);\nINSERT INTO employee VALUES (4, 'Marcus Garcia', 'Product', 34, 0.71);\nINSERT INTO employee VALUES (5, 'Samantha Park', 'Operations', 43, 24.0);\nINSERT INTO employee VALUES (6, 'Brandon Kim', 'Operations', 28, 5.48);\nINSERT INTO employee VALUES (7, 'Olivia Nguyen', 'Sales', 30, 18.56);\nINSERT INTO employee VALUES (8, 'Dylan Patel', 'Operations', 35, 13.65);\nINSERT INTO employee VALUES (9, 'Chloe Davis', 'Hr', 31, 18.73);\nINSERT INTO employee VALUES (10, 'Brandon Adams', 'Product', 43, 19.82);"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "explanation": "`SUM(Payout)` adds every `Payout` value across all 10 rows in the `employee` table (`155.34`), and `AS total_payout` renames the output column header.",
         "hints": [
           "Query `employee` using `SUM()` to compute the summary value(s).",
           "Expected output columns: `total_payout`."
@@ -2138,7 +2138,7 @@
           }
         ],
         "seedSql": "CREATE TABLE employee (Employee_id INT PRIMARY KEY, Employee_Name VARCHAR(50), Department VARCHAR(50), Hourly_Pay REAL, Payout REAL);\nINSERT INTO employee VALUES (1, 'Kayla Thompson', 'Sales', 44, 22.66);\nINSERT INTO employee VALUES (2, 'Ethan Chen', 'Operations', 26, 6.55);\nINSERT INTO employee VALUES (3, 'Julia Lee', 'Hr', 66, 25.18);\nINSERT INTO employee VALUES (4, 'Marcus Garcia', 'Product', 34, 0.71);\nINSERT INTO employee VALUES (5, 'Samantha Park', 'Operations', 43, 24.0);\nINSERT INTO employee VALUES (6, 'Brandon Kim', 'Operations', 28, 5.48);\nINSERT INTO employee VALUES (7, 'Olivia Nguyen', 'Sales', 30, 18.56);\nINSERT INTO employee VALUES (8, 'Dylan Patel', 'Operations', 35, 13.65);\nINSERT INTO employee VALUES (9, 'Chloe Davis', 'Hr', 31, 18.73);\nINSERT INTO employee VALUES (10, 'Brandon Adams', 'Product', 43, 19.82);",
-        "expectedQuery": "SELECT AVG(Payout) as 'avg_payout'\nFROM employee;",
+        "expectedQuery": "SELECT AVG(Payout) AS avg_payout\nFROM employee;",
         "defaultCode": "-- Write your SQL query here\n",
         "ordered": false,
         "testCases": [
@@ -2147,7 +2147,7 @@
             "seedSql": "CREATE TABLE employee (Employee_id INT PRIMARY KEY, Employee_Name VARCHAR(50), Department VARCHAR(50), Hourly_Pay REAL, Payout REAL);\nINSERT INTO employee VALUES (1, 'Kayla Thompson', 'Sales', 44, 22.66);\nINSERT INTO employee VALUES (2, 'Ethan Chen', 'Operations', 26, 6.55);\nINSERT INTO employee VALUES (3, 'Julia Lee', 'Hr', 66, 25.18);\nINSERT INTO employee VALUES (4, 'Marcus Garcia', 'Product', 34, 0.71);\nINSERT INTO employee VALUES (5, 'Samantha Park', 'Operations', 43, 24.0);\nINSERT INTO employee VALUES (6, 'Brandon Kim', 'Operations', 28, 5.48);\nINSERT INTO employee VALUES (7, 'Olivia Nguyen', 'Sales', 30, 18.56);\nINSERT INTO employee VALUES (8, 'Dylan Patel', 'Operations', 35, 13.65);\nINSERT INTO employee VALUES (9, 'Chloe Davis', 'Hr', 31, 18.73);\nINSERT INTO employee VALUES (10, 'Brandon Adams', 'Product', 43, 19.82);"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "explanation": "`AVG(Payout)` computes the arithmetic mean of `Payout` across all rows in the `employee` table (`155.34 / 10 = 15.534`), aliased as `avg_payout`.",
         "hints": [
           "Query `employee` using `AVG()` to compute the summary value(s).",
           "Expected output columns: `avg_payout`."
@@ -2158,7 +2158,7 @@
         "title": "Problem - SUM() and AVG()",
         "type": "coding",
         "difficulty": "Easy",
-        "description": "Write **two separate queries** in the editor (separated by a semicolon `;`) to perform the following calculations on the `employee` table:\n\n1. **First Query**: Calculate the total sum of `Payout` for the `'Product'` department. Rename this column as `product_total_pay`.\n2. **Second Query**: Calculate the average `Payout` for the `'Operations'` department. Rename this column as `ops_avg_pay`.\n\n### Employee Schema\n- **Employee_id** (INT)\n- **Employee_Name** (VARCHAR)\n- **Department** (VARCHAR)\n- **Hourly_Pay** (REAL)\n- **Payout** (REAL)\n\n### Expected Output\nFirst query output:\n```sql\n┌───────────────────┐\n│ product_total_pay │\n├───────────────────┤\n│ 20.528            │\n└───────────────────┘\n```\n\nSecond query output:\n```sql\n┌─────────────┐\n│ ops_avg_pay │\n├─────────────┤\n│ 12.41975    │\n└─────────────┘\n```",
+        "description": "Write **two separate queries** in the editor (separated by a semicolon `;`) to perform the following calculations on the `employee` table:\n\n1. **First Query**: Calculate the total sum of `Payout` where `Department` is `'Product'`. Rename this column as `product_total_pay`.\n2. **Second Query**: Calculate the average `Payout` where `Department` is `'Operations'`. Rename this column as `ops_avg_pay`.\n\n> **Note:** Both queries must read `FROM employee` and filter rows using a `WHERE Department = ...` clause (`'Product'` and `'Operations'` are values in the `Department` column, not separate tables).\n\n### Employee Schema\n- **Employee_id** (INT)\n- **Employee_Name** (VARCHAR)\n- **Department** (VARCHAR)\n- **Hourly_Pay** (REAL)\n- **Payout** (REAL)\n\n### Expected Output\nFirst query output:\n```sql\n┌───────────────────┐\n│ product_total_pay │\n├───────────────────┤\n│ 20.53             │\n└───────────────────┘\n```\n\nSecond query output:\n```sql\n┌─────────────┐\n│ ops_avg_pay │\n├─────────────┤\n│ 12.42       │\n└─────────────┘\n```",
         "schema": [
           {
             "name": "employee",
@@ -2188,8 +2188,8 @@
           }
         ],
         "seedSql": "CREATE TABLE employee (Employee_id INT PRIMARY KEY, Employee_Name VARCHAR(50), Department VARCHAR(50), Hourly_Pay REAL, Payout REAL);\nINSERT INTO employee VALUES (1, 'Kayla Thompson', 'Sales', 44, 22.66);\nINSERT INTO employee VALUES (2, 'Ethan Chen', 'Operations', 26, 6.55);\nINSERT INTO employee VALUES (3, 'Julia Lee', 'Hr', 66, 25.18);\nINSERT INTO employee VALUES (4, 'Marcus Garcia', 'Product', 34, 0.71);\nINSERT INTO employee VALUES (5, 'Samantha Park', 'Operations', 43, 24.0);\nINSERT INTO employee VALUES (6, 'Brandon Kim', 'Operations', 28, 5.48);\nINSERT INTO employee VALUES (7, 'Olivia Nguyen', 'Sales', 30, 18.56);\nINSERT INTO employee VALUES (8, 'Dylan Patel', 'Operations', 35, 13.65);\nINSERT INTO employee VALUES (9, 'Chloe Davis', 'Hr', 31, 18.73);\nINSERT INTO employee VALUES (10, 'Brandon Adams', 'Product', 43, 19.82);",
-        "expectedQuery": "SELECT SUM(Payout) as 'product_total_pay'\nFROM employee\nwhere Department='Product';\n\nSELECT AVG(Payout) as 'ops_avg_pay'\nFROM employee\nwhere Department='Operations';",
-        "defaultCode": "-- Write your SQL query here\n",
+        "expectedQuery": "SELECT SUM(Payout) AS product_total_pay\nFROM employee\nWHERE Department = 'Product';\n\nSELECT AVG(Payout) AS ops_avg_pay\nFROM employee\nWHERE Department = 'Operations';",
+        "defaultCode": "-- Write two separate queries on the employee table separated by ;\n",
         "ordered": false,
         "testCases": [
           {
@@ -2197,10 +2197,10 @@
             "seedSql": "CREATE TABLE employee (Employee_id INT PRIMARY KEY, Employee_Name VARCHAR(50), Department VARCHAR(50), Hourly_Pay REAL, Payout REAL);\nINSERT INTO employee VALUES (1, 'Kayla Thompson', 'Sales', 44, 22.66);\nINSERT INTO employee VALUES (2, 'Ethan Chen', 'Operations', 26, 6.55);\nINSERT INTO employee VALUES (3, 'Julia Lee', 'Hr', 66, 25.18);\nINSERT INTO employee VALUES (4, 'Marcus Garcia', 'Product', 34, 0.71);\nINSERT INTO employee VALUES (5, 'Samantha Park', 'Operations', 43, 24.0);\nINSERT INTO employee VALUES (6, 'Brandon Kim', 'Operations', 28, 5.48);\nINSERT INTO employee VALUES (7, 'Olivia Nguyen', 'Sales', 30, 18.56);\nINSERT INTO employee VALUES (8, 'Dylan Patel', 'Operations', 35, 13.65);\nINSERT INTO employee VALUES (9, 'Chloe Davis', 'Hr', 31, 18.73);\nINSERT INTO employee VALUES (10, 'Brandon Adams', 'Product', 43, 19.82);"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "explanation": "Both queries read from the `employee` table (`FROM employee`) and filter rows using `WHERE Department = ...` before aggregating:\n1. `SELECT SUM(Payout) AS product_total_pay FROM employee WHERE Department = 'Product';` adds the 2 Product payouts (`0.71 + 19.82 = 20.53`).\n2. `SELECT AVG(Payout) AS ops_avg_pay FROM employee WHERE Department = 'Operations';` averages the 4 Operations payouts (`(6.55 + 24.0 + 5.48 + 13.65) / 4 = 12.42`).",
         "hints": [
-          "This task requires **2 separate SQL statements** separated by semicolons (`;`). Query `employee` using `SUM()`, `AVG()` to compute the summary value(s).",
-          "Add a `WHERE` clause to filter rows before selecting or aggregating."
+          "Write **2 separate `SELECT` statements** separated by a semicolon (`;`), both querying `FROM employee`.",
+          "Filter each query with `WHERE Department = 'Product'` and `WHERE Department = 'Operations'`, using `AS product_total_pay` and `AS ops_avg_pay`."
         ]
       },
       {
@@ -2208,7 +2208,7 @@
         "title": "Group By",
         "type": "coding",
         "difficulty": "Easy",
-        "description": "The GROUP BY statement in SQL is used to combine rows with identical values into summary rows. \n- This statement is frequently paired with aggregate functions such as COUNT(), MAX(), MIN(), SUM(), and AVG() to group the output based on one or more columns.\n    - We saw in the previous problems that clauses like COUNT, MIN, MAX, SUM, AVG are aggregate functions which take a table and output a single row. \n    - GROUP BY will be used to find the average Payout of each Department.\n- For example, we've used the AVG() function to find the average payout of the entire table employee.\nNow, what if we want to know the Average payout of each department?\nIn such cases we use Group BY statement.\n\nBelow is the query to find the average Age of the students across Divisions in the table student.\n```sql\nSELECT Divisions,AVG(Age)\nFROM student\nGROUP BY Divisions;\n```\n \n### Task\nWrite a query to find the Average of the column 'Payout' across 'Department' from the table 'employee'.\nThe output table should have the average payout of each department.\nRename the column header as 'avg_payout'\n\n```sql\nExpected Output:\n┌────────────┬─────────────┐\n│ Department │ avg_payout  │\n├────────────┼─────────────┤\n│ Hr         │ 21.957      │\n│ Operations │ 12.41975    │\n│ Product    │ 10.264      │\n│ Sales      │ 20.609      │\n└────────────┴─────────────┘\n```",
+        "description": "The GROUP BY statement in SQL is used to combine rows with identical values into summary rows. \n- This statement is frequently paired with aggregate functions such as COUNT(), MAX(), MIN(), SUM(), and AVG() to group the output based on one or more columns.\n    - We saw in the previous problems that clauses like COUNT, MIN, MAX, SUM, AVG are aggregate functions which take a table and output a single row. \n    - GROUP BY will be used to find the average Payout of each Department.\n- For example, we've used the AVG() function to find the average payout of the entire table employee.\nNow, what if we want to know the Average payout of each department?\nIn such cases we use Group BY statement.\n\nBelow is the query to find the average Age of the students across Divisions in the table student.\n```sql\nSELECT Divisions,AVG(Age)\nFROM student\nGROUP BY Divisions;\n```\n \n### Task\nWrite a query to find the Average of the column 'Payout' across 'Department' from the table 'employee'.\nThe output table should have the average payout of each department.\nRename the column header as 'avg_payout'\n\n```sql\nExpected Output:\n┌────────────┬────────────┐\n│ Department │ avg_payout │\n├────────────┼────────────┤\n│ Hr         │ 21.955     │\n│ Operations │ 12.42      │\n│ Product    │ 10.265     │\n│ Sales      │ 20.61      │\n└────────────┴────────────┘\n```",
         "schema": [
           {
             "name": "employee",
@@ -2238,7 +2238,7 @@
           }
         ],
         "seedSql": "CREATE TABLE employee (Employee_id INT PRIMARY KEY, Employee_Name VARCHAR(50), Department VARCHAR(50), Hourly_Pay REAL, Payout REAL);\nINSERT INTO employee VALUES (1, 'Kayla Thompson', 'Sales', 44, 22.66);\nINSERT INTO employee VALUES (2, 'Ethan Chen', 'Operations', 26, 6.55);\nINSERT INTO employee VALUES (3, 'Julia Lee', 'Hr', 66, 25.18);\nINSERT INTO employee VALUES (4, 'Marcus Garcia', 'Product', 34, 0.71);\nINSERT INTO employee VALUES (5, 'Samantha Park', 'Operations', 43, 24.0);\nINSERT INTO employee VALUES (6, 'Brandon Kim', 'Operations', 28, 5.48);\nINSERT INTO employee VALUES (7, 'Olivia Nguyen', 'Sales', 30, 18.56);\nINSERT INTO employee VALUES (8, 'Dylan Patel', 'Operations', 35, 13.65);\nINSERT INTO employee VALUES (9, 'Chloe Davis', 'Hr', 31, 18.73);\nINSERT INTO employee VALUES (10, 'Brandon Adams', 'Product', 43, 19.82);",
-        "expectedQuery": "SELECT Department,\nAVG(Payout) as 'avg_payout'\nFROM employee\nGROUP BY Department;",
+        "expectedQuery": "SELECT Department, AVG(Payout) AS avg_payout\nFROM employee\nGROUP BY Department;",
         "defaultCode": "-- Write your SQL query here\n",
         "ordered": false,
         "testCases": [
@@ -2247,7 +2247,7 @@
             "seedSql": "CREATE TABLE employee (Employee_id INT PRIMARY KEY, Employee_Name VARCHAR(50), Department VARCHAR(50), Hourly_Pay REAL, Payout REAL);\nINSERT INTO employee VALUES (1, 'Kayla Thompson', 'Sales', 44, 22.66);\nINSERT INTO employee VALUES (2, 'Ethan Chen', 'Operations', 26, 6.55);\nINSERT INTO employee VALUES (3, 'Julia Lee', 'Hr', 66, 25.18);\nINSERT INTO employee VALUES (4, 'Marcus Garcia', 'Product', 34, 0.71);\nINSERT INTO employee VALUES (5, 'Samantha Park', 'Operations', 43, 24.0);\nINSERT INTO employee VALUES (6, 'Brandon Kim', 'Operations', 28, 5.48);\nINSERT INTO employee VALUES (7, 'Olivia Nguyen', 'Sales', 30, 18.56);\nINSERT INTO employee VALUES (8, 'Dylan Patel', 'Operations', 35, 13.65);\nINSERT INTO employee VALUES (9, 'Chloe Davis', 'Hr', 31, 18.73);\nINSERT INTO employee VALUES (10, 'Brandon Adams', 'Product', 43, 19.82);"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "explanation": "`GROUP BY Department` groups all rows sharing the same `Department` together, and `AVG(Payout) AS avg_payout` computes the average payout separately for each department.",
         "hints": [
           "Aggregate rows in `employee` using `GROUP BY` along with `AVG()`.",
           "Expected output columns: `Department`, `avg_payout`."
@@ -2288,7 +2288,7 @@
           }
         ],
         "seedSql": "CREATE TABLE employee (Employee_id INT PRIMARY KEY, Employee_Name VARCHAR(50), Department VARCHAR(50), Hourly_Pay REAL, Payout REAL);\nINSERT INTO employee VALUES (1, 'Kayla Thompson', 'Sales', 44, 22.66);\nINSERT INTO employee VALUES (2, 'Ethan Chen', 'Operations', 26, 6.55);\nINSERT INTO employee VALUES (3, 'Julia Lee', 'Hr', 66, 25.18);\nINSERT INTO employee VALUES (4, 'Marcus Garcia', 'Product', 34, 0.71);\nINSERT INTO employee VALUES (5, 'Samantha Park', 'Operations', 43, 24.0);\nINSERT INTO employee VALUES (6, 'Brandon Kim', 'Operations', 28, 5.48);\nINSERT INTO employee VALUES (7, 'Olivia Nguyen', 'Sales', 30, 18.56);\nINSERT INTO employee VALUES (8, 'Dylan Patel', 'Operations', 35, 13.65);\nINSERT INTO employee VALUES (9, 'Chloe Davis', 'Hr', 31, 18.73);\nINSERT INTO employee VALUES (10, 'Brandon Adams', 'Product', 43, 19.82);",
-        "expectedQuery": "SELECT Department, \nAVG(Payout) as 'avg_payout'\nFROM employee\nGROUP BY Department\nHAVING COUNT(*) > 3;",
+        "expectedQuery": "SELECT Department, AVG(Payout) AS avg_payout\nFROM employee\nGROUP BY Department\nHAVING COUNT(*) > 3;",
         "defaultCode": "-- Write your SQL query here\n",
         "ordered": false,
         "testCases": [
@@ -2297,7 +2297,7 @@
             "seedSql": "CREATE TABLE employee (Employee_id INT PRIMARY KEY, Employee_Name VARCHAR(50), Department VARCHAR(50), Hourly_Pay REAL, Payout REAL);\nINSERT INTO employee VALUES (1, 'Kayla Thompson', 'Sales', 44, 22.66);\nINSERT INTO employee VALUES (2, 'Ethan Chen', 'Operations', 26, 6.55);\nINSERT INTO employee VALUES (3, 'Julia Lee', 'Hr', 66, 25.18);\nINSERT INTO employee VALUES (4, 'Marcus Garcia', 'Product', 34, 0.71);\nINSERT INTO employee VALUES (5, 'Samantha Park', 'Operations', 43, 24.0);\nINSERT INTO employee VALUES (6, 'Brandon Kim', 'Operations', 28, 5.48);\nINSERT INTO employee VALUES (7, 'Olivia Nguyen', 'Sales', 30, 18.56);\nINSERT INTO employee VALUES (8, 'Dylan Patel', 'Operations', 35, 13.65);\nINSERT INTO employee VALUES (9, 'Chloe Davis', 'Hr', 31, 18.73);\nINSERT INTO employee VALUES (10, 'Brandon Adams', 'Product', 43, 19.82);"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "explanation": "`GROUP BY Department` aggregates rows per department, and `HAVING COUNT(*) > 3` keeps only departments with more than 3 employees (`Operations`, which has 4 rows and an average payout of `12.42`).",
         "hints": [
           "Aggregate rows in `employee` using `GROUP BY` along with `COUNT()`, `AVG()`.",
           "Remember: `WHERE` filters rows *before* grouping, while `HAVING` filters groups *after* `GROUP BY`. Expected output columns: `Department`, `avg_payout`."
@@ -2338,7 +2338,7 @@
           }
         ],
         "seedSql": "CREATE TABLE employee (Employee_id INT PRIMARY KEY, Employee_Name VARCHAR(50), Department VARCHAR(50), Hourly_Pay REAL, Payout REAL);\nINSERT INTO employee VALUES (1, 'Kayla Thompson', 'Sales', 44, 22.66);\nINSERT INTO employee VALUES (2, 'Ethan Chen', 'Operations', 26, 6.55);\nINSERT INTO employee VALUES (3, 'Julia Lee', 'Hr', 66, 25.18);\nINSERT INTO employee VALUES (4, 'Marcus Garcia', 'Product', 34, 0.71);\nINSERT INTO employee VALUES (5, 'Samantha Park', 'Operations', 43, 24.0);\nINSERT INTO employee VALUES (6, 'Brandon Kim', 'Operations', 28, 5.48);\nINSERT INTO employee VALUES (7, 'Olivia Nguyen', 'Sales', 30, 18.56);\nINSERT INTO employee VALUES (8, 'Dylan Patel', 'Operations', 35, 13.65);\nINSERT INTO employee VALUES (9, 'Chloe Davis', 'Hr', 31, 18.73);\nINSERT INTO employee VALUES (10, 'Brandon Adams', 'Product', 43, 19.82);",
-        "expectedQuery": "SELECT Department, \n   Avg(Payout) as 'avg_payout'\nFROM employee\nGROUP BY Department\nHAVING Sum(Payout) > 40;",
+        "expectedQuery": "SELECT Department, AVG(Payout) AS avg_payout\nFROM employee\nGROUP BY Department\nHAVING SUM(Payout) > 40\nORDER BY Department;",
         "defaultCode": "-- Write your SQL query here\n",
         "ordered": false,
         "testCases": [
@@ -2347,7 +2347,7 @@
             "seedSql": "CREATE TABLE employee (Employee_id INT PRIMARY KEY, Employee_Name VARCHAR(50), Department VARCHAR(50), Hourly_Pay REAL, Payout REAL);\nINSERT INTO employee VALUES (1, 'Kayla Thompson', 'Sales', 44, 22.66);\nINSERT INTO employee VALUES (2, 'Ethan Chen', 'Operations', 26, 6.55);\nINSERT INTO employee VALUES (3, 'Julia Lee', 'Hr', 66, 25.18);\nINSERT INTO employee VALUES (4, 'Marcus Garcia', 'Product', 34, 0.71);\nINSERT INTO employee VALUES (5, 'Samantha Park', 'Operations', 43, 24.0);\nINSERT INTO employee VALUES (6, 'Brandon Kim', 'Operations', 28, 5.48);\nINSERT INTO employee VALUES (7, 'Olivia Nguyen', 'Sales', 30, 18.56);\nINSERT INTO employee VALUES (8, 'Dylan Patel', 'Operations', 35, 13.65);\nINSERT INTO employee VALUES (9, 'Chloe Davis', 'Hr', 31, 18.73);\nINSERT INTO employee VALUES (10, 'Brandon Adams', 'Product', 43, 19.82);"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "explanation": "`GROUP BY Department` calculates `AVG(Payout)` for each department, `HAVING SUM(Payout) > 40` filters out `Product` (total `20.53`), and `ORDER BY Department` sorts the remaining departments alphabetically.",
         "hints": [
           "Aggregate rows in `employee` using `GROUP BY` along with `SUM()`, `AVG()`.",
           "Remember: `WHERE` filters rows *before* grouping, while `HAVING` filters groups *after* `GROUP BY`. Expected output columns: `Department`, `avg_payout`."
@@ -2384,7 +2384,7 @@
           }
         ],
         "seedSql": "CREATE TABLE employee (Id INT PRIMARY KEY, Name VARCHAR(50), Age INT, Department VARCHAR(50));\nINSERT INTO employee VALUES (1, 'Kayla', 25, 'Sales');\nINSERT INTO employee VALUES (2, 'Ethan', 24, 'Operations');\nINSERT INTO employee VALUES (3, 'Julia', 18, 'Sales');\nINSERT INTO employee VALUES (4, 'Marcus', 22, 'Operations');\nINSERT INTO employee VALUES (5, 'Priya', 50, 'Hr');\nINSERT INTO employee VALUES (6, 'Noah', 20, 'Sales');\nINSERT INTO employee VALUES (7, 'Maya', 19, 'Sales');\nINSERT INTO employee VALUES (8, 'Liam', 26, 'Operations');\nINSERT INTO employee VALUES (9, 'Sara', 20, 'Operations');",
-        "expectedQuery": "SELECT Department, \n   Avg(Age) as 'avg_age'\nFROM employee\nGROUP BY Department\nHAVING Count(Department) > 3;",
+        "expectedQuery": "SELECT Department, AVG(Age) AS avg_age\nFROM employee\nGROUP BY Department\nHAVING COUNT(Department) > 3;",
         "defaultCode": "-- Debug this query: find avg_age per Department with more than 3 employees\nSELECT Department,\n       Avg(Age) as 'avg_age'\nFROM employee\nWHERE Count(Department) > 3\nGROUP BY Department;",
         "ordered": false,
         "testCases": [
@@ -2397,7 +2397,7 @@
             "seedSql": "CREATE TABLE employee (Id INT PRIMARY KEY, Name VARCHAR(50), Age INT, Department VARCHAR(50));\nINSERT INTO employee VALUES (1, 'A', 30, 'IT');\nINSERT INTO employee VALUES (2, 'B', 40, 'IT');\nINSERT INTO employee VALUES (3, 'C', 50, 'IT');\nINSERT INTO employee VALUES (4, 'D', 20, 'IT');\nINSERT INTO employee VALUES (5, 'E', 25, 'HR');"
           }
         ],
-        "explanation": "Execute the SQL query to produce the expected results for this exercise.",
+        "explanation": "Aggregate functions like `COUNT()` cannot be used inside `WHERE`. Move the filter after `GROUP BY Department` and replace `WHERE` with `HAVING COUNT(Department) > 3` (or `HAVING COUNT(*) > 3`).",
         "hints": [
           "Aggregate rows in `employee` using `GROUP BY` along with `COUNT()`, `AVG()`.",
           "Remember: `WHERE` filters rows *before* grouping, while `HAVING` filters groups *after* `GROUP BY`. Expected output columns: `Department`, `avg_age`."
