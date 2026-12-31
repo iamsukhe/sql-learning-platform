@@ -17,6 +17,7 @@ import {
   FileText,
   FileCode,
   FileCode2,
+  Cpu,
   Flame,
   ChevronLeft,
   ChevronRight,
@@ -35,6 +36,7 @@ import {
 import { problems, problemMetaMap, COURSE_STATS } from '../data/problems';
 import { sdLessons } from '../data/systemDesign';
 import { jsLessons } from '../data/javascript';
+import { osLessons } from '../data/operatingSystems';
 import {
   getSqlLib,
   createDatabase,
@@ -48,6 +50,7 @@ import {
 import { useProgress } from '../hooks/useProgress';
 import { useSystemDesignProgress } from '../hooks/useSystemDesignProgress';
 import { useJavaScriptProgress } from '../hooks/useJavaScriptProgress';
+import { useOsProgress } from '../hooks/useOsProgress';
 import { useAuthSync } from '../hooks/useAuthSync';
 import Sidebar from '../components/Sidebar';
 import SchemaViewer from '../components/SchemaViewer';
@@ -60,6 +63,7 @@ import ProgressModal from '../components/ProgressModal';
 import StudyPlanView from '../components/StudyPlanView';
 import SystemDesignService from '../components/SystemDesignService';
 import JavaScriptService from '../components/JavaScriptService';
+import OperatingSystemsService from '../components/OperatingSystemsService';
 import PlatformHome from '../components/PlatformHome';
 import AuthModal from '../components/AuthModal';
 
@@ -90,22 +94,28 @@ export default function Home() {
 
   const sdProgress = useSystemDesignProgress();
   const jsProgress = useJavaScriptProgress();
+  const osProgress = useOsProgress();
   const authSync = useAuthSync({
     dbmsHydrated,
     sdHydrated: sdProgress.hydrated,
     jsHydrated: jsProgress.hydrated,
+    osHydrated: osProgress.hydrated,
     dbmsSnapshot,
     sdSnapshot: sdProgress.snapshot,
     jsSnapshot: jsProgress.snapshot,
+    osSnapshot: osProgress.snapshot,
     applyDbmsSnapshot,
     applySdSnapshot: sdProgress.applySnapshot,
     applyJsSnapshot: jsProgress.applySnapshot,
+    applyOsSnapshot: osProgress.applySnapshot,
   });
 
   const [sdLaunchSubView, setSdLaunchSubView] = useState<'lessons' | 'plan'>('lessons');
   const [sdLaunchVersion, setSdLaunchVersion] = useState<number>(0);
   const [jsLaunchSubView, setJsLaunchSubView] = useState<'lessons' | 'plan' | 'pdf'>('lessons');
   const [jsLaunchVersion, setJsLaunchVersion] = useState<number>(0);
+  const [osLaunchSubView, setOsLaunchSubView] = useState<'lessons' | 'plan' | 'pdf'>('lessons');
+  const [osLaunchVersion, setOsLaunchVersion] = useState<number>(0);
 
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
@@ -431,8 +441,9 @@ export default function Home() {
       },
       systemDesign: sdProgress.snapshot,
       javascript: jsProgress.snapshot,
+      operatingSystems: osProgress.snapshot,
     });
-  }, [resetProgress, authSync, sdProgress.snapshot, jsProgress.snapshot]);
+  }, [resetProgress, authSync, sdProgress.snapshot, jsProgress.snapshot, osProgress.snapshot]);
 
   const handleAfterSdReset = useCallback(() => {
     authSync.syncNow({
@@ -444,8 +455,9 @@ export default function Home() {
         currentLessonId: sdLessons[0].id,
       },
       javascript: jsProgress.snapshot,
+      operatingSystems: osProgress.snapshot,
     });
-  }, [authSync, dbmsSnapshot, jsProgress.snapshot]);
+  }, [authSync, dbmsSnapshot, jsProgress.snapshot, osProgress.snapshot]);
 
   const handleAfterJsReset = useCallback(() => {
     authSync.syncNow({
@@ -457,8 +469,23 @@ export default function Home() {
         activityDates: [],
         currentLessonId: jsLessons[0].id,
       },
+      operatingSystems: osProgress.snapshot,
     });
-  }, [authSync, dbmsSnapshot, sdProgress.snapshot]);
+  }, [authSync, dbmsSnapshot, sdProgress.snapshot, osProgress.snapshot]);
+
+  const handleAfterOsReset = useCallback(() => {
+    authSync.syncNow({
+      dbms: dbmsSnapshot,
+      systemDesign: sdProgress.snapshot,
+      javascript: jsProgress.snapshot,
+      operatingSystems: {
+        solvedIds: [],
+        bookmarkedIds: [],
+        activityDates: [],
+        currentLessonId: osLessons[0].id,
+      },
+    });
+  }, [authSync, dbmsSnapshot, sdProgress.snapshot, jsProgress.snapshot]);
 
   const handleOpenDbms = useCallback(
     (subView: 'sql' | 'plan' | 'notes' | 'cheatsheet' | 'queries50' = 'sql') => {
@@ -505,6 +532,25 @@ export default function Home() {
     [jsProgress, selectView]
   );
 
+  const handleOpenOs = useCallback(
+    (subView: 'lessons' | 'plan' | 'pdf' = 'lessons') => {
+      setOsLaunchSubView(subView);
+      setOsLaunchVersion((v) => v + 1);
+      selectView('os');
+    },
+    [selectView]
+  );
+
+  const handleOpenOsLesson = useCallback(
+    (lessonId: string) => {
+      osProgress.selectLesson(lessonId);
+      setOsLaunchSubView('lessons');
+      setOsLaunchVersion((v) => v + 1);
+      selectView('os');
+    },
+    [osProgress, selectView]
+  );
+
   const isSolved = solvedSet.has(activeProblem.id);
   const isBookmarked = bookmarkedSet.has(activeProblem.id);
   const isDbmsView =
@@ -515,9 +561,15 @@ export default function Home() {
     activeView === 'queries50';
 
   const combinedTotalLessons =
-    stats.totalLessons + sdProgress.stats.totalLessons + jsProgress.stats.totalLessons;
+    stats.totalLessons +
+    sdProgress.stats.totalLessons +
+    jsProgress.stats.totalLessons +
+    osProgress.stats.totalLessons;
   const combinedSolvedLessons =
-    stats.solvedTotal + sdProgress.stats.solvedTotal + jsProgress.stats.solvedTotal;
+    stats.solvedTotal +
+    sdProgress.stats.solvedTotal +
+    jsProgress.stats.solvedTotal +
+    osProgress.stats.solvedTotal;
   const combinedPercent =
     combinedTotalLessons > 0
       ? Math.round((combinedSolvedLessons / combinedTotalLessons) * 100)
@@ -525,7 +577,8 @@ export default function Home() {
   const combinedStreak = Math.max(
     stats.currentStreak,
     sdProgress.stats.currentStreak,
-    jsProgress.stats.currentStreak
+    jsProgress.stats.currentStreak,
+    osProgress.stats.currentStreak
   );
 
   return (
@@ -603,6 +656,20 @@ export default function Home() {
             <span className="hidden sm:inline">JavaScript</span>
             <span className="sm:hidden">JS</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => handleOpenOs('lessons')}
+            className={`px-2.5 py-1.5 sm:px-3.5 rounded-md text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
+              activeView === 'os'
+                ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 shadow-[0_0_12px_rgba(34,211,238,0.2)] font-extrabold'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Cpu size={13} />
+            <span className="hidden lg:inline">Operating Systems</span>
+            <span className="lg:hidden">OS</span>
+          </button>
         </nav>
 
         {/* Right Side Combined Progress & Theme Toggler */}
@@ -623,7 +690,7 @@ export default function Home() {
             type="button"
             onClick={() => (isDbmsView ? setIsProgressModalOpen(true) : selectView('home'))}
             className="hidden md:flex items-center gap-2 text-slate-300 bg-slate-950/80 hover:border-cyan-500/50 px-3 py-1 rounded-full border border-slate-800 text-xs font-semibold cursor-pointer transition-colors"
-            title="Overall platform progress across DBMSQuest, System Design & JavaScript"
+            title="Overall platform progress across all 4 DevQuest courses"
           >
             <BarChart3 size={13} className="text-cyan-400" />
             <span>
@@ -684,6 +751,7 @@ export default function Home() {
             dbmsCurrentProblemId={currentProblemId}
             sdProgress={sdProgress}
             jsProgress={jsProgress}
+            osProgress={osProgress}
             isAuthenticated={Boolean(authSync.user)}
             username={authSync.username}
             syncStatus={authSync.syncStatus}
@@ -694,6 +762,8 @@ export default function Home() {
             onOpenSdLesson={handleOpenSdLesson}
             onOpenJavaScript={handleOpenJavaScript}
             onOpenJsLesson={handleOpenJsLesson}
+            onOpenOs={handleOpenOs}
+            onOpenOsLesson={handleOpenOsLesson}
             onOpenDbmsAnalytics={() => setIsProgressModalOpen(true)}
           />
         ) : activeView === 'system-design' ? (
@@ -709,6 +779,13 @@ export default function Home() {
             jsProgress={jsProgress}
             initialSubView={jsLaunchSubView}
             onAfterReset={handleAfterJsReset}
+          />
+        ) : activeView === 'os' ? (
+          <OperatingSystemsService
+            key={osLaunchVersion}
+            osProgress={osProgress}
+            initialSubView={osLaunchSubView}
+            onAfterReset={handleAfterOsReset}
           />
         ) : (
           /* DBMSQuest Sub-Platform Container with its own Sub-Header */
@@ -1144,6 +1221,8 @@ export default function Home() {
         sdTotal={sdProgress.stats.totalLessons}
         jsSolved={jsProgress.stats.solvedTotal}
         jsTotal={jsProgress.stats.totalLessons}
+        osSolved={osProgress.stats.solvedTotal}
+        osTotal={osProgress.stats.totalLessons}
         onLogin={authSync.login}
         onSignup={authSync.signup}
         onLogout={authSync.logout}

@@ -34,6 +34,13 @@ export interface JsProgressSnapshot {
   currentLessonId: string;
 }
 
+export interface OsProgressSnapshot {
+  solvedIds: string[];
+  bookmarkedIds: string[];
+  activityDates: string[];
+  currentLessonId: string;
+}
+
 export interface CloudUserProgress {
   version: 1;
   uid: string;
@@ -42,6 +49,7 @@ export interface CloudUserProgress {
   dbms?: Partial<DbmsProgressSnapshot>;
   systemDesign?: Partial<SdProgressSnapshot>;
   javascript?: Partial<JsProgressSnapshot>;
+  operatingSystems?: Partial<OsProgressSnapshot>;
 }
 
 export function normalizeUsername(raw: string): string {
@@ -187,7 +195,7 @@ export async function loadCloudProgress(uid: string): Promise<CloudUserProgress 
 }
 
 /**
- * Save a user's unified course progress (DBMSQuest + System Design + JavaScript) to Cloud Firestore.
+ * Save a user's unified course progress (DBMSQuest + System Design + JavaScript + OS) to Cloud Firestore.
  */
 export async function saveCloudProgress(
   uid: string,
@@ -196,6 +204,7 @@ export async function saveCloudProgress(
     dbms: DbmsProgressSnapshot;
     systemDesign: SdProgressSnapshot;
     javascript: JsProgressSnapshot;
+    operatingSystems: OsProgressSnapshot;
   }
 ): Promise<void> {
   const db = requireDb();
@@ -208,6 +217,7 @@ export async function saveCloudProgress(
     dbms: payload.dbms,
     systemDesign: payload.systemDesign,
     javascript: payload.javascript,
+    operatingSystems: payload.operatingSystems,
   };
   await setDoc(ref, docData, { merge: true });
 }
@@ -267,6 +277,26 @@ export function mergeJsSnapshots(
   local: JsProgressSnapshot,
   cloud?: Partial<JsProgressSnapshot>
 ): JsProgressSnapshot {
+  if (!cloud) return local;
+  return {
+    solvedIds: Array.from(new Set([...(cloud.solvedIds || []), ...local.solvedIds])),
+    bookmarkedIds: Array.from(
+      new Set([...(cloud.bookmarkedIds || []), ...local.bookmarkedIds])
+    ),
+    activityDates: Array.from(
+      new Set([...(cloud.activityDates || []), ...local.activityDates])
+    ),
+    currentLessonId: cloud.currentLessonId || local.currentLessonId,
+  };
+}
+
+/**
+ * Union-merge local + cloud Operating Systems progress.
+ */
+export function mergeOsSnapshots(
+  local: OsProgressSnapshot,
+  cloud?: Partial<OsProgressSnapshot>
+): OsProgressSnapshot {
   if (!cloud) return local;
   return {
     solvedIds: Array.from(new Set([...(cloud.solvedIds || []), ...local.solvedIds])),

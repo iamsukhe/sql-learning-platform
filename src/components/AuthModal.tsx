@@ -18,6 +18,7 @@ import {
   Database,
   Network,
   FileCode2,
+  Cpu,
 } from 'lucide-react';
 import { SyncStatus } from '../hooks/useAuthSync';
 
@@ -35,6 +36,8 @@ interface AuthModalProps {
   sdTotal: number;
   jsSolved: number;
   jsTotal: number;
+  osSolved: number;
+  osTotal: number;
   onLogin: (username: string, password: string) => Promise<unknown>;
   onSignup: (username: string, password: string) => Promise<unknown>;
   onLogout: () => Promise<void>;
@@ -55,6 +58,8 @@ export default function AuthModal({
   sdTotal,
   jsSolved,
   jsTotal,
+  osSolved,
+  osTotal,
   onLogin,
   onSignup,
   onLogout,
@@ -143,7 +148,7 @@ export default function AuthModal({
               <p className="text-[11px] text-slate-500">
                 {isAuthenticated
                   ? 'Progress saved automatically to Firebase'
-                  : 'Save DBMSQuest, System Design & JavaScript progress across devices'}
+                  : 'Save all 4 DevQuest courses across devices'}
               </p>
             </div>
           </div>
@@ -200,11 +205,11 @@ export default function AuthModal({
             )}
 
             {/* Synced Courses Summary */}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <div className="p-2.5 rounded-lg bg-slate-950/50 border border-slate-800">
                 <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-slate-500">
                   <Database size={10} className="text-cyan-400 shrink-0" />
-                  <span className="truncate">DBMS</span>
+                  <span className="truncate">DBMSQuest</span>
                 </div>
                 <div className="text-sm font-extrabold text-slate-100 mt-1 font-mono">
                   {dbmsSolved}/{dbmsTotal}
@@ -213,7 +218,7 @@ export default function AuthModal({
               <div className="p-2.5 rounded-lg bg-slate-950/50 border border-slate-800">
                 <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-slate-500">
                   <Network size={10} className="text-cyan-400 shrink-0" />
-                  <span className="truncate">Sys Design</span>
+                  <span className="truncate">System Design</span>
                 </div>
                 <div className="text-sm font-extrabold text-slate-100 mt-1 font-mono">
                   {sdSolved}/{sdTotal}
@@ -226,6 +231,15 @@ export default function AuthModal({
                 </div>
                 <div className="text-sm font-extrabold text-slate-100 mt-1 font-mono">
                   {jsSolved}/{jsTotal}
+                </div>
+              </div>
+              <div className="p-2.5 rounded-lg bg-slate-950/50 border border-slate-800">
+                <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                  <Cpu size={10} className="text-cyan-400 shrink-0" />
+                  <span className="truncate">Operating Systems</span>
+                </div>
+                <div className="text-sm font-extrabold text-slate-100 mt-1 font-mono">
+                  {osSolved}/{osTotal}
                 </div>
               </div>
             </div>
@@ -382,7 +396,7 @@ export default function AuthModal({
             </button>
 
             <p className="text-[10px] text-slate-500 text-center leading-relaxed">
-              Your existing local progress across DBMSQuest, System Design &amp; JavaScript is automatically merged when you sign in.
+              Your existing local progress across all 4 DevQuest courses is automatically merged when you sign in.
             </p>
           </form>
         )}

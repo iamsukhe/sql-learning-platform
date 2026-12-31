@@ -126,6 +126,7 @@ export type PlatformView =
   | 'plan'
   | 'system-design'
   | 'javascript'
+  | 'os'
   | 'notes'
   | 'cheatsheet'
   | 'queries50';
@@ -136,6 +137,7 @@ const VALID_VIEWS: readonly PlatformView[] = [
   'plan',
   'system-design',
   'javascript',
+  'os',
   'notes',
   'cheatsheet',
   'queries50',
