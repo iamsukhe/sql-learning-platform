@@ -853,7 +853,7 @@ Review these **20 most frequently asked OS interview questions** (distilled from
 | **2** | **What is a System Call?** | The ONLY legal way for User Mode apps to request privileged hardware/OS services from Kernel Mode (via software trap). |
 | **3** | **Monolithic vs Microkernel?** | Monolithic (Linux) puts all services in kernel (fast, 1 crash = OS down); Microkernel (MINIX) moves drivers/FS to user space (stable, slower IPC). |
 | **4** | **What happens on PC Boot?** | Power On → BIOS/UEFI (ROM) → POST hardware check → MBR/EFI → Bootloader (GRUB/Bootmgr) → Kernel → User Space. |
-| **5** | **32-bit vs 64-bit RAM limit?** | 32-bit = $2^{32}$ = **4 GB** max; 64-bit = $2^{64}$ = **~17.1 billion GB** (16 EB) & processes 8 bytes/cycle vs 4. |
+| **5** | **32-bit vs 64-bit RAM limit?** | 32-bit = 2³² = **4 GB** max; 64-bit = 2⁶⁴ = **~17.1 billion GB** (16 EB) & processes 8 bytes/cycle vs 4. |
 | **6** | **What is a PCB?** | Process Control Block — OS struct storing PID, State, Program Counter, saved CPU Registers, Priority, and Page Table Pointer. |
 | **7** | **LTS vs STS vs MTS?** | LTS (Disk → RAM, controls multiprogramming), STS (RAM → CPU), MTS (Swapping RAM ↔ Disk). |
 | **8** | **Orphan vs Zombie Process?** | Orphan = parent died first (adopted by \`init\`); Zombie = child died first, stuck in Process Table until parent calls \`wait()\`. |

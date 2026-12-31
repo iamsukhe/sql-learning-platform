@@ -10,6 +10,13 @@ export interface TableSchema {
   columns: TableColumn[];
 }
 
+export interface TheoryQuizQuestion {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
 export interface Problem {
   id: string;
   title: string;
@@ -23,6 +30,7 @@ export interface Problem {
   // For theory / study lessons
   takeaways?: string[];
   selfCheck?: string[];
+  quiz?: TheoryQuizQuestion[];
 
   // For coding questions
   schema?: TableSchema[];

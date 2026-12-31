@@ -332,11 +332,7 @@
         "type": "theory",
         "difficulty": "Easy",
         "description": "## Primary Key  \nA **Primary Key** is a column (or a set of columns) in a database table that uniquely identifies each row. It enforces **uniqueness** and **non-nullability**, meaning no two rows can have the same primary key value, and it cannot be NULL.\n\n## Other Terms:\n\n### Unique  \n- Ensures that all values in a column are distinct.  \n- Unlike a primary key, a column with a **UNIQUE** constraint can have **NULL** values (unless explicitly marked as NOT NULL).\n  ```sql\n  title VARCHAR(255) UNIQUE\n\n### Not Null  \n- Prevents a column from having NULL values.  \n- Ensures that every row must have a valid (non-null) value for the specified column.\n  ```sql\n  id INT NOT NULL\n\n### Default  \n- Assigns a default value to a column when no value is provided during an **INSERT** operation.  \n- Example:  \n  ```sql\n  age INT DEFAULT 18\n\n### Auto Increment  \n- Automatically generates a unique sequential value for a column (usually for primary keys).  \n- Commonly used with **INTEGER** primary keys.  \n- Example:  \n  ```sql\n  CREATE TABLE users (\n      id INT AUTO_INCREMENT PRIMARY KEY,\n  );\n\n### Points to remember\n\n- No two rows can have the same primary key—it must be unique.\n- A primary key cannot contain null values (it can't be empty).\n- Each table can have only one primary key.\n\n### Here's a quick question for you: If you were making a table of movies, what would be a good primary key?",
-        "takeaways": [
-          "Primary Key",
-          "non-nullability",
-          "Other Terms:"
-        ],
+        "takeaways": ["Primary Key", "non-nullability", "Other Terms:"],
         "selfCheck": [
           "What is the main concept of Primary Key?",
           "How would you explain this topic to another SQL beginner?"
@@ -2886,7 +2882,7 @@
         "title": "L56: Cross Join",
         "type": "coding",
         "difficulty": "Medium",
-        "description": "A `CROSS JOIN` returns the Cartesian product of the rows in both tables. Each row from the first table is paired with every row in the second table. If table A has 10 rows and table B has 5 rows, a CROSS JOIN outputs 50 rows.\n`SELECT * FROM t1 CROSS JOIN t2;`\n\n**Your Task:**\nPerform a `CROSS JOIN` between table `Sizes` and `Colors` and select the `size` and `color` columns.",
+        "description": "### What is a CROSS JOIN? (Simple Explanation)\nA **`CROSS JOIN`** matches **every single row** from the first table with **every single row** from the second table — creating all possible combinations (also called a **Cartesian Product**).\n\nThink of it like building combo meals at a cafe: if you have **2 drinks** and **2 snacks**, a `CROSS JOIN` lists all **`2 × 2 = 4`** possible drink + snack combos!\n\n> **Key Rule:** Unlike `INNER JOIN` or `LEFT JOIN`, a `CROSS JOIN` does **not** use an `ON` condition because it pairs *everything with everything*.\n\n---\n\n### Easy Example\nSuppose you have two small tables:\n\n**Table 1: `Drinks` (2 rows)**\n| drink |\n| :--- |\n| Coffee |\n| Tea |\n\n**Table 2: `Snacks` (2 rows)**\n| snack |\n| :--- |\n| Cake |\n| Cookie |\n\n**Query:**\n```sql\nSELECT d.drink, s.snack\nFROM Drinks d\nCROSS JOIN Snacks s;\n```\n\n**Output (`2 × 2 = 4` rows):**\n| drink | snack |\n| :--- | :--- |\n| Coffee | Cake |\n| Coffee | Cookie |\n| Tea | Cake |\n| Tea | Cookie |\n\nNotice how `Coffee` pairs with every snack, and then `Tea` pairs with every snack! In general, if Table A has `M` rows and Table B has `N` rows, `CROSS JOIN` always returns **`M × N`** rows.\n\n---\n\n### Your Task\nPerform a `CROSS JOIN` between the `Sizes` and `Colors` tables to list every possible size–color combination, selecting the `size` and `color` columns.",
         "schema": [
           {
             "name": "Sizes",
@@ -2917,10 +2913,10 @@
             "seedSql": "CREATE TABLE Sizes (size VARCHAR(50));\nCREATE TABLE Colors (color VARCHAR(50));\nINSERT INTO Sizes VALUES ('L');\nINSERT INTO Colors VALUES ('Green');"
           }
         ],
-        "explanation": "CROSS JOIN pairs every left table row with every right table row, generating all possible permutations of sizes and colors.",
+        "explanation": "`CROSS JOIN` pairs every row in `Sizes` (`S`, `M`) with every row in `Colors` (`Red`, `Blue`), producing all `2 × 2 = 4` possible size–color combinations without needing an `ON` clause.",
         "hints": [
-          "Combine rows from `Sizes`, `Colors` using a `JOIN ... ON ...` matching their key columns.",
-          "Expected output columns: `size`, `color`."
+          "Use `CROSS JOIN` between `Sizes` and `Colors` — unlike `INNER JOIN`, a `CROSS JOIN` does not take an `ON` condition.",
+          "Select the `size` and `color` columns (expected output columns: `size`, `color`)."
         ]
       },
       {
@@ -2972,16 +2968,83 @@
         "title": "Join Execution Algorithms",
         "type": "theory",
         "difficulty": "Medium",
-        "description": "### Physical Join Execution Algorithms\nWhen executing a `JOIN` operation, the database engine uses one of three main algorithms under the hood to combine records from different tables. Understanding these algorithms is key to database tuning and optimization.\n\n---\n\n### 1. Nested Loop Join\n- **How it works**: For every row in the outer table, the engine scans the inner table to find matches.\n- **Complexity**: $O(M \\times N)$ where $M$ and $N$ are the number of rows in the tables.\n- **Best Use Case**: \n  - One or both tables are very small.\n  - The join column on the inner table is indexed ($O(M \\log N)$).\n- **Pros**: Low memory overhead.\n- **Cons**: Extremely slow for two large tables without indices.\n\n---\n\n### 2. Hash Join\n- **How it works**:\n  1. **Build Phase**: The engine reads the smaller table and creates a temporary hash table in memory based on the join key.\n  2. **Probe Phase**: It reads the larger table, hashes the join key of each row, and probes the hash table for matches.\n- **Complexity**: $O(M + N)$ linear time.\n- **Best Use Case**: Large, unsorted, unindexed tables.\n- **Pros**: Extremely fast for large datasets.\n- **Cons**: Requires substantial memory (RAM) to build the hash table. If the hash table exceeds RAM, it must spill to disk, slowing it down.\n\n---\n\n### 3. Sort-Merge Join\n- **How it works**:\n  1. **Sort Phase**: Both tables are sorted on the join key columns.\n  2. **Merge Phase**: The engine scans both sorted tables in a single pass, matching keys.\n- **Complexity**: $O(M \\log M + N \\log N)$ (sorting cost). If inputs are already sorted, complexity is $O(M + N)$.\n- **Best Use Case**: Very large tables that are already sorted on the join keys or have clustered indexes.\n- **Pros**: Does not require building a hash table in memory; efficient for sequential disk access.\n- **Cons**: High CPU/sorting overhead if tables are unsorted.\n\n---\n\n### Comparison Summary\n\n| Algorithm | Time Complexity | Memory Usage | Best For |\n| :--- | :--- | :--- | :--- |\n| **Nested Loop** | $O(M \\times N)$ | Low | Small tables, index lookups |\n| **Hash Join** | $O(M + N)$ | High | Large unsorted tables |\n| **Sort-Merge** | $O(M\\log M + N\\log N)$ | Medium | Large pre-sorted tables |\n\n---\n\n### Quiz: Which Join Algorithm to Choose?\nIf Table A has 5,000,000 rows and Table B has 10,000,000 rows, and both are already physically sorted on the join key (e.g. they both have primary key indexes on the join column), which join execution method is the most efficient?\n- **A)** Nested Loop Join\n- **B)** Hash Join\n- **C)** Sort-Merge Join\n- **D)** Cross Join\n\n<details>\n<summary>🔍 Click to Reveal Answer & Explanation</summary>\n\n**Correct Answer: C**\n\n**Explanation:**\nSince both tables are already sorted, the **Sort-Merge Join** bypasses the expensive sorting phase and executes the merge scan directly. This executes in linear $O(M + N)$ time with minimal memory consumption, outperforming Hash Joins which would require building an expensive hash table in RAM.\n</details>",
+        "description": "### How Does a Database Actually Execute a JOIN? (Simple Explanation)\nWhen you write `SELECT * FROM Students JOIN Scores ON Students.id = Scores.student_id`, the database engine does **not** just magically know which rows match — it picks one of **3 main Join Execution Algorithms** under the hood depending on table sizes, indexes, and RAM.\n\nTo make all 3 crystal clear, let's use the **same tiny example** for every algorithm:\n\n**Table 1: `Students` (3 rows)**\n| id | name |\n| :--- | :--- |\n| 1 | Alice |\n| 2 | Bob |\n| 3 | Cara |\n\n**Table 2: `Scores` (4 rows)**\n| student_id | marks |\n| :--- | :--- |\n| 3 | 95 |\n| 1 | 88 |\n| 2 | 76 |\n| 1 | 92 |\n\n---\n\n### 1. Nested Loop Join (Check Every Pair One by One)\n**Everyday Analogy:** You have 2 unorganized paper lists. You put your finger on **Alice (`id = 1`)** on List 1, then read **every single line** of List 2 from top to bottom looking for `1`. Then move to **Bob (`id = 2`)**, and scan List 2 all over again!\n\n**Step-by-Step Example:**\n- Take `Alice (id=1)` → check `Scores` rows: `3 (no)`, `1 (match! 88)`, `2 (no)`, `1 (match! 92)`.\n- Take `Bob (id=2)` → check all 4 `Scores` rows again → `2 (match! 76)`.\n- Take `Cara (id=3)` → check all 4 `Scores` rows again → `3 (match! 95)`.\n- Total comparisons = `3 × 4 = 12`!\n\n- **Time Complexity:** `O(M × N)` without an index. **With an Index** on the inner table's join key, it jumps straight to matches in **`O(M log N)`** (*Index Nested Loop Join*)!\n- **Best For:** Small tables, or when the inner table has an **index** on the join column.\n- **Pros / Cons:** Uses almost **zero RAM**, but painfully slow on two big unindexed tables.\n\n---\n\n### 2. Hash Join (Build a Fast Lookup Dictionary in RAM)\n**Everyday Analogy:** Instead of re-reading List 2 over and over, put the **smaller table** into a **HashMap (Dictionary)** in RAM once, then look up each row from the larger table in **1 instant jump**!\n\n**Step-by-Step Example (2 Phases):**\n1. **Build Phase** *(read smaller table `Students` once)*:\n   Create an in-memory Hash Table keyed by `id`:\n   `{ 1: 'Alice', 2: 'Bob', 3: 'Cara' }`\n2. **Probe Phase** *(scan `Scores` once)*:\n   - `student_id = 3` → lookup `hash[3]` → instant match **`(Cara, 95)`**!\n   - `student_id = 1` → lookup `hash[1]` → instant match **`(Alice, 88)`**!\n   - `student_id = 2` → lookup `hash[2]` → instant match **`(Bob, 76)`**!\n   - `student_id = 1` → lookup `hash[1]` → instant match **`(Alice, 92)`**!\n- Total work = only `3 + 4 = 7` steps (linear)!\n\n- **Time Complexity:** `O(M + N)` average.\n- **Best For:** Large, **unsorted, unindexed** tables joined with an equality condition (`=`).\n- **Pros / Cons:** Blazing fast on big tables, **but** needs enough **RAM** to hold the smaller table's hash map (if it overflows RAM, it spills to slow Disk!).\n\n---\n\n### 3. Sort-Merge Join (Two Fingers Walking Down Sorted Lists)\n**Everyday Analogy:** Imagine both lists are **already sorted** in order (`1, 2, 3...`). Put your left finger at the top of List 1 and your right finger at the top of List 2 — slide both fingers downward in **one smooth pass** without ever looking backward!\n\n**Step-by-Step Example (2 Phases):**\n1. **Sort Phase** *(skipped if already sorted / indexed!)*:\n   - `Students` sorted by `id`: `[1: Alice, 2: Bob, 3: Cara]`\n   - `Scores` sorted by `student_id`: `[1: 88, 1: 92, 2: 76, 3: 95]`\n2. **Merge Phase** *(single linear scan with two pointers)*:\n   - `1 == 1` → output `(Alice, 88)` and `(Alice, 92)` → advance!\n   - `2 == 2` → output `(Bob, 76)` → advance!\n   - `3 == 3` → output `(Cara, 95)` → done!\n\n- **Time Complexity:** `O(M log M + N log N)` if unsorted, or **`O(M + N)`** if both tables are **already sorted**!\n- **Best For:** Very large tables that are **already sorted** on the join key (e.g., Primary Key / Clustered Index) or when output needs to be sorted.\n- **Pros / Cons:** Doesn't need a giant Hash Table in RAM and reads disk sequentially; sorting cost is high if data is unsorted.\n\n---\n\n### Quick Comparison Cheat Sheet\n\n| Algorithm | Time Complexity | RAM Usage | Best Scenario |\n| :--- | :--- | :--- | :--- |\n| **Nested Loop** | `O(M × N)` (or `O(M log N)` with Index) | **Low** | Small tables, or indexed inner table |\n| **Hash Join** | `O(M + N)` | **High** | Large, unsorted, unindexed equality (`=`) joins |\n| **Sort-Merge** | `O(M log M + N log N)` (or `O(M + N)` if pre-sorted) | **Medium** | Huge pre-sorted tables or range/ordered outputs |\n\n---\n\n### How Every SQL Join Type Works Under the Hood!\nSQL joins (`INNER`, `LEFT`, `RIGHT`, `FULL`, `CROSS`, `SELF`) are **logical rules** saying *which rows to keep*. Under the hood, the database runs **Nested Loop**, **Hash Join**, or **Sort-Merge** with tiny tweaks to obey each join's rule!\n\nSuppose we add one unmatched student (**`4 | Dan`** with no score) and one orphan score (**`99 | 50`** with no student):\n\n#### 1. `INNER JOIN` Under the Hood\n- **Engine Choice:** Can use **Nested Loop**, **Hash Join**, or **Sort-Merge**.\n- **How it works:** Only outputs rows when `Students.id == Scores.student_id` matches. `Dan (4)` and orphan score `(99)` are simply **skipped/dropped**.\n- **Optimizer Secret:** Because `A INNER JOIN B` gives the same result as `B INNER JOIN A`, the optimizer automatically flips the order to put the **smaller table** in the Build/Outer slot to save RAM & time!\n\n#### 2. `LEFT (OUTER) JOIN` Under the Hood\n- **Goal:** Keep **every row from the Left table** (`Students`), padding `NULL` if no match exists on the Right (`Scores`).\n- **How Nested Loop does it:** For each Left row, track `matched = false`. Scan the Right table; if a match is found, emit it and set `matched = true`. After scanning Right, if `matched` is still `false` (like `Dan`), emit **`(4, 'Dan', NULL)`**!\n- **How Hash Join does it:** Builds the Hash Table on the **Right** table (`Scores`), then streams every row of the **Left** table (`Students`) to probe it. When `hash[4]` misses for `Dan`, it immediately emits **`(4, 'Dan', NULL)`**!\n- **How Sort-Merge does it:** When `left_id < right_id`, the engine knows no right row will ever match that left row, so it emits `(Left, NULL)` and slides the left finger forward.\n\n#### 3. `RIGHT (OUTER) JOIN` Under the Hood\n- **Cool Database Secret:** Almost every SQL engine (PostgreSQL, MySQL, SQLite) does **NOT** even write separate execution code for `RIGHT JOIN`! During query planning, the optimizer simply **rewrites `A RIGHT JOIN B` into `B LEFT JOIN A`** and runs the exact same `LEFT JOIN` engine!\n\n#### 4. `FULL OUTER JOIN` Under the Hood\n- **Goal:** Keep unmatched rows from **BOTH** tables (`(4, 'Dan', NULL)` AND `(NULL, NULL, 99, 50)`).\n- **How Hash Join does it:** Adds a tiny **`was_matched = false` bit** to every row inside the Build Hash Table (`Students`).\n  1. During Probe (`Scores`): If a score matches a student, emit the match and mark **`was_matched = true`**. If it misses (like `student_id = 99`), emit **`(NULL, NULL, 99, 50)`**.\n  2. **Final Cleanup Scan:** Walk through the Build Hash Table one last time — every row still marked `was_matched == false` (like `Dan`) is emitted as **`(4, 'Dan', NULL)`**!\n- **How Sort-Merge does it:** Super clean! Slide both fingers: if `left_id < right_id` emit `(Left, NULL)`; if `right_id < left_id` emit `(NULL, Right)`; if equal, emit match!\n\n#### 5. `CROSS JOIN` Under the Hood\n- **Engine Choice:** **Always Nested Loop Join (with NO filter)!**\n- Because every row on the left must pair with every row on the right (`M × N` pairs), hashing or sorting provides zero benefit — the engine simply loops over every pair and emits them all.\n\n#### 6. `SELF JOIN` Under the Hood\n- **No special algorithm!** When you write `FROM Employees E JOIN Employees M ON E.manager_id = M.id`, the engine treats `E` and `M` as **two separate logical inputs** (reading the same table/index twice) and runs **Index Nested Loop**, **Hash Join**, or **Sort-Merge** just like joining two different tables!\n\n---\n\n### Summary: Logical SQL Join → Physical Engine Behavior\n\n| SQL Join Type | Physical Algorithms Used | Under-the-Hood Trick |\n| :--- | :--- | :--- |\n| **`INNER JOIN`** | Nested Loop / Hash / Sort-Merge | Emits matches only; optimizer swaps smaller table first |\n| **`LEFT JOIN`** | Nested Loop / Hash / Sort-Merge | Tracks `matched` flag (or probe miss) to emit `(Left, NULL)` |\n| **`RIGHT JOIN`** | Rewritten to **`LEFT JOIN`** | Planner flips `A RIGHT JOIN B` → `B LEFT JOIN A` |\n| **`FULL OUTER JOIN`** | Hash Join / Sort-Merge | Hash Join uses `was_matched` bits + final scan; Sort-Merge compares both pointers |\n| **`CROSS JOIN`** | Nested Loop (unfiltered) | Pairs every left row with every right row (`M × N`) |\n| **`SELF JOIN`** | Index Nested Loop / Hash / Sort-Merge | Treats both aliases of the same table as two normal inputs |\n\n> **Complete all 6 Interactive Quiz Tasks on the right panel** to test your understanding and mark this lesson completed!",
         "takeaways": [
-          "Nested Loop Join is simple but slow O(M * N) for unindexed tables.",
-          "Hash Join builds an in-memory hash table for O(M + N) fast probes.",
-          "Sort-Merge Join sorts and merges in parallel, optimal for pre-sorted datasets."
+          "Nested Loop (`O(M × N)` or `O(M log N)` indexed), Hash Join (`O(M + N)` in RAM), and Sort-Merge (`O(M + N)` pre-sorted) are the 3 physical engines behind all SQL joins.",
+          "`INNER JOIN` emits matches only (and lets the optimizer swap table order); `LEFT JOIN` tracks misses to pad `NULL`s; `RIGHT JOIN` is rewritten as a swapped `LEFT JOIN`.",
+          "`FULL OUTER JOIN` uses `was_matched` flags in Hash Join (or two-pointer comparison in Sort-Merge); `CROSS JOIN` always runs an unfiltered Nested Loop; `SELF JOIN` runs like any normal 2-table join."
         ],
         "selfCheck": [
-          "Explain why an index on the inner table improves Nested Loop Join performance.",
-          "Under what conditions would a Hash Join fail or spill to disk?",
-          "What are the two phases of a Sort-Merge Join?"
+          "Why can the query optimizer freely swap table order for `INNER JOIN`, and how does it handle `RIGHT JOIN`?",
+          "Why does a Hash Join need a `was_matched` flag on Build-table rows to execute a `FULL OUTER JOIN`?"
+        ],
+        "quiz": [
+          {
+            "question": "Table A has 5,000,000 rows and Table B has 10,000,000 rows, and BOTH are already physically sorted on the join key (clustered primary key indexes). Which join algorithm is most efficient?",
+            "options": [
+              "Nested Loop Join",
+              "Hash Join",
+              "Sort-Merge Join",
+              "Cross Join"
+            ],
+            "correctIndex": 2,
+            "explanation": "Because both tables are already sorted, Sort-Merge Join skips the expensive sorting step and walks both tables in one O(M + N) sequential pass without building a huge in-memory hash table."
+          },
+          {
+            "question": "You need to run an equality join (`ON A.user_id = B.user_id`) on two large UNSORTED tables (1M and 4M rows) with NO indexes, and your server has plenty of RAM. Which algorithm will the optimizer pick?",
+            "options": [
+              "Nested Loop Join",
+              "Hash Join",
+              "Sort-Merge Join",
+              "Self Join"
+            ],
+            "correctIndex": 1,
+            "explanation": "Hash Join shines on large unsorted, unindexed equality joins: it hashes the smaller 1M-row table in RAM (Build) and scans the 4M-row table once (Probe) in O(M + N) time."
+          },
+          {
+            "question": "You are joining a tiny 20-row `Countries` table with a 10,000,000-row `Users` table that already has a B-Tree index on `Users.country_id`. Which algorithm is fastest with minimal memory?",
+            "options": [
+              "Index Nested Loop Join",
+              "Full Sort-Merge Join",
+              "Hash Join on the 10M table",
+              "Cross Join"
+            ],
+            "correctIndex": 0,
+            "explanation": "With only 20 outer rows and an index on the inner table, Index Nested Loop Join performs just 20 fast B-Tree lookups (`O(M log N)`) without scanning all 10M rows or allocating a large hash table."
+          },
+          {
+            "question": "What happens if the smaller table in a Hash Join is TOO BIG to fit inside available RAM?",
+            "options": [
+              "The database automatically switches to Cross Join",
+              "The hash table spills partitions to slow Disk, reducing performance",
+              "Duplicate rows are silently dropped",
+              "The query runs faster because Disk is bigger than RAM"
+            ],
+            "correctIndex": 1,
+            "explanation": "Hash Join relies on RAM for fast O(1) lookups. If the Build hash table exceeds RAM, the engine must spill partitions to disk (grace hash join), adding heavy Disk I/O overhead."
+          },
+          {
+            "question": "How do most SQL databases (like PostgreSQL, MySQL, and SQLite) execute `A RIGHT JOIN B` under the hood?",
+            "options": [
+              "They build a special separate Right-Only Join hardware engine",
+              "They rewrite `A RIGHT JOIN B` into `B LEFT JOIN A` during query planning",
+              "They run a Cross Join and delete random rows",
+              "They always sort both tables first"
+            ],
+            "correctIndex": 1,
+            "explanation": "`A RIGHT JOIN B` is logically identical to `B LEFT JOIN A`, so query planners rewrite it into a `LEFT JOIN` and reuse the exact same execution code."
+          },
+          {
+            "question": "When executing a `FULL OUTER JOIN` with a Hash Join, how does the database ensure unmatched rows from the Build (Hash Table) side are NOT lost?",
+            "options": [
+              "It marks a `was_matched` bit on matched Build rows during Probe, then scans the Hash Table at the end to emit unmarked rows with `NULL`s",
+              "It runs a second full Nested Loop Join after the Hash Join",
+              "It drops unmatched Build rows because Hash Join cannot do FULL OUTER JOIN",
+              "It converts the query into an INNER JOIN automatically"
+            ],
+            "correctIndex": 0,
+            "explanation": "During the Probe phase, every matched Build row gets flagged (`was_matched = true`) and unmatched Probe rows emit `(NULL, Right)`. A final pass over the Hash Table emits all remaining `was_matched == false` Build rows padded with `NULL`s!"
+          }
         ]
       }
     ]
@@ -3396,9 +3459,7 @@
           "Crash recovery ensures partial transactions are rolled back.",
           "Atomicity prevents partial writes during failures."
         ],
-        "selfCheck": [
-          "What state is the database left in after a rollback?"
-        ]
+        "selfCheck": ["What state is the database left in after a rollback?"]
       },
       {
         "id": "cc-tra01c",
@@ -3424,9 +3485,7 @@
           "SAVEPOINT sets bookmarks within a transaction context.",
           "ROLLBACK TO SAVEPOINT allows selective partial transaction rollbacks."
         ],
-        "selfCheck": [
-          "How does a savepoint differ from a standard commit?"
-        ]
+        "selfCheck": ["How does a savepoint differ from a standard commit?"]
       },
       {
         "id": "cc-tra01e",
@@ -3540,9 +3599,7 @@
           "Durability implies committed data is saved to non-volatile disk/storage.",
           "Committed updates survive crashes."
         ],
-        "selfCheck": [
-          "How does durability help in crash recovery?"
-        ]
+        "selfCheck": ["How does durability help in crash recovery?"]
       },
       {
         "id": "cc-acid2",
@@ -3554,9 +3611,7 @@
           "Atomicity ensures partial actions are completely undone if a crash occurs.",
           "Transactions are binary: either 100% complete or 0% complete."
         ],
-        "selfCheck": [
-          "What is another name for Atomicity?"
-        ]
+        "selfCheck": ["What is another name for Atomicity?"]
       },
       {
         "id": "cc-acid3",
@@ -3582,9 +3637,7 @@
           "Isolation guards against race conditions and concurrent reading anomalies.",
           "Different levels of isolation offer trade-offs between speed and lock safety."
         ],
-        "selfCheck": [
-          "What database feature enforces isolation?"
-        ]
+        "selfCheck": ["What database feature enforces isolation?"]
       },
       {
         "id": "cc-tra03",
@@ -3596,9 +3649,7 @@
           "Row-level locking offers high concurrency but has more overhead.",
           "Table-level locking offers simple management but blocks concurrent updates."
         ],
-        "selfCheck": [
-          "Why would you choose a row lock over a table lock?"
-        ]
+        "selfCheck": ["Why would you choose a row lock over a table lock?"]
       },
       {
         "id": "cc-lockm1",
@@ -3610,9 +3661,7 @@
           "Row locks enable concurrent non-overlapping row modifications.",
           "Lock granularity directly affects system concurrency levels."
         ],
-        "selfCheck": [
-          "What is lock granularity?"
-        ]
+        "selfCheck": ["What is lock granularity?"]
       },
       {
         "id": "cc-tra04",
@@ -3624,9 +3673,7 @@
           "Deadlock occurs when circular wait conditions lock resources.",
           "Isolation levels include Read Uncommitted, Read Committed, Repeatable Read, and Serializable."
         ],
-        "selfCheck": [
-          "What is a dirty read?"
-        ]
+        "selfCheck": ["What is a dirty read?"]
       },
       {
         "id": "cc-dlil2",
@@ -3638,9 +3685,7 @@
           "Deadlocks require mutual exclusion, hold and wait, no preemption, and circular wait.",
           "Preemption breaks lock loops and avoids deadlocks."
         ],
-        "selfCheck": [
-          "How can circular wait be prevented?"
-        ]
+        "selfCheck": ["How can circular wait be prevented?"]
       },
       {
         "id": "cc-dlil1",

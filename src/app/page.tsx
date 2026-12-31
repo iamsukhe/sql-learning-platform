@@ -66,6 +66,7 @@ import JavaScriptService from '../components/JavaScriptService';
 import OperatingSystemsService from '../components/OperatingSystemsService';
 import PlatformHome from '../components/PlatformHome';
 import AuthModal from '../components/AuthModal';
+import TheoryQuizTask from '../components/TheoryQuizTask';
 
 export default function Home() {
   const {
@@ -1086,16 +1087,32 @@ export default function Home() {
                       </div>
                     </div>
 
-                    {/* Right Column: Learning Control Panel */}
+                    {/* Right Column: Learning Control Panel (or Interactive Quiz Task) */}
                     <div className="bg-slate-900 border border-slate-800 rounded-lg shadow-lg overflow-hidden flex flex-col shrink-0 lg:shrink lg:h-full">
                       <div className="flex items-center justify-between px-4 py-3 bg-slate-950/50 border-b border-slate-800 min-h-[48px]">
-                        <span className="font-semibold text-slate-200 text-sm">Learning Dashboard</span>
+                        <span className="font-semibold text-slate-200 text-sm">
+                          {activeProblem.quiz && activeProblem.quiz.length > 0
+                            ? 'Interactive Quiz & Dashboard'
+                            : 'Learning Dashboard'}
+                        </span>
                         <span className="text-[10px] text-slate-400 font-medium bg-slate-950/80 px-2 py-0.5 rounded border border-slate-800">
                           {Math.max(1, Math.round(activeProblem.description.length / 500))} min read
                         </span>
                       </div>
-                      <div className="p-6 flex-1 overflow-y-auto flex flex-col justify-between select-text">
+                      <div className="p-5 sm:p-6 flex-1 overflow-y-auto flex flex-col justify-between select-text">
                         <div className="flex flex-col gap-5">
+                          {/* Interactive Quiz Task when present */}
+                          {activeProblem.quiz && activeProblem.quiz.length > 0 && (
+                            <TheoryQuizTask
+                              key={`${activeProblem.id}-${resetVersion}`}
+                              questions={activeProblem.quiz}
+                              isSolved={isSolved}
+                              hasNextLesson={hasNextLesson}
+                              onAllCorrect={() => markSolved(activeProblem.id)}
+                              onNextLesson={handleNextLesson}
+                            />
+                          )}
+
                           {/* Key Takeaways */}
                           {activeProblem.takeaways && activeProblem.takeaways.length > 0 && (
                             <div className="p-4 bg-slate-950/40 border border-slate-800/80 rounded-lg">

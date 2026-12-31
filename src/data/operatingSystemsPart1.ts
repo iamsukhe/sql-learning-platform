@@ -292,8 +292,8 @@ Imagine your CPU registers are **delivery trucks** carrying data down a highway:
 - A **64-bit CPU** has an **8-byte truck** (64 bits ÷ 8 = 8 bytes) — carrying **twice as much data in every single clock cycle**!
 
 Now imagine **house addresses** in RAM:
-- With **32-bit house numbers**, you can only create **$2^{32}$ unique addresses** = **4 GB maximum RAM**! Even if you install 16 GB of RAM on a 32-bit OS, it literally cannot address anything past 4 GB!
-- With **64-bit house numbers**, you can create **$2^{64}$ unique addresses** = **16 Exabytes (~17.1 billion GB)** of RAM!
+- With **32-bit house numbers**, you can only create **2³² unique addresses** = **4 GB maximum RAM**! Even if you install 16 GB of RAM on a 32-bit OS, it literally cannot address anything past 4 GB!
+- With **64-bit house numbers**, you can create **2⁶⁴ unique addresses** = **16 Exabytes (~17.1 billion GB)** of RAM!
 
 ---
 
@@ -301,7 +301,7 @@ Now imagine **house addresses** in RAM:
 | Feature | 32-Bit OS | 64-Bit OS |
 | :--- | :--- | :--- |
 | **Register Width** | 32 bits (4 bytes per instruction cycle) | 64 bits (8 bytes per instruction cycle) |
-| **Max Addressable RAM** | $2^{32}$ bytes = **4 GB** | $2^{64}$ bytes = **~17.1 Billion GB (16 EB)** |
+| **Max Addressable RAM** | 2³² bytes = **4 GB** | 2⁶⁴ bytes = **~17.1 Billion GB (16 EB)** |
 | **Adding 16 GB RAM** | Wasted! OS cannot see beyond 4 GB | Huge real performance gain |
 | **Compatibility** | A 32-bit CPU can ONLY run a 32-bit OS | A 64-bit CPU can run **both** 64-bit AND 32-bit OS/apps |
 | **Graphics & Heavy Math** | Slower 4-byte chunks | Faster 8-byte calculations for games, AI, video editing |`,
