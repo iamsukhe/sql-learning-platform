@@ -414,7 +414,7 @@ interface MarkdownRendererProps {
 
 const MarkdownRenderer = React.memo(function MarkdownRenderer({ content }: MarkdownRendererProps) {
   const rendered = useMemo(() => renderMarkdownNodes(content), [content]);
-  return <>{rendered}</>;
+  return <div className="max-w-[72ch] leading-[1.72]">{rendered}</div>;
 });
 
 export default MarkdownRenderer;

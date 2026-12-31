@@ -215,7 +215,7 @@ const ProblemDescription = React.memo(function ProblemDescription({
       {/* Tab Body */}
       <div className="p-5 flex-1 overflow-y-auto select-text">
         {activeSubTab === 'description' && (
-          <div className="font-serif text-[13px] text-slate-300 leading-relaxed tracking-wide">
+          <div className="font-sans text-[14px] text-slate-300 leading-[1.7] max-w-[72ch]">
             {problem.ordered && (
               <div className="mb-3 px-3 py-1.5 rounded bg-cyan-950/25 border border-cyan-500/20 text-[11px] text-cyan-300 font-sans flex items-center gap-1.5">
                 <ArrowUpDown size={12} className="shrink-0" />

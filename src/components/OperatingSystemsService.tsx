@@ -28,6 +28,7 @@ import {
   Play,
   Layers,
   Image as ImageIcon,
+  Sliders,
 } from 'lucide-react';
 import {
   osChapters,
@@ -39,13 +40,17 @@ import { useOsProgress } from '../hooks/useOsProgress';
 import MarkdownRenderer, { parseInlineCode } from './MarkdownRenderer';
 import OsDiagram from './OsDiagram';
 import OsStudyPlan from './OsStudyPlan';
+import OsSimulator from './OsSimulator';
+import LessonNotesBox from './LessonNotesBox';
 import PdfViewer from './PdfViewer';
 
 export type OsProgressApi = ReturnType<typeof useOsProgress>;
 
 interface OperatingSystemsServiceProps {
   osProgress: OsProgressApi;
-  initialSubView?: 'lessons' | 'plan' | 'pdf';
+  initialSubView?: 'lessons' | 'lab' | 'plan' | 'pdf';
+  lessonNotes?: Record<string, string>;
+  onChangeNote?: (lessonKey: string, text: string) => void;
   onAfterReset?: () => void;
 }
 
@@ -64,6 +69,8 @@ const DIFF_BADGE: Record<OsDifficulty, string> = {
 export default function OperatingSystemsService({
   osProgress,
   initialSubView = 'lessons',
+  lessonNotes,
+  onChangeNote,
   onAfterReset,
 }: OperatingSystemsServiceProps) {
   const {
@@ -79,7 +86,7 @@ export default function OperatingSystemsService({
     stats,
   } = osProgress;
 
-  const [subView, setSubView] = useState<'lessons' | 'plan' | 'pdf'>(initialSubView);
+  const [subView, setSubView] = useState<'lessons' | 'lab' | 'plan' | 'pdf'>(initialSubView);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -227,6 +234,18 @@ export default function OperatingSystemsService({
             </button>
             <button
               type="button"
+              onClick={() => setSubView('lab')}
+              className={`px-2.5 py-1 rounded text-[11px] font-bold flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors ${
+                subView === 'lab'
+                  ? 'bg-cyan-500/20 text-cyan-400'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Sliders size={12} />
+              <span>Algorithm Lab</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setSubView('plan')}
               className={`px-2.5 py-1 rounded text-[11px] font-bold flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors ${
                 subView === 'plan'
@@ -294,6 +313,8 @@ export default function OperatingSystemsService({
       {/* Main Content */}
       {subView === 'pdf' ? (
         <PdfViewer key="codehelp-os-pdf" pdfUrl="/OS_Full_Notes.pdf" />
+      ) : subView === 'lab' ? (
+        <OsSimulator />
       ) : subView === 'plan' ? (
         <OsStudyPlan
           key={resetCount}
@@ -767,6 +788,15 @@ export default function OperatingSystemsService({
                       ))}
                     </ul>
                   </div>
+
+                  {lessonNotes && onChangeNote && (
+                    <LessonNotesBox
+                      key={`os:${activeLesson.id}`}
+                      lessonKey={`os:${activeLesson.id}`}
+                      value={lessonNotes[`os:${activeLesson.id}`] || ''}
+                      onChange={onChangeNote}
+                    />
+                  )}
                 </div>
 
                 {/* Completion Controls */}

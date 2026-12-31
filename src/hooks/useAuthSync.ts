@@ -18,6 +18,7 @@ import {
   signInWithUsername,
   signUpWithUsername,
   signOutAccount,
+  changeAccountPassword,
 } from '../services/cloudSync';
 
 export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'error';
@@ -27,14 +28,17 @@ interface UseAuthSyncParams {
   sdHydrated: boolean;
   jsHydrated: boolean;
   osHydrated: boolean;
+  notesHydrated: boolean;
   dbmsSnapshot: DbmsProgressSnapshot;
   sdSnapshot: SdProgressSnapshot;
   jsSnapshot: JsProgressSnapshot;
   osSnapshot: OsProgressSnapshot;
+  lessonNotes: Record<string, string>;
   applyDbmsSnapshot: (snap: DbmsProgressSnapshot) => void;
   applySdSnapshot: (snap: SdProgressSnapshot) => void;
   applyJsSnapshot: (snap: JsProgressSnapshot) => void;
   applyOsSnapshot: (snap: OsProgressSnapshot) => void;
+  applyLessonNotes: (notes: Record<string, string>) => void;
 }
 
 export function useAuthSync({
@@ -42,14 +46,17 @@ export function useAuthSync({
   sdHydrated,
   jsHydrated,
   osHydrated,
+  notesHydrated,
   dbmsSnapshot,
   sdSnapshot,
   jsSnapshot,
   osSnapshot,
+  lessonNotes,
   applyDbmsSnapshot,
   applySdSnapshot,
   applyJsSnapshot,
   applyOsSnapshot,
+  applyLessonNotes,
 }: UseAuthSyncParams) {
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState<boolean>(true);
@@ -66,12 +73,14 @@ export function useAuthSync({
   const sdSnapRef = useRef(sdSnapshot);
   const jsSnapRef = useRef(jsSnapshot);
   const osSnapRef = useRef(osSnapshot);
+  const notesRef = useRef(lessonNotes);
   useEffect(() => {
     dbmsSnapRef.current = dbmsSnapshot;
     sdSnapRef.current = sdSnapshot;
     jsSnapRef.current = jsSnapshot;
     osSnapRef.current = osSnapshot;
-  }, [dbmsSnapshot, sdSnapshot, jsSnapshot, osSnapshot]);
+    notesRef.current = lessonNotes;
+  }, [dbmsSnapshot, sdSnapshot, jsSnapshot, osSnapshot, lessonNotes]);
 
   // 1. Initialize Firebase Analytics & subscribe to Firebase Auth state
   useEffect(() => {
@@ -95,7 +104,7 @@ export function useAuthSync({
 
   // 2. Perform initial Cloud Load + Union Merge once authenticated & local storage hydrated
   useEffect(() => {
-    if (!user || !dbmsHydrated || !sdHydrated || !jsHydrated || !osHydrated) return;
+    if (!user || !dbmsHydrated || !sdHydrated || !jsHydrated || !osHydrated || !notesHydrated) return;
     if (syncedUidRef.current === user.uid) return;
 
     let cancelled = false;
@@ -113,17 +122,20 @@ export function useAuthSync({
         const mergedSd = mergeSdSnapshots(sdSnapRef.current, cloud?.systemDesign);
         const mergedJs = mergeJsSnapshots(jsSnapRef.current, cloud?.javascript);
         const mergedOs = mergeOsSnapshots(osSnapRef.current, cloud?.operatingSystems);
+        const mergedNotes = { ...(cloud?.lessonNotes || {}), ...notesRef.current };
 
         applyDbmsSnapshot(mergedDbms);
         applySdSnapshot(mergedSd);
         applyJsSnapshot(mergedJs);
         applyOsSnapshot(mergedOs);
+        applyLessonNotes(mergedNotes);
 
         const serialized = JSON.stringify({
           dbms: mergedDbms,
           systemDesign: mergedSd,
           javascript: mergedJs,
           operatingSystems: mergedOs,
+          lessonNotes: mergedNotes,
         });
         lastSavedPayloadRef.current = serialized;
         syncedUidRef.current = uid;
@@ -134,6 +146,7 @@ export function useAuthSync({
           systemDesign: mergedSd,
           javascript: mergedJs,
           operatingSystems: mergedOs,
+          lessonNotes: mergedNotes,
         });
         if (!cancelled) {
           setSyncStatus('synced');
@@ -163,10 +176,12 @@ export function useAuthSync({
     sdHydrated,
     jsHydrated,
     osHydrated,
+    notesHydrated,
     applyDbmsSnapshot,
     applySdSnapshot,
     applyJsSnapshot,
     applyOsSnapshot,
+    applyLessonNotes,
   ]);
 
   // 3. Debounced auto-sync to Cloud Firestore whenever progress changes while signed in
@@ -178,6 +193,7 @@ export function useAuthSync({
       systemDesign: sdSnapshot,
       javascript: jsSnapshot,
       operatingSystems: osSnapshot,
+      lessonNotes,
     };
     const serialized = JSON.stringify(payload);
     if (serialized === lastSavedPayloadRef.current) return;
@@ -206,7 +222,7 @@ export function useAuthSync({
     return () => {
       if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
     };
-  }, [user, dbmsSnapshot, sdSnapshot, jsSnapshot, osSnapshot]);
+  }, [user, dbmsSnapshot, sdSnapshot, jsSnapshot, osSnapshot, lessonNotes]);
 
   // Manual / immediate cloud flush (used by "Sync Now" & Reset Progress)
   const syncNow = useCallback(
@@ -215,18 +231,22 @@ export function useAuthSync({
       systemDesign: SdProgressSnapshot;
       javascript: JsProgressSnapshot;
       operatingSystems: OsProgressSnapshot;
+      lessonNotes?: Record<string, string>;
     }) => {
       if (!user) return;
       if (syncTimerRef.current) {
         clearTimeout(syncTimerRef.current);
         syncTimerRef.current = null;
       }
-      const payload = overridePayload || {
-        dbms: dbmsSnapRef.current,
-        systemDesign: sdSnapRef.current,
-        javascript: jsSnapRef.current,
-        operatingSystems: osSnapRef.current,
-      };
+      const payload = overridePayload
+        ? { ...overridePayload, lessonNotes: overridePayload.lessonNotes ?? notesRef.current }
+        : {
+            dbms: dbmsSnapRef.current,
+            systemDesign: sdSnapRef.current,
+            javascript: jsSnapRef.current,
+            operatingSystems: osSnapRef.current,
+            lessonNotes: notesRef.current,
+          };
       setSyncStatus('syncing');
       setSyncError(null);
       try {
@@ -266,6 +286,13 @@ export function useAuthSync({
     setSyncError(null);
   }, []);
 
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string) => {
+      await changeAccountPassword(currentPassword, newPassword);
+    },
+    []
+  );
+
   return {
     user,
     username: getDisplayUsername(user),
@@ -276,6 +303,7 @@ export function useAuthSync({
     login,
     signup,
     logout,
+    changePassword,
     syncNow,
   };
 }

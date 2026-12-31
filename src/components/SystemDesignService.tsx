@@ -36,12 +36,15 @@ import {
 import { useSystemDesignProgress } from '../hooks/useSystemDesignProgress';
 import MarkdownRenderer, { parseInlineCode } from './MarkdownRenderer';
 import SystemDesignStudyPlan from './SystemDesignStudyPlan';
+import LessonNotesBox from './LessonNotesBox';
 
 export type SystemDesignProgressApi = ReturnType<typeof useSystemDesignProgress>;
 
 interface SystemDesignServiceProps {
   sdProgress: SystemDesignProgressApi;
   initialSubView?: 'lessons' | 'plan';
+  lessonNotes?: Record<string, string>;
+  onChangeNote?: (lessonKey: string, text: string) => void;
   onAfterReset?: () => void;
 }
 
@@ -60,6 +63,8 @@ const DIFF_BADGE: Record<SdDifficulty, string> = {
 export default function SystemDesignService({
   sdProgress,
   initialSubView = 'lessons',
+  lessonNotes,
+  onChangeNote,
   onAfterReset,
 }: SystemDesignServiceProps) {
   const {
@@ -728,6 +733,15 @@ export default function SystemDesignService({
                       ))}
                     </ul>
                   </div>
+
+                  {lessonNotes && onChangeNote && (
+                    <LessonNotesBox
+                      key={`sd:${activeLesson.id}`}
+                      lessonKey={`sd:${activeLesson.id}`}
+                      value={lessonNotes[`sd:${activeLesson.id}`] || ''}
+                      onChange={onChangeNote}
+                    />
+                  )}
                 </div>
 
                 {/* Completion Controls */}

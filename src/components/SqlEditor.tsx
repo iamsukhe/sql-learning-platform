@@ -569,42 +569,42 @@ const SqlEditor = React.memo(function SqlEditor({
   return (
     <div className="bg-slate-900 border border-slate-800 rounded-lg shadow-lg overflow-hidden flex flex-col h-full">
       {/* Editor Header / Toolbar */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-slate-950/50 border-b border-slate-800 min-h-[48px] gap-2">
-        <div className="flex items-center gap-2 font-semibold text-slate-200 text-sm">
-          <Code size={16} className="text-cyan-400" />
-          <span>SQL Editor</span>
-          <span className="hidden xl:inline text-[10px] font-normal text-slate-500 bg-slate-950 px-2 py-0.5 rounded border border-slate-800/80">
-            Ctrl+Space Autocomplete • ⌘/Ctrl+Enter Run
+      <div className="flex items-center justify-between px-3.5 py-2 bg-slate-950/50 border-b border-slate-800 min-h-[48px] gap-2 overflow-hidden">
+        <div className="flex items-center gap-2 font-semibold text-slate-200 text-sm min-w-0">
+          <Code size={15} className="text-cyan-400 shrink-0" />
+          <span className="whitespace-nowrap">SQL Editor</span>
+          <span className="hidden 2xl:inline text-[11px] font-normal text-slate-500 bg-slate-950 px-2 py-0.5 rounded border border-slate-800/80 whitespace-nowrap">
+            Ctrl+Space • ⌘/Ctrl+Enter Run
           </span>
         </div>
 
-        <div className="flex gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
-            className="px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-950 border border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-slate-100 flex items-center gap-1 transition-colors cursor-pointer"
+            className="h-8 px-2.5 rounded text-xs font-semibold bg-slate-950 border border-slate-800 text-slate-400 hover:bg-slate-800 hover:text-slate-100 flex items-center gap-1 whitespace-nowrap transition-colors cursor-pointer"
             onClick={onReset}
             title="Reset code to default template"
           >
-            <RotateCcw size={13} />
+            <RotateCcw size={13} className="shrink-0" />
             <span className="hidden sm:inline">Reset</span>
           </button>
 
           <button
-            className="px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-950 border border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-slate-100 disabled:opacity-50 flex items-center gap-1 transition-colors cursor-pointer"
+            className="h-8 px-2.5 rounded text-xs font-semibold bg-slate-950 border border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-slate-100 disabled:opacity-50 flex items-center gap-1 whitespace-nowrap transition-colors cursor-pointer"
             onClick={onRun}
             disabled={isEvaluating}
             title="Run Query (Ctrl/Cmd + Enter)"
           >
-            <Play size={13} className="fill-current text-cyan-400" />
+            <Play size={13} className="fill-current text-cyan-400 shrink-0" />
             <span>Run</span>
           </button>
 
           <button
-            className="px-3.5 py-1.5 rounded text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-50 flex items-center gap-1 transition-colors cursor-pointer"
+            className="h-8 px-3 rounded text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-50 flex items-center gap-1 whitespace-nowrap transition-colors cursor-pointer"
             onClick={onSubmit}
             disabled={isEvaluating}
             title="Evaluate against all test cases (Ctrl/Cmd + Shift + Enter)"
           >
-            <CheckSquare size={13} />
+            <CheckSquare size={13} className="shrink-0" />
             <span>{isEvaluating ? 'Checking...' : 'Submit'}</span>
           </button>
         </div>

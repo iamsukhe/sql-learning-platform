@@ -1,11 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Outfit:wght@300..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Lora", Georgia, serif;
-  --font-sans: "Outfit", "Inter", system-ui, sans-serif;
+  --font-serif: "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Overriding Slate shades in Tailwind with Cozy Sepia Colors */
+  /* Neutral Slate Scale (Theme-Responsive) */
   --color-slate-50: var(--slate-50);
   --color-slate-100: var(--slate-100);
   --color-slate-200: var(--slate-200);
@@ -18,7 +19,7 @@
   --color-slate-900: var(--slate-900);
   --color-slate-950: var(--slate-950);
 
-  /* Overriding Cyan shades in Tailwind with Terracotta/Leather Colors */
+  /* Primary Engineering Accent Scale (Sky / Royal Blue) */
   --color-cyan-50: var(--cyan-50);
   --color-cyan-100: var(--cyan-100);
   --color-cyan-200: var(--cyan-200);
@@ -31,7 +32,7 @@
   --color-cyan-900: var(--cyan-900);
   --color-cyan-950: var(--cyan-950);
 
-  /* Overriding Blue shades in Tailwind with Cozy Leather partners for gradients */
+  /* Partner Brand Accent Scale (Indigo / Blue Gradients) */
   --color-blue-50: var(--blue-50);
   --color-blue-100: var(--blue-100);
   --color-blue-200: var(--blue-200);
@@ -44,7 +45,7 @@
   --color-blue-900: var(--blue-900);
   --color-blue-950: var(--blue-950);
 
-  /* Theme-aware semantic colors (Emerald, Amber, Rose, Red) for sharp Light & Dark contrast */
+  /* Theme-Aware Semantic Colors (WCAG AA+ in Light & Dark) */
   --color-emerald-300: var(--emerald-300);
   --color-emerald-400: var(--emerald-400);
   --color-emerald-500: var(--emerald-500);
@@ -73,116 +74,116 @@
 }
 
 :root, [data-theme='light'] {
-  /* Warm Sepia Light Book Theme (High-Contrast Readable Palette) */
-  --slate-950: #f7f1e5; /* Book page base bg */
-  --slate-900: #efe6d4; /* Card & panel background */
-  --slate-800: #d9c9a8; /* Crisp warm borders */
-  --slate-700: #bfa982; /* Hover borders */
-  --slate-600: #7f7058; /* Secondary utility icons */
-  --slate-500: #665843; /* Labels & metadata (high readability) */
-  --slate-400: #463b2b; /* Body copy */
-  --slate-300: #2f271b; /* Main sub-headers & sidebar items */
-  --slate-200: #1e1810; /* Bold headings */
-  --slate-100: #120e09; /* Deepest ink titles */
-  --slate-50: #0a0805;
+  /* Modern Executive Light Theme — Cool Porcelain & Crisp Pure White Cards */
+  --slate-950: #f8fafc; /* Base canvas & light button text */
+  --slate-900: #ffffff; /* Elevated crisp white panels & cards */
+  --slate-800: #e2e8f0; /* Clean hairline borders */
+  --slate-700: #cbd5e1; /* Hover borders */
+  --slate-600: #94a3b8; /* Subtle utility icons */
+  --slate-500: #64748b; /* Labels & metadata */
+  --slate-400: #475569; /* Secondary body copy */
+  --slate-300: #334155; /* Primary prose & sidebar items */
+  --slate-200: #1e293b; /* Strong subheadings */
+  --slate-100: #0f172a; /* Ink-black titles */
+  --slate-50: #020617;
 
-  /* Terracotta Leather Accents for Cyan (Dark Ink Text + Soft Tinted Badge BGs) */
-  --cyan-50: #fdf5f0;
-  --cyan-100: #fbe6d8;
-  --cyan-200: #f8ccb0;
-  --cyan-300: #8f350a; /* Deep terracotta for inline code/math */
-  --cyan-400: #a84210; /* High-contrast burnt terracotta text & icons */
-  --cyan-500: #be4f18; /* Rich terracotta for buttons & progress bars */
-  --cyan-600: #9f3d0e;
-  --cyan-700: #c48458;
-  --cyan-800: #d9aa86;
-  --cyan-900: #ebd0b9;
-  --cyan-950: #f3dfd0; /* Soft warm peach tint for badge/pill backgrounds */
+  /* Royal Engineering Blue Primary Accent (High-Contrast on White & Soft Ice Tints) */
+  --cyan-50: #eff6ff;
+  --cyan-100: #dbeafe;
+  --cyan-200: #bfdbfe;
+  --cyan-300: #1d4ed8; /* Inline code & math text */
+  --cyan-400: #2563eb; /* Brand links, icons, active highlights */
+  --cyan-500: #2563eb; /* Primary CTA start (pairs with white --slate-950 text) */
+  --cyan-600: #1d4ed8;
+  --cyan-700: #60a5fa;
+  --cyan-800: #93c5fd;
+  --cyan-900: #dbeafe;
+  --cyan-950: #eff6ff; /* Subtle ice-blue badge/pill surface */
 
-  /* Leather Brown Accents for Blue (to blend in gradients) */
-  --blue-50: #fbf5f2;
-  --blue-100: #f6e6dc;
-  --blue-200: #edcebe;
-  --blue-300: #8b3a1c;
-  --blue-400: #9f4624;
-  --blue-500: #a64d2a;
-  --blue-600: #8f3e1e;
-  --blue-700: #783217;
-  --blue-800: #602712;
-  --blue-900: #4a1d0d;
-  --blue-950: #f0dcd2;
+  /* Indigo Partner for Clean Button & Progress Gradients */
+  --blue-50: #eef2ff;
+  --blue-100: #e0e7ff;
+  --blue-200: #c7d2fe;
+  --blue-300: #4338ca;
+  --blue-400: #4f46e5;
+  --blue-500: #3b82f6;
+  --blue-600: #1d4ed8; /* Primary CTA end */
+  --blue-700: #1e40af;
+  --blue-800: #1e3a8a;
+  --blue-900: #e0e7ff;
+  --blue-950: #eef2ff;
 
-  /* Semantic Emerald (Easy / Beginner / Active / Solved) */
+  /* Semantic Emerald (Solved / Easy / Beginner) */
   --emerald-300: #065f46;
-  --emerald-400: #046c4e; /* Deep forest green text (WCAG AA+) */
+  --emerald-400: #047857;
   --emerald-500: #059669;
   --emerald-600: #047857;
-  --emerald-900: #bce7d2;
-  --emerald-950: #d6f3e4; /* Clean soft mint pill background */
+  --emerald-900: #a7f3d0;
+  --emerald-950: #ecfdf5;
 
-  /* Semantic Amber (Medium / Intermediate / Streak / Bookmarks / Hints) */
+  /* Semantic Amber (Medium / Streak / Bookmarks / Hints) */
   --amber-300: #78350f;
-  --amber-400: #9a4708; /* Deep ochre-amber text (WCAG AA+) */
-  --amber-500: #b45309;
-  --amber-900: #f3d6a4;
-  --amber-950: #fae8c8; /* Soft warm honey pill background */
+  --amber-400: #b45309;
+  --amber-500: #d97706;
+  --amber-900: #fde68a;
+  --amber-950: #fffbeb;
 
-  /* Semantic Rose & Red (Hard / Advanced / SQL Errors / Failed Tests) */
+  /* Semantic Rose & Red (Hard / Errors / Destructive) */
   --rose-300: #881337;
-  --rose-400: #9f1239;
-  --rose-500: #be123c;
-  --rose-900: #f5c2c7;
-  --rose-950: #fbe0e2;
+  --rose-400: #be123c;
+  --rose-500: #e11d48;
+  --rose-900: #fecdd3;
+  --rose-950: #fff1f2;
 
   --red-300: #991b1b;
   --red-400: #b91c1c;
   --red-500: #dc2626;
   --red-600: #dc2626;
-  --red-900: #f5c2c2;
-  --red-950: #fde2e2;
+  --red-900: #fecaca;
+  --red-950: #fef2f2;
 }
 
 [data-theme='dark'] {
-  /* Cozy Dark Book Theme (Night Reading) */
-  --slate-950: #161310;
-  --slate-900: #221d18;
-  --slate-800: #332b24;
-  --slate-700: #42382f;
-  --slate-600: #5e5145;
-  --slate-500: #827263;
-  --slate-400: #ad9e90;
-  --slate-300: #d6cabf;
-  --slate-200: #ebdcd0;
-  --slate-100: #fcf6f0;
-  --slate-50: #fffdfa;
+  /* Modern Pro Dark Theme — Obsidian Midnight Slate (Linear / Vercel / GitHub) */
+  --slate-950: #090d16; /* Deep midnight obsidian canvas */
+  --slate-900: #0f1623; /* Elevated panel & card surface */
+  --slate-800: #1e293b; /* Crisp hairline borders */
+  --slate-700: #334155; /* Hover & interactive borders */
+  --slate-600: #475569; /* Muted icons */
+  --slate-500: #64748b; /* Subtle metadata & captions */
+  --slate-400: #94a3b8; /* Secondary body text */
+  --slate-300: #cbd5e1; /* Primary reading prose */
+  --slate-200: #e2e8f0; /* Subheadings */
+  --slate-100: #f8fafc; /* Pure crisp titles */
+  --slate-50: #ffffff;
 
-  /* Radiant Amber Gold Accents for Dark Cyan */
-  --cyan-50: #fff9f2;
-  --cyan-100: #ffeccc;
-  --cyan-200: #ffd699;
-  --cyan-300: #ffbd66;
-  --cyan-400: #e69138;
-  --cyan-500: #c97824;
-  --cyan-600: #a85f16;
-  --cyan-700: #85470d;
-  --cyan-800: #663307;
-  --cyan-900: #4a2103;
-  --cyan-950: #2b1000;
+  /* Luminous Sky Blue Primary Accent (8.5:1+ contrast with --slate-950 button ink) */
+  --cyan-50: #f0f9ff;
+  --cyan-100: #e0f2fe;
+  --cyan-200: #bae6fd;
+  --cyan-300: #7dd3fc;
+  --cyan-400: #38bdf8; /* Crisp sky blue for icons, links, inline code */
+  --cyan-500: #38bdf8; /* Primary CTA start (high contrast with dark #090d16 text) */
+  --cyan-600: #0ea5e9;
+  --cyan-700: #0369a1;
+  --cyan-800: #075985;
+  --cyan-900: #0c4a6e;
+  --cyan-950: #082f49; /* Deep slate-blue badge surface */
 
-  /* Warm Gold / Terracotta Partner for Dark Blue */
-  --blue-50: #fffbf7;
-  --blue-100: #fef0e3;
-  --blue-200: #fddcbd;
-  --blue-300: #fbc28d;
-  --blue-400: #f4a259;
-  --blue-500: #d48855;
-  --blue-600: #b36b3f;
-  --blue-700: #91512f;
-  --blue-800: #733c21;
-  --blue-900: #5c2c16;
-  --blue-950: #331508;
+  /* Bright Azure Partner for Dark-Mode Gradients */
+  --blue-50: #eff6ff;
+  --blue-100: #dbeafe;
+  --blue-200: #bfdbfe;
+  --blue-300: #93c5fd;
+  --blue-400: #60a5fa;
+  --blue-500: #3b82f6;
+  --blue-600: #60a5fa; /* Primary CTA end (keeps dark #090d16 text razor-sharp!) */
+  --blue-700: #1d4ed8;
+  --blue-800: #1e40af;
+  --blue-900: #1e3a8a;
+  --blue-950: #172554;
 
-  /* Standard Vivid Dark-Mode Semantic Colors */
+  /* Vivid Dark-Mode Semantic Colors */
   --emerald-300: #6ee7b7;
   --emerald-400: #34d399;
   --emerald-500: #10b981;
@@ -210,18 +211,41 @@
   --red-950: #450a0a;
 }
 
-/* Scrollbar customization */
+/* Professional Typography & Rendering Polish */
+html,
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.font-mono,
+code,
+pre {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle, refined elevation shadows in Light Mode instead of heavy dark drop shadows */
+[data-theme='light'] .shadow-lg {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+[data-theme='light'] .shadow-2xl {
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+/* Sleek Custom Scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--slate-950);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: var(--slate-800);
   border-radius: 9999px;
-  border: 2px solid var(--slate-950);
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--slate-700);

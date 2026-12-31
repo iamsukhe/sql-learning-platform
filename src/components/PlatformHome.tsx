@@ -22,6 +22,9 @@ import {
   Play,
   Cloud,
   LogIn,
+  Timer,
+  Sliders,
+  Search,
 } from 'lucide-react';
 import { ProgressStats } from '../hooks/useProgress';
 import { SyncStatus } from '../hooks/useAuthSync';
@@ -49,9 +52,11 @@ interface PlatformHomeProps {
   onOpenSdLesson: (lessonId: string) => void;
   onOpenJavaScript: (subView?: 'lessons' | 'plan' | 'pdf') => void;
   onOpenJsLesson: (lessonId: string) => void;
-  onOpenOs: (subView?: 'lessons' | 'plan' | 'pdf') => void;
+  onOpenOs: (subView?: 'lessons' | 'lab' | 'plan' | 'pdf') => void;
   onOpenOsLesson: (lessonId: string) => void;
   onOpenDbmsAnalytics: () => void;
+  onOpenMockQuiz: () => void;
+  onOpenSearch: () => void;
 }
 
 const UPCOMING_TRACKS = [
@@ -88,6 +93,8 @@ export default function PlatformHome({
   onOpenOs,
   onOpenOsLesson,
   onOpenDbmsAnalytics,
+  onOpenMockQuiz,
+  onOpenSearch,
 }: PlatformHomeProps) {
   const sdStats = sdProgress.stats;
   const jsStats = jsProgress.stats;
@@ -271,7 +278,7 @@ export default function PlatformHome({
               className="text-[11px] font-semibold text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"
             >
               <BarChart3 size={12} />
-              <span>Detailed DBMS Analytics &amp; Backup</span>
+              <span>Unified Analytics &amp; 12-Week Heatmap</span>
             </button>
           </div>
 
@@ -338,6 +345,72 @@ export default function PlatformHome({
                 {dbmsStats.bookmarkedCount} DBMS • {sdStats.bookmarkedCount} SD • {jsStats.bookmarkedCount} JS • {osStats.bookmarkedCount} OS
               </div>
             </div>
+          </div>
+
+          {/* Quick Interactive Tools Bar */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <button
+              type="button"
+              onClick={onOpenMockQuiz}
+              className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyan-500/50 flex items-center justify-between gap-3 text-left cursor-pointer transition-colors group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-lg bg-amber-950/60 border border-amber-500/35 flex items-center justify-center shrink-0">
+                  <Timer size={16} className="text-amber-400" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-slate-100 group-hover:text-cyan-400 transition-colors truncate">
+                    Placement Mock Quiz
+                  </div>
+                  <div className="text-[11px] text-slate-500 truncate">
+                    Timed 4-subject SDE test
+                  </div>
+                </div>
+              </div>
+              <ArrowRight size={13} className="text-slate-600 group-hover:text-cyan-400 shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenOs('lab')}
+              className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyan-500/50 flex items-center justify-between gap-3 text-left cursor-pointer transition-colors group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-lg bg-cyan-950/60 border border-cyan-500/35 flex items-center justify-center shrink-0">
+                  <Sliders size={16} className="text-cyan-400" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-slate-100 group-hover:text-cyan-400 transition-colors truncate">
+                    OS Algorithm Lab
+                  </div>
+                  <div className="text-[11px] text-slate-500 truncate">
+                    Live Gantt &amp; Paging sims
+                  </div>
+                </div>
+              </div>
+              <ArrowRight size={13} className="text-slate-600 group-hover:text-cyan-400 shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyan-500/50 flex items-center justify-between gap-3 text-left cursor-pointer transition-colors group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-lg bg-emerald-950/60 border border-emerald-500/35 flex items-center justify-center shrink-0">
+                  <Search size={16} className="text-emerald-400" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-slate-100 group-hover:text-cyan-400 transition-colors truncate">
+                    Quick Search ({totalLessonsAll} Topics)
+                  </div>
+                  <div className="text-[11px] text-slate-500 truncate">
+                    Press ⌘K / Ctrl+K anywhere
+                  </div>
+                </div>
+              </div>
+              <ArrowRight size={13} className="text-slate-600 group-hover:text-cyan-400 shrink-0" />
+            </button>
           </div>
         </section>
 

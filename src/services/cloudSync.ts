@@ -3,6 +3,9 @@ import {
   signInWithEmailAndPassword,
   signOut,
   updateProfile,
+  updatePassword,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
   User,
 } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
@@ -50,6 +53,7 @@ export interface CloudUserProgress {
   systemDesign?: Partial<SdProgressSnapshot>;
   javascript?: Partial<JsProgressSnapshot>;
   operatingSystems?: Partial<OsProgressSnapshot>;
+  lessonNotes?: Record<string, string>;
 }
 
 export function normalizeUsername(raw: string): string {
@@ -184,6 +188,30 @@ export async function signOutAccount(): Promise<void> {
 }
 
 /**
+ * Re-authenticate and update the signed-in user's password.
+ */
+export async function changeAccountPassword(
+  currentPassword: string,
+  newPassword: string
+): Promise<void> {
+  const auth = requireAuth();
+  const user = auth.currentUser;
+  if (!user || !user.email) {
+    throw new Error('You must be signed in to change your password.');
+  }
+  const passErr = validatePassword(newPassword);
+  if (passErr) throw new Error(passErr);
+
+  try {
+    const credential = EmailAuthProvider.credential(user.email, currentPassword);
+    await reauthenticateWithCredential(user, credential);
+    await updatePassword(user, newPassword);
+  } catch (err) {
+    throw new Error(mapFirebaseAuthError(err));
+  }
+}
+
+/**
  * Load a user's unified course progress document from Cloud Firestore.
  */
 export async function loadCloudProgress(uid: string): Promise<CloudUserProgress | null> {
@@ -205,6 +233,7 @@ export async function saveCloudProgress(
     systemDesign: SdProgressSnapshot;
     javascript: JsProgressSnapshot;
     operatingSystems: OsProgressSnapshot;
+    lessonNotes?: Record<string, string>;
   }
 ): Promise<void> {
   const db = requireDb();
@@ -218,6 +247,7 @@ export async function saveCloudProgress(
     systemDesign: payload.systemDesign,
     javascript: payload.javascript,
     operatingSystems: payload.operatingSystems,
+    ...(payload.lessonNotes ? { lessonNotes: payload.lessonNotes } : {}),
   };
   await setDoc(ref, docData, { merge: true });
 }

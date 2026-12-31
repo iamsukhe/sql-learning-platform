@@ -230,7 +230,7 @@ export default function ErdViewer({ type }: ErdViewerProps) {
         subtitle: 'Rectangle',
         svg: (
           <svg viewBox="0 0 160 64" className="w-full h-16">
-            <rect x="30" y="14" width="100" height="36" rx="6" fill="#0f172a" stroke="#e69138" strokeWidth="2" />
+            <rect x="30" y="14" width="100" height="36" rx="6" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
             <text x="80" y="36" fill="#f8fafc" textAnchor="middle" fontSize="11" fontWeight="700">Customer</text>
           </svg>
         ),
@@ -282,7 +282,7 @@ export default function ErdViewer({ type }: ErdViewerProps) {
         subtitle: 'Underlined Oval',
         svg: (
           <svg viewBox="0 0 160 64" className="w-full h-16">
-            <ellipse cx="80" cy="32" rx="48" ry="18" fill="#0f172a" stroke="#e69138" strokeWidth="1.8" />
+            <ellipse cx="80" cy="32" rx="48" ry="18" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.8" />
             <text x="80" y="35" fill="#ffd699" textAnchor="middle" fontSize="11" fontWeight="700" textDecoration="underline">Cust_ID</text>
           </svg>
         ),
@@ -330,7 +330,7 @@ export default function ErdViewer({ type }: ErdViewerProps) {
         svg: (
           <svg viewBox="0 0 160 64" className="w-full h-16">
             <line x1="58" y1="32" x2="104" y2="32" stroke="#94a3b8" strokeWidth="2" />
-            <rect x="10" y="18" width="48" height="28" rx="4" fill="#0f172a" stroke="#e69138" strokeWidth="1.6" />
+            <rect x="10" y="18" width="48" height="28" rx="4" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.6" />
             <text x="34" y="35" fill="#f8fafc" textAnchor="middle" fontSize="8.5" fontWeight="700">Cust</text>
             <polygon points="126,16 148,32 126,48 104,32" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.6" />
             <text x="126" y="35" fill="#bae6fd" textAnchor="middle" fontSize="8" fontWeight="700">REL</text>
@@ -359,9 +359,9 @@ export default function ErdViewer({ type }: ErdViewerProps) {
             <line x1="48" y1="32" x2="112" y2="32" stroke="#38bdf8" strokeWidth="2" />
             <text x="60" y="24" fill="#38bdf8" fontSize="11" fontWeight="800">1</text>
             <text x="94" y="24" fill="#38bdf8" fontSize="11" fontWeight="800">N</text>
-            <rect x="8" y="18" width="40" height="28" rx="4" fill="#0f172a" stroke="#e69138" strokeWidth="1.6" />
+            <rect x="8" y="18" width="40" height="28" rx="4" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.6" />
             <text x="28" y="35" fill="#f8fafc" textAnchor="middle" fontSize="9" fontWeight="700">A</text>
-            <rect x="112" y="18" width="40" height="28" rx="4" fill="#0f172a" stroke="#e69138" strokeWidth="1.6" />
+            <rect x="112" y="18" width="40" height="28" rx="4" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.6" />
             <text x="132" y="35" fill="#f8fafc" textAnchor="middle" fontSize="9" fontWeight="700">B</text>
           </svg>
         ),
@@ -434,7 +434,7 @@ export default function ErdViewer({ type }: ErdViewerProps) {
               <text x="550" y="152" fill="#64748b" fontSize="8" textAnchor="middle">Total</text>
 
               {/* Strong Entity: Customer */}
-              <rect x="60" y="112" width="100" height="42" rx="6" fill="#0f172a" stroke="#e69138" strokeWidth="2" />
+              <rect x="60" y="112" width="100" height="42" rx="6" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
               <text x="110" y="137" fill="#f8fafc" textAnchor="middle" fontSize="11.5" fontWeight="700">Customer</text>
 
               {/* Relationship: BORROWS */}
@@ -442,7 +442,7 @@ export default function ErdViewer({ type }: ErdViewerProps) {
               <text x="255" y="136.5" fill="#bae6fd" textAnchor="middle" fontSize="9" fontWeight="700">BORROWS</text>
 
               {/* Strong Entity: Loan */}
-              <rect x="340" y="112" width="90" height="42" rx="6" fill="#0f172a" stroke="#e69138" strokeWidth="2" />
+              <rect x="340" y="112" width="90" height="42" rx="6" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
               <text x="385" y="137" fill="#f8fafc" textAnchor="middle" fontSize="11.5" fontWeight="700">Loan</text>
 
               {/* Identifying Relationship: HAS (Double Diamond) */}
@@ -457,7 +457,7 @@ export default function ErdViewer({ type }: ErdViewerProps) {
 
               {/* Customer Attributes */}
               {/* Key: Cust_ID */}
-              <ellipse cx="52" cy="48" rx="40" ry="15" fill="#020617" stroke="#e69138" strokeWidth="1.6" />
+              <ellipse cx="52" cy="48" rx="40" ry="15" fill="#020617" stroke="#38bdf8" strokeWidth="1.6" />
               <text x="52" y="51" fill="#ffd699" textAnchor="middle" fontSize="9.5" fontWeight="700" textDecoration="underline">Cust_ID</text>
 
               {/* Composite: Name -> First, Last */}
@@ -480,7 +480,7 @@ export default function ErdViewer({ type }: ErdViewerProps) {
               <text x="168" y="252" fill="#64748b" textAnchor="middle" fontSize="8">Derived</text>
 
               {/* Loan Attributes */}
-              <ellipse cx="340" cy="48" rx="40" ry="15" fill="#020617" stroke="#e69138" strokeWidth="1.6" />
+              <ellipse cx="340" cy="48" rx="40" ry="15" fill="#020617" stroke="#38bdf8" strokeWidth="1.6" />
               <text x="340" y="51" fill="#ffd699" textAnchor="middle" fontSize="9.5" fontWeight="700" textDecoration="underline">Loan_No</text>
 
               <ellipse cx="435" cy="48" rx="38" ry="15" fill="#020617" stroke="#a855f7" strokeWidth="1.5" />
@@ -521,13 +521,13 @@ export default function ErdViewer({ type }: ErdViewerProps) {
           <svg width="640" height="275" viewBox="0 0 640 275" className="max-w-full font-sans shrink-0">
             <defs>
               <marker id="spec-arrow-down" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#e69138" />
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8" />
               </marker>
             </defs>
 
             {/* Top-Down Direction Side Indicator */}
-            <line x1="28" y1="52" x2="28" y2="215" stroke="#e69138" strokeWidth="1.5" strokeDasharray="4,3" markerEnd="url(#spec-arrow-down)" />
-            <text x="16" y="138" fill="#e69138" fontSize="9" fontWeight="700" textAnchor="middle" transform="rotate(-90 16 138)">
+            <line x1="28" y1="52" x2="28" y2="215" stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="4,3" markerEnd="url(#spec-arrow-down)" />
+            <text x="16" y="138" fill="#38bdf8" fontSize="9" fontWeight="700" textAnchor="middle" transform="rotate(-90 16 138)">
               TOP-DOWN
             </text>
 
@@ -536,7 +536,7 @@ export default function ErdViewer({ type }: ErdViewerProps) {
             <line x1="385" y1="44" x2="452" y2="44" stroke="#475569" strokeWidth="1.4" />
 
             {/* Superclass -> IS-A Triangle */}
-            <line x1="320" y1="68" x2="320" y2="96" stroke="#e69138" strokeWidth="2" markerEnd="url(#spec-arrow-down)" />
+            <line x1="320" y1="68" x2="320" y2="96" stroke="#38bdf8" strokeWidth="2" markerEnd="url(#spec-arrow-down)" />
 
             {/* IS-A Triangle -> Subclasses */}
             <line x1="296" y1="138" x2="135" y2="176" stroke="#38bdf8" strokeWidth="1.8" />
@@ -549,7 +549,7 @@ export default function ErdViewer({ type }: ErdViewerProps) {
             <line x1="505" y1="218" x2="505" y2="238" stroke="#475569" strokeWidth="1.4" />
 
             {/* Shared Attributes of Person */}
-            <ellipse cx="145" cy="44" rx="44" ry="16" fill="#020617" stroke="#e69138" strokeWidth="1.6" />
+            <ellipse cx="145" cy="44" rx="44" ry="16" fill="#020617" stroke="#38bdf8" strokeWidth="1.6" />
             <text x="145" y="47.5" fill="#ffd699" textAnchor="middle" fontSize="9.5" fontWeight="700" textDecoration="underline">Person_ID</text>
 
             <ellipse cx="495" cy="44" rx="44" ry="16" fill="#020617" stroke="#a855f7" strokeWidth="1.5" />
@@ -557,7 +557,7 @@ export default function ErdViewer({ type }: ErdViewerProps) {
 
             {/* Superclass: Person */}
             <text x="320" y="16" fill="#94a3b8" textAnchor="middle" fontSize="9" fontWeight="600">Superclass (General Entity)</text>
-            <rect x="255" y="24" width="130" height="44" rx="7" fill="#0f172a" stroke="#e69138" strokeWidth="2.2" />
+            <rect x="255" y="24" width="130" height="44" rx="7" fill="#0f172a" stroke="#38bdf8" strokeWidth="2.2" />
             <text x="320" y="50" fill="#f8fafc" textAnchor="middle" fontSize="12.5" fontWeight="700">Person</text>
 
             {/* IS-A Triangle (Inverted for Top-Down Specialization) */}
@@ -649,19 +649,19 @@ export default function ErdViewer({ type }: ErdViewerProps) {
             <text x="320" y="134" fill="#a7f3d0" textAnchor="middle" fontSize="10" fontWeight="800">IS-A</text>
 
             {/* Lower-level Entity 1: Car */}
-            <rect x="75" y="176" width="120" height="42" rx="6" fill="#0f172a" stroke="#e69138" strokeWidth="1.8" />
+            <rect x="75" y="176" width="120" height="42" rx="6" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.8" />
             <text x="135" y="201" fill="#f8fafc" textAnchor="middle" fontSize="11.5" fontWeight="700">Car</text>
             <ellipse cx="135" cy="253" rx="44" ry="15" fill="#020617" stroke="#a855f7" strokeWidth="1.5" />
             <text x="135" y="256.5" fill="#e2e8f0" textAnchor="middle" fontSize="9.5">Seats</text>
 
             {/* Lower-level Entity 2: Jeep */}
-            <rect x="260" y="176" width="120" height="42" rx="6" fill="#0f172a" stroke="#e69138" strokeWidth="1.8" />
+            <rect x="260" y="176" width="120" height="42" rx="6" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.8" />
             <text x="320" y="201" fill="#f8fafc" textAnchor="middle" fontSize="11.5" fontWeight="700">Jeep</text>
             <ellipse cx="320" cy="253" rx="46" ry="15" fill="#020617" stroke="#a855f7" strokeWidth="1.5" />
             <text x="320" y="256.5" fill="#e2e8f0" textAnchor="middle" fontSize="9.5">Drive_4x4</text>
 
             {/* Lower-level Entity 3: Bus */}
-            <rect x="445" y="176" width="120" height="42" rx="6" fill="#0f172a" stroke="#e69138" strokeWidth="1.8" />
+            <rect x="445" y="176" width="120" height="42" rx="6" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.8" />
             <text x="505" y="201" fill="#f8fafc" textAnchor="middle" fontSize="11.5" fontWeight="700">Bus</text>
             <ellipse cx="505" cy="253" rx="46" ry="15" fill="#020617" stroke="#a855f7" strokeWidth="1.5" />
             <text x="505" y="256.5" fill="#e2e8f0" textAnchor="middle" fontSize="9.5">Route_No</text>
@@ -709,7 +709,7 @@ export default function ErdViewer({ type }: ErdViewerProps) {
             <line x1="370" y1="84" x2="430" y2="84" stroke="#38bdf8" strokeWidth="2" />
 
             {/* Employee Entity */}
-            <rect x="100" y="62" width="110" height="44" rx="6" fill="#0f172a" stroke="#e69138" strokeWidth="2" />
+            <rect x="100" y="62" width="110" height="44" rx="6" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
             <text x="155" y="88" fill="#f8fafc" textAnchor="middle" fontSize="11.5" fontWeight="700">Employee</text>
 
             {/* WORKS_ON Relationship Diamond */}
@@ -717,7 +717,7 @@ export default function ErdViewer({ type }: ErdViewerProps) {
             <text x="320" y="87.5" fill="#bae6fd" textAnchor="middle" fontSize="9.5" fontWeight="700">WORKS_ON</text>
 
             {/* Project Entity */}
-            <rect x="430" y="62" width="110" height="44" rx="6" fill="#0f172a" stroke="#e69138" strokeWidth="2" />
+            <rect x="430" y="62" width="110" height="44" rx="6" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
             <text x="485" y="88" fill="#f8fafc" textAnchor="middle" fontSize="11.5" fontWeight="700">Project</text>
 
             {/* Connection from Aggregated Box -> REQUIRES -> Machine / Tool */}

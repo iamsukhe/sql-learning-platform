@@ -34,7 +34,7 @@ export default function SystemDesignDiagram({ type }: SystemDesignDiagramProps) 
           <svg width="640" height="205" viewBox="0 0 640 205" className="max-w-full shrink-0">
             <defs>
               <marker id="sd-arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#e69138" />
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8" />
               </marker>
               <marker id="sd-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8" />
@@ -45,7 +45,7 @@ export default function SystemDesignDiagram({ type }: SystemDesignDiagramProps) 
             </defs>
 
             {/* Client */}
-            <rect x="24" y="72" width="120" height="58" rx="8" fill="#0f172a" stroke="#e69138" strokeWidth="2" />
+            <rect x="24" y="72" width="120" height="58" rx="8" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
             <text x="84" y="97" fill="#f8fafc" textAnchor="middle" fontSize="11.5" fontWeight="700">Client / Browser</text>
             <text x="84" y="114" fill="#94a3b8" textAnchor="middle" fontSize="9">app.example.com</text>
 
@@ -64,8 +64,8 @@ export default function SystemDesignDiagram({ type }: SystemDesignDiagramProps) 
             <text x="165" y="34" fill="#c084fc" fontSize="8.5" fontWeight="700">1. DNS Lookup</text>
 
             {/* Step 2: HTTPS Request */}
-            <line x1="146" y1="92" x2="486" y2="92" stroke="#e69138" strokeWidth="2" markerEnd="url(#sd-arrow-cyan)" />
-            <text x="320" y="84" fill="#ffd699" textAnchor="middle" fontSize="9.5" fontWeight="700">
+            <line x1="146" y1="92" x2="486" y2="92" stroke="#38bdf8" strokeWidth="2" markerEnd="url(#sd-arrow-cyan)" />
+            <text x="320" y="84" fill="#bae6fd" textAnchor="middle" fontSize="9.5" fontWeight="700">
               2. TCP/TLS Handshake + HTTP GET /api/users
             </text>
 
@@ -97,16 +97,16 @@ export default function SystemDesignDiagram({ type }: SystemDesignDiagramProps) 
           <svg width="640" height="200" viewBox="0 0 640 200" className="max-w-full shrink-0">
             {/* Left Box: Vertical */}
             <rect x="12" y="12" width="296" height="176" rx="10" fill="#0f172a" fillOpacity="0.6" stroke="#334155" strokeWidth="1.5" />
-            <text x="160" y="34" fill="#e69138" textAnchor="middle" fontSize="11" fontWeight="800">VERTICAL SCALING (SCALE UP)</text>
+            <text x="160" y="34" fill="#38bdf8" textAnchor="middle" fontSize="11" fontWeight="800">VERTICAL SCALING (SCALE UP)</text>
             <rect x="40" y="74" width="64" height="50" rx="6" fill="#020617" stroke="#94a3b8" strokeWidth="1.5" />
             <text x="72" y="96" fill="#e2e8f0" textAnchor="middle" fontSize="9.5" fontWeight="700">4 CPU</text>
             <text x="72" y="111" fill="#94a3b8" textAnchor="middle" fontSize="8.5">8 GB RAM</text>
 
-            <text x="136" y="103" fill="#e69138" textAnchor="middle" fontSize="16" fontWeight="800">→</text>
+            <text x="136" y="103" fill="#38bdf8" textAnchor="middle" fontSize="16" fontWeight="800">→</text>
 
-            <rect x="168" y="52" width="118" height="90" rx="8" fill="#020617" stroke="#e69138" strokeWidth="2.2" />
+            <rect x="168" y="52" width="118" height="90" rx="8" fill="#020617" stroke="#38bdf8" strokeWidth="2.2" />
             <text x="227" y="88" fill="#f8fafc" textAnchor="middle" fontSize="11.5" fontWeight="800">64 CPU</text>
-            <text x="227" y="105" fill="#ffd699" textAnchor="middle" fontSize="10" fontWeight="700">256 GB RAM</text>
+            <text x="227" y="105" fill="#bae6fd" textAnchor="middle" fontSize="10" fontWeight="700">256 GB RAM</text>
             <text x="227" y="124" fill="#94a3b8" textAnchor="middle" fontSize="8">Hardware ceiling &amp; SPOF</text>
             <text x="160" y="172" fill="#94a3b8" textAnchor="middle" fontSize="9">Bigger single machine — simple, but limited</text>
 
@@ -152,12 +152,12 @@ export default function SystemDesignDiagram({ type }: SystemDesignDiagramProps) 
         <div className="w-full overflow-x-auto flex justify-center">
           <svg width="640" height="205" viewBox="0 0 640 205" className="max-w-full shrink-0">
             {/* Users */}
-            <rect x="20" y="72" width="110" height="54" rx="8" fill="#0f172a" stroke="#e69138" strokeWidth="2" />
+            <rect x="20" y="72" width="110" height="54" rx="8" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
             <text x="75" y="96" fill="#f8fafc" textAnchor="middle" fontSize="11" fontWeight="700">Clients</text>
             <text x="75" y="112" fill="#94a3b8" textAnchor="middle" fontSize="8.5">10k req/sec</text>
 
             {/* Arrow Clients -> LB */}
-            <line x1="130" y1="99" x2="210" y2="99" stroke="#e69138" strokeWidth="2.2" />
+            <line x1="130" y1="99" x2="210" y2="99" stroke="#38bdf8" strokeWidth="2.2" />
 
             {/* Load Balancer */}
             <rect x="212" y="56" width="150" height="86" rx="10" fill="#0f172a" stroke="#38bdf8" strokeWidth="2.2" />
@@ -204,7 +204,7 @@ export default function SystemDesignDiagram({ type }: SystemDesignDiagramProps) 
         <div className="w-full overflow-x-auto flex justify-center">
           <svg width="640" height="215" viewBox="0 0 640 215" className="max-w-full shrink-0">
             {/* App Service */}
-            <rect x="30" y="75" width="140" height="60" rx="8" fill="#0f172a" stroke="#e69138" strokeWidth="2" />
+            <rect x="30" y="75" width="140" height="60" rx="8" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
             <text x="100" y="102" fill="#f8fafc" textAnchor="middle" fontSize="11.5" fontWeight="700">Backend Service</text>
             <text x="100" y="119" fill="#94a3b8" textAnchor="middle" fontSize="9">Read user:42</text>
 
@@ -219,8 +219,8 @@ export default function SystemDesignDiagram({ type }: SystemDesignDiagramProps) 
             <text x="541" y="159" fill="#94a3b8" textAnchor="middle" fontSize="8.5">Source of Truth</text>
 
             {/* Step 1: Check Cache */}
-            <path d="M 140 75 Q 190 42 273 45" fill="none" stroke="#e69138" strokeWidth="2" />
-            <text x="186" y="42" fill="#ffd699" fontSize="9" fontWeight="700">1. Check Cache (Hit → Return)</text>
+            <path d="M 140 75 Q 190 42 273 45" fill="none" stroke="#38bdf8" strokeWidth="2" />
+            <text x="186" y="42" fill="#bae6fd" fontSize="9" fontWeight="700">1. Check Cache (Hit → Return)</text>
 
             {/* Step 2: Cache Miss -> Query DB */}
             <line x1="170" y1="125" x2="465" y2="145" stroke="#38bdf8" strokeWidth="2" strokeDasharray="5,3" />
@@ -250,9 +250,9 @@ export default function SystemDesignDiagram({ type }: SystemDesignDiagramProps) 
         <div className="w-full overflow-x-auto flex justify-center">
           <svg width="640" height="205" viewBox="0 0 640 205" className="max-w-full shrink-0">
             {/* Router */}
-            <rect x="210" y="14" width="220" height="50" rx="8" fill="#0f172a" stroke="#e69138" strokeWidth="2" />
+            <rect x="210" y="14" width="220" height="50" rx="8" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
             <text x="320" y="36" fill="#f8fafc" textAnchor="middle" fontSize="11.5" fontWeight="700">Shard Router / Proxy</text>
-            <text x="320" y="52" fill="#ffd699" textAnchor="middle" fontSize="9">shard = hash(user_id) % 3</text>
+            <text x="320" y="52" fill="#bae6fd" textAnchor="middle" fontSize="9">shard = hash(user_id) % 3</text>
 
             <line x1="260" y1="64" x2="115" y2="106" stroke="#38bdf8" strokeWidth="1.8" />
             <line x1="320" y1="64" x2="320" y2="106" stroke="#38bdf8" strokeWidth="1.8" />
@@ -291,11 +291,11 @@ export default function SystemDesignDiagram({ type }: SystemDesignDiagramProps) 
         <div className="w-full overflow-x-auto flex justify-center">
           <svg width="640" height="205" viewBox="0 0 640 205" className="max-w-full shrink-0">
             {/* Producers */}
-            <rect x="20" y="56" width="124" height="58" rx="8" fill="#0f172a" stroke="#e69138" strokeWidth="2" />
+            <rect x="20" y="56" width="124" height="58" rx="8" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
             <text x="82" y="81" fill="#f8fafc" textAnchor="middle" fontSize="11" fontWeight="700">Order Service</text>
-            <text x="82" y="98" fill="#ffd699" textAnchor="middle" fontSize="8.5">Producer</text>
+            <text x="82" y="98" fill="#bae6fd" textAnchor="middle" fontSize="8.5">Producer</text>
 
-            <line x1="144" y1="85" x2="196" y2="85" stroke="#e69138" strokeWidth="2" />
+            <line x1="144" y1="85" x2="196" y2="85" stroke="#38bdf8" strokeWidth="2" />
 
             {/* Message Broker / Queue */}
             <rect x="198" y="42" width="184" height="86" rx="10" fill="#0f172a" stroke="#a855f7" strokeWidth="2" />
@@ -338,9 +338,9 @@ export default function SystemDesignDiagram({ type }: SystemDesignDiagramProps) 
         <div className="w-full overflow-x-auto flex justify-center">
           <svg width="640" height="230" viewBox="0 0 640 230" className="max-w-full shrink-0">
             {/* API Gateway */}
-            <rect x="200" y="12" width="240" height="46" rx="8" fill="#0f172a" stroke="#e69138" strokeWidth="2.2" />
+            <rect x="200" y="12" width="240" height="46" rx="8" fill="#0f172a" stroke="#38bdf8" strokeWidth="2.2" />
             <text x="320" y="33" fill="#f8fafc" textAnchor="middle" fontSize="11.5" fontWeight="800">API Gateway</text>
-            <text x="320" y="48" fill="#ffd699" textAnchor="middle" fontSize="8.5">Auth • Rate Limit • Routing • TLS</text>
+            <text x="320" y="48" fill="#bae6fd" textAnchor="middle" fontSize="8.5">Auth • Rate Limit • Routing • TLS</text>
 
             {/* Gateway to Services */}
             <line x1="255" y1="58" x2="115" y2="96" stroke="#38bdf8" strokeWidth="1.8" />
@@ -362,8 +362,8 @@ export default function SystemDesignDiagram({ type }: SystemDesignDiagramProps) 
             ))}
 
             {/* Async Event Bus Arrow */}
-            <line x1="195" y1="120" x2="240" y2="120" stroke="#e69138" strokeWidth="1.4" strokeDasharray="4,3" />
-            <line x1="400" y1="120" x2="445" y2="120" stroke="#e69138" strokeWidth="1.4" strokeDasharray="4,3" />
+            <line x1="195" y1="120" x2="240" y2="120" stroke="#38bdf8" strokeWidth="1.4" strokeDasharray="4,3" />
+            <line x1="400" y1="120" x2="445" y2="120" stroke="#38bdf8" strokeWidth="1.4" strokeDasharray="4,3" />
             <text x="320" y="222" fill="#94a3b8" textAnchor="middle" fontSize="9">
               Each service owns its data • Sync calls via gRPC/REST • Async events via Kafka/RabbitMQ
             </text>
@@ -388,10 +388,10 @@ export default function SystemDesignDiagram({ type }: SystemDesignDiagramProps) 
           <svg width="680" height="275" viewBox="0 0 680 275" className="max-w-full shrink-0">
             {/* Row 1: Client -> CDN -> Load Balancer -> API Gateway */}
             {[
-              { x: 16, w: 120, title: 'Client / App', sub: 'Web & Mobile', stroke: '#e69138' },
+              { x: 16, w: 120, title: 'Client / App', sub: 'Web & Mobile', stroke: '#38bdf8' },
               { x: 168, w: 120, title: 'CDN Edge', sub: 'Static & Media', stroke: '#38bdf8' },
               { x: 320, w: 130, title: 'Load Balancer', sub: 'L4/L7 + TLS', stroke: '#38bdf8' },
-              { x: 484, w: 176, title: 'API Gateway', sub: 'Auth • Rate Limit • Route', stroke: '#e69138' },
+              { x: 484, w: 176, title: 'API Gateway', sub: 'Auth • Rate Limit • Route', stroke: '#38bdf8' },
             ].map((node, idx) => (
               <g key={node.title}>
                 <rect x={node.x} y="16" width={node.w} height="52" rx="8" fill="#0f172a" stroke={node.stroke} strokeWidth="2" />
@@ -404,9 +404,9 @@ export default function SystemDesignDiagram({ type }: SystemDesignDiagramProps) 
             ))}
 
             {/* Down arrow from API Gateway to Microservices */}
-            <line x1="572" y1="68" x2="572" y2="106" stroke="#e69138" strokeWidth="2" />
-            <line x1="572" y1="106" x2="340" y2="106" stroke="#e69138" strokeWidth="1.6" />
-            <line x1="340" y1="106" x2="340" y2="122" stroke="#e69138" strokeWidth="2" />
+            <line x1="572" y1="68" x2="572" y2="106" stroke="#38bdf8" strokeWidth="2" />
+            <line x1="572" y1="106" x2="340" y2="106" stroke="#38bdf8" strokeWidth="1.6" />
+            <line x1="340" y1="106" x2="340" y2="122" stroke="#38bdf8" strokeWidth="2" />
 
             {/* Row 2: Microservices Cluster */}
             <rect x="210" y="122" width="260" height="52" rx="8" fill="#0f172a" stroke="#10b981" strokeWidth="2.2" />
@@ -469,8 +469,8 @@ export default function SystemDesignDiagram({ type }: SystemDesignDiagramProps) 
             <circle cx="200" cy="36" r="14" fill="#0f172a" stroke="#10b981" strokeWidth="2.2" />
             <text x="200" y="40" fill="#a7f3d0" textAnchor="middle" fontSize="9.5" fontWeight="800">S1</text>
 
-            <circle cx="271" cy="159" r="14" fill="#0f172a" stroke="#e69138" strokeWidth="2.2" />
-            <text x="271" y="163" fill="#ffd699" textAnchor="middle" fontSize="9.5" fontWeight="800">S2</text>
+            <circle cx="271" cy="159" r="14" fill="#0f172a" stroke="#38bdf8" strokeWidth="2.2" />
+            <text x="271" y="163" fill="#bae6fd" textAnchor="middle" fontSize="9.5" fontWeight="800">S2</text>
 
             <circle cx="129" cy="159" r="14" fill="#0f172a" stroke="#a855f7" strokeWidth="2.2" />
             <text x="129" y="163" fill="#e9d5ff" textAnchor="middle" fontSize="9.5" fontWeight="800">S3</text>
@@ -487,7 +487,7 @@ export default function SystemDesignDiagram({ type }: SystemDesignDiagramProps) 
 
             {/* Explanation Box on Right */}
             <rect x="355" y="28" width="265" height="176" rx="10" fill="#0f172a" stroke="#334155" strokeWidth="1.4" />
-            <text x="372" y="54" fill="#e69138" fontSize="10.5" fontWeight="800">WHY IT BEATS hash(k) % N</text>
+            <text x="372" y="54" fill="#38bdf8" fontSize="10.5" fontWeight="800">WHY IT BEATS hash(k) % N</text>
             <text x="372" y="76" fill="#cbd5e1" fontSize="9.5">1. Every key walks clockwise to the</text>
             <text x="372" y="90" fill="#cbd5e1" fontSize="9.5">   first server it meets on the ring.</text>
             <text x="372" y="114" fill="#a7f3d0" fontSize="9.5">2. Adding/removing 1 server moves</text>
@@ -513,7 +513,7 @@ export default function SystemDesignDiagram({ type }: SystemDesignDiagramProps) 
           <svg width="660" height="190" viewBox="0 0 660 190" className="max-w-full shrink-0">
             {[
               { x: 10, stage: 'Stage 1', users: '1 – 1K', title: 'Single Box', detail: 'App + DB together', color: '#94a3b8' },
-              { x: 140, stage: 'Stage 2', users: '1K – 50K', title: 'Split & LB', detail: 'Separate DB + LB', color: '#e69138' },
+              { x: 140, stage: 'Stage 2', users: '1K – 50K', title: 'Split & LB', detail: 'Separate DB + LB', color: '#38bdf8' },
               { x: 270, stage: 'Stage 3', users: '50K – 500K', title: 'Cache + CDN', detail: 'Redis + Read Replicas', color: '#38bdf8' },
               { x: 400, stage: 'Stage 4', users: '500K – 5M', title: 'Async + Scale', detail: 'Kafka + Stateless Fleet', color: '#a855f7' },
               { x: 530, stage: 'Stage 5', users: '5M+ Global', title: 'Shard + Multi-AZ', detail: 'Shards + Multi-Region', color: '#10b981' },

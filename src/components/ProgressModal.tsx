@@ -15,23 +15,49 @@ import {
   Trash2,
   Layers,
   Clock,
+  CalendarDays,
 } from 'lucide-react';
 import { ProgressStats, ProgressExportData } from '../hooks/useProgress';
+
+export interface CourseOverviewItem {
+  id: string;
+  label: string;
+  solved: number;
+  total: number;
+  percent: number;
+}
 
 interface ProgressModalProps {
   isOpen: boolean;
   onClose: () => void;
   stats: ProgressStats;
+  platformCourses?: CourseOverviewItem[];
+  allActivityDates?: string[];
   onJumpToProblem: (problemId: string) => void;
   onExport: () => ProgressExportData;
   onImport: (data: Partial<ProgressExportData>) => boolean;
   onReset: () => void;
 }
 
+function buildHeatmapDays(activeDates: string[]): { key: string; label: string; active: boolean }[] {
+  const activeSet = new Set(activeDates);
+  const now = new Date();
+  const days: { key: string; label: string; active: boolean }[] = [];
+  for (let offset = 83; offset >= 0; offset--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const label = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    days.push({ key, label, active: activeSet.has(key) });
+  }
+  return days;
+}
+
 export default function ProgressModal({
   isOpen,
   onClose,
   stats,
+  platformCourses,
+  allActivityDates,
   onJumpToProblem,
   onExport,
   onImport,
@@ -116,6 +142,71 @@ export default function ProgressModal({
 
         {/* Scrollable Content */}
         <div className="p-5 overflow-y-auto flex-1 flex flex-col gap-5">
+          {/* Unified 4-Course Overview + 12-Week Study Activity Heatmap */}
+          {platformCourses && platformCourses.length > 0 && (
+            <div className="p-4 rounded-lg bg-slate-950/50 border border-slate-800 flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+                  All DevQuest Courses Progress
+                </span>
+                <span className="text-[11px] font-mono text-slate-400">
+                  {platformCourses.reduce((s, c) => s + c.solved, 0)} /{' '}
+                  {platformCourses.reduce((s, c) => s + c.total, 0)} Total Completed
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {platformCourses.map((c) => (
+                  <div
+                    key={c.id}
+                    className="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex flex-col gap-1.5"
+                  >
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-bold text-slate-200 truncate">{c.label}</span>
+                      <span className="font-mono text-cyan-400 font-bold">{c.percent}%</span>
+                    </div>
+                    <div className="h-1.5 bg-slate-950 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-cyan-500 to-blue-500"
+                        style={{ width: `${c.percent}%` }}
+                      />
+                    </div>
+                    <div className="text-[10px] font-mono text-slate-500">
+                      {c.solved} / {c.total}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {allActivityDates && (
+            <div className="p-4 rounded-lg bg-slate-950/40 border border-slate-800 flex flex-col gap-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                  <CalendarDays size={12} className="text-emerald-400" />
+                  12-Week Study Activity Heatmap
+                </span>
+                <span className="text-[11px] font-mono text-slate-400">
+                  {new Set(allActivityDates).size} total active day
+                  {new Set(allActivityDates).size === 1 ? '' : 's'}
+                </span>
+              </div>
+              <div className="grid grid-cols-12 sm:grid-cols-[repeat(21,minmax(0,1fr))] gap-1">
+                {buildHeatmapDays(allActivityDates).map((day) => (
+                  <div
+                    key={day.key}
+                    title={`${day.label}: ${day.active ? 'Studied ✓' : 'No activity'}`}
+                    className={`h-3.5 rounded-[3px] border transition-colors ${
+                      day.active
+                        ? 'bg-emerald-500 border-emerald-400'
+                        : 'bg-slate-900 border-slate-800/80'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Top Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-3.5 rounded-lg bg-slate-950/50 border border-slate-800 flex flex-col gap-1">

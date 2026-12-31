@@ -4,11 +4,24 @@ import "@/styles/globals.css";
 
 export const metadata: Metadata = {
   title: "DevQuest | Interactive Engineering Learning Platform",
-  description: "A unified interactive engineering learning hub featuring DBMSQuest (hands-on SQLite sandbox & DBMS mastery) and System Design (HLD/LLD, architecture diagrams & 16 real-world case studies).",
+  description:
+    "A unified interactive engineering learning hub featuring DBMSQuest (live SQLite sandbox), System Design (HLD/LLD & 16 case studies), JavaScript (Namaste JS + live Playground), and Operating Systems (CodeHelp curriculum + interactive simulators).",
   keywords: [
-    "DevQuest", "DBMSQuest", "System Design", "DBMS", "SQL", "Learn SQL",
-    "Interactive SQL", "Backend Engineering", "HLD", "LLD", "SQLite compiler",
-    "Database tutorials", "Distributed Systems", "Study Plan"
+    "DevQuest",
+    "DBMSQuest",
+    "System Design",
+    "JavaScript",
+    "Namaste JavaScript",
+    "Operating Systems",
+    "CodeHelp OS",
+    "DBMS",
+    "SQL",
+    "Interactive SQL",
+    "Backend Engineering",
+    "HLD",
+    "LLD",
+    "SQLite compiler",
+    "Study Plan",
   ],
   authors: [{ name: "DevQuest Team" }],
   metadataBase: new URL("https://dbms-quest.vercel.app"),
@@ -17,7 +30,8 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "DevQuest | Interactive Engineering Learning Platform",
-    description: "Learn SQL/DBMS interactively with DBMSQuest and master scalable System Design with architecture diagrams, real-world case studies, and structured study plans.",
+    description:
+      "Master DBMS/SQL, System Design, JavaScript, and Operating Systems with live sandboxes, visual diagrams, interactive simulators, and cloud-synced study plans.",
     url: "https://dbms-quest.vercel.app",
     siteName: "DevQuest",
     locale: "en_US",
@@ -26,7 +40,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "DevQuest | Interactive Engineering Learning Platform",
-    description: "Interactive SQL/DBMS practice (DBMSQuest) + Complete System Design roadmap & study plans in one unified learning hub.",
+    description:
+      "Interactive DBMSQuest, System Design, JavaScript Playground, and Operating Systems in one unified engineering hub.",
   },
   icons: {
     icon: "/favicon.png",
@@ -40,7 +55,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      </head>
+      <body className="antialiased" suppressHydrationWarning>
         <Script
           src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.12.0/sql-wasm.js"
           strategy="beforeInteractive"

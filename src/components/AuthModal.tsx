@@ -41,6 +41,7 @@ interface AuthModalProps {
   onLogin: (username: string, password: string) => Promise<unknown>;
   onSignup: (username: string, password: string) => Promise<unknown>;
   onLogout: () => Promise<void>;
+  onChangePassword?: (currentPassword: string, newPassword: string) => Promise<void>;
   onSyncNow: () => Promise<void>;
 }
 
@@ -63,6 +64,7 @@ export default function AuthModal({
   onLogin,
   onSignup,
   onLogout,
+  onChangePassword,
   onSyncNow,
 }: AuthModalProps) {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
@@ -72,6 +74,12 @@ export default function AuthModal({
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Change password state (signed-in view)
+  const [showPassChange, setShowPassChange] = useState(false);
+  const [currPass, setCurrPass] = useState('');
+  const [nextPass, setNextPass] = useState('');
+  const [passMsg, setPassMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   if (!isOpen) return null;
 
@@ -118,7 +126,31 @@ export default function AuthModal({
     try {
       await onLogout();
       resetForm();
+      setShowPassChange(false);
+      setCurrPass('');
+      setNextPass('');
+      setPassMsg(null);
       onClose();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handlePasswordUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!onChangePassword) return;
+    setPassMsg(null);
+    setSubmitting(true);
+    try {
+      await onChangePassword(currPass, nextPass);
+      setCurrPass('');
+      setNextPass('');
+      setPassMsg({ type: 'ok', text: 'Password updated successfully!' });
+    } catch (err) {
+      setPassMsg({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Could not update password.',
+      });
     } finally {
       setSubmitting(false);
     }
@@ -243,6 +275,67 @@ export default function AuthModal({
                 </div>
               </div>
             </div>
+
+            {/* Optional Change Password Toggle */}
+            {onChangePassword && (
+              <div className="rounded-lg bg-slate-950/40 border border-slate-800 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPassChange((v) => !v);
+                    setPassMsg(null);
+                  }}
+                  className="w-full px-3 py-2 text-left text-xs font-semibold text-slate-300 hover:text-cyan-400 flex items-center justify-between cursor-pointer"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <Lock size={12} className="text-cyan-400" />
+                    <span>Change Password</span>
+                  </span>
+                  <span className="text-[10px] text-slate-500">
+                    {showPassChange ? 'Hide' : 'Update'}
+                  </span>
+                </button>
+                {showPassChange && (
+                  <form
+                    onSubmit={handlePasswordUpdate}
+                    className="p-3 border-t border-slate-800 flex flex-col gap-2"
+                  >
+                    <input
+                      type="password"
+                      required
+                      placeholder="Current password"
+                      value={currPass}
+                      onChange={(e) => setCurrPass(e.target.value)}
+                      className="w-full px-3 py-1.5 rounded bg-slate-950 border border-slate-800 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-cyan-500"
+                    />
+                    <input
+                      type="password"
+                      required
+                      placeholder="New password (min 6 chars)"
+                      value={nextPass}
+                      onChange={(e) => setNextPass(e.target.value)}
+                      className="w-full px-3 py-1.5 rounded bg-slate-950 border border-slate-800 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-cyan-500"
+                    />
+                    {passMsg && (
+                      <div
+                        className={`text-[11px] font-semibold ${
+                          passMsg.type === 'ok' ? 'text-emerald-400' : 'text-red-400'
+                        }`}
+                      >
+                        {passMsg.text}
+                      </div>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="py-1.5 rounded bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs disabled:opacity-50 cursor-pointer"
+                    >
+                      {submitting ? 'Updating...' : 'Save New Password'}
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
 
             <div className="flex items-center gap-2 pt-2 border-t border-slate-800">
               <button

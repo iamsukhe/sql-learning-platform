@@ -32,6 +32,7 @@ import {
   CloudOff,
   RefreshCw,
   LogIn,
+  Search,
 } from 'lucide-react';
 import { problems, problemMetaMap, COURSE_STATS } from '../data/problems';
 import { sdLessons } from '../data/systemDesign';
@@ -51,6 +52,7 @@ import { useProgress } from '../hooks/useProgress';
 import { useSystemDesignProgress } from '../hooks/useSystemDesignProgress';
 import { useJavaScriptProgress } from '../hooks/useJavaScriptProgress';
 import { useOsProgress } from '../hooks/useOsProgress';
+import { useLessonNotes } from '../hooks/useLessonNotes';
 import { useAuthSync } from '../hooks/useAuthSync';
 import Sidebar from '../components/Sidebar';
 import SchemaViewer from '../components/SchemaViewer';
@@ -59,7 +61,7 @@ import ResultsPanel from '../components/ResultsPanel';
 import PdfViewer from '../components/PdfViewer';
 import MarkdownRenderer, { parseInlineCode } from '../components/MarkdownRenderer';
 import ProblemDescription from '../components/ProblemDescription';
-import ProgressModal from '../components/ProgressModal';
+import ProgressModal, { CourseOverviewItem } from '../components/ProgressModal';
 import StudyPlanView from '../components/StudyPlanView';
 import SystemDesignService from '../components/SystemDesignService';
 import JavaScriptService from '../components/JavaScriptService';
@@ -67,6 +69,9 @@ import OperatingSystemsService from '../components/OperatingSystemsService';
 import PlatformHome from '../components/PlatformHome';
 import AuthModal from '../components/AuthModal';
 import TheoryQuizTask from '../components/TheoryQuizTask';
+import CommandPalette from '../components/CommandPalette';
+import MockInterviewModal from '../components/MockInterviewModal';
+import LessonNotesBox from '../components/LessonNotesBox';
 
 export default function Home() {
   const {
@@ -96,26 +101,30 @@ export default function Home() {
   const sdProgress = useSystemDesignProgress();
   const jsProgress = useJavaScriptProgress();
   const osProgress = useOsProgress();
+  const lessonNotesApi = useLessonNotes();
   const authSync = useAuthSync({
     dbmsHydrated,
     sdHydrated: sdProgress.hydrated,
     jsHydrated: jsProgress.hydrated,
     osHydrated: osProgress.hydrated,
+    notesHydrated: lessonNotesApi.hydrated,
     dbmsSnapshot,
     sdSnapshot: sdProgress.snapshot,
     jsSnapshot: jsProgress.snapshot,
     osSnapshot: osProgress.snapshot,
+    lessonNotes: lessonNotesApi.notes,
     applyDbmsSnapshot,
     applySdSnapshot: sdProgress.applySnapshot,
     applyJsSnapshot: jsProgress.applySnapshot,
     applyOsSnapshot: osProgress.applySnapshot,
+    applyLessonNotes: lessonNotesApi.applyNotes,
   });
 
   const [sdLaunchSubView, setSdLaunchSubView] = useState<'lessons' | 'plan'>('lessons');
   const [sdLaunchVersion, setSdLaunchVersion] = useState<number>(0);
   const [jsLaunchSubView, setJsLaunchSubView] = useState<'lessons' | 'plan' | 'pdf'>('lessons');
   const [jsLaunchVersion, setJsLaunchVersion] = useState<number>(0);
-  const [osLaunchSubView, setOsLaunchSubView] = useState<'lessons' | 'plan' | 'pdf'>('lessons');
+  const [osLaunchSubView, setOsLaunchSubView] = useState<'lessons' | 'lab' | 'plan' | 'pdf'>('lessons');
   const [osLaunchVersion, setOsLaunchVersion] = useState<number>(0);
 
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
@@ -123,7 +132,10 @@ export default function Home() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [isProgressModalOpen, setIsProgressModalOpen] = useState<boolean>(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
+  const [isCommandOpen, setIsCommandOpen] = useState<boolean>(false);
+  const [isMockQuizOpen, setIsMockQuizOpen] = useState<boolean>(false);
   const [resetVersion, setResetVersion] = useState<number>(0);
+  const urlAppliedRef = useRef<boolean>(false);
 
   const [isDbLoaded, setIsDbLoaded] = useState(false);
   const [dbError, setDbError] = useState<string | null>(null);
@@ -177,6 +189,93 @@ export default function Home() {
       setTheme(savedTheme);
     });
   }, []);
+
+  // Global Cmd/Ctrl + K Command Palette shortcut
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  // Read shareable deep-link query params (?course=...&lesson=...) on mount & browser Back/Forward
+  const applyLocationQuery = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const course = params.get('course');
+    const lesson = params.get('lesson');
+    if (!course) return;
+
+    if (course === 'home') {
+      selectView('home');
+    } else if (course === 'dbms') {
+      if (lesson) selectProblem(lesson);
+      selectView('sql');
+    } else if (course === 'system-design') {
+      if (lesson) sdProgress.selectLesson(lesson);
+      setSdLaunchSubView('lessons');
+      selectView('system-design');
+    } else if (course === 'javascript') {
+      if (lesson) jsProgress.selectLesson(lesson);
+      setJsLaunchSubView('lessons');
+      selectView('javascript');
+    } else if (course === 'os') {
+      if (lesson) osProgress.selectLesson(lesson);
+      setOsLaunchSubView('lessons');
+      selectView('os');
+    }
+  }, [selectView, selectProblem, sdProgress, jsProgress, osProgress]);
+
+  useEffect(() => {
+    if (!dbmsHydrated || urlAppliedRef.current) return;
+    urlAppliedRef.current = true;
+    queueMicrotask(() => applyLocationQuery());
+  }, [dbmsHydrated, applyLocationQuery]);
+
+  useEffect(() => {
+    window.addEventListener('popstate', applyLocationQuery);
+    return () => window.removeEventListener('popstate', applyLocationQuery);
+  }, [applyLocationQuery]);
+
+  // Keep URL bar in sync with active course & lesson for shareable links
+  useEffect(() => {
+    if (!dbmsHydrated || typeof window === 'undefined') return;
+    const params = new URLSearchParams();
+    if (activeView === 'home') {
+      const nextUrl = window.location.pathname;
+      if (window.location.search) {
+        window.history.replaceState(null, '', nextUrl);
+      }
+      return;
+    } else if (activeView === 'system-design') {
+      params.set('course', 'system-design');
+      params.set('lesson', sdProgress.currentLessonId);
+    } else if (activeView === 'javascript') {
+      params.set('course', 'javascript');
+      params.set('lesson', jsProgress.currentLessonId);
+    } else if (activeView === 'os') {
+      params.set('course', 'os');
+      params.set('lesson', osProgress.currentLessonId);
+    } else {
+      params.set('course', 'dbms');
+      params.set('lesson', currentProblemId);
+    }
+    const nextSearch = `?${params.toString()}`;
+    if (window.location.search !== nextSearch) {
+      window.history.replaceState(null, '', `${window.location.pathname}${nextSearch}`);
+    }
+  }, [
+    dbmsHydrated,
+    activeView,
+    currentProblemId,
+    sdProgress.currentLessonId,
+    jsProgress.currentLessonId,
+    osProgress.currentLessonId,
+  ]);
 
   const handleSidebarWidthChange = useCallback((newWidth: number) => {
     setSidebarWidth(newWidth);
@@ -534,7 +633,7 @@ export default function Home() {
   );
 
   const handleOpenOs = useCallback(
-    (subView: 'lessons' | 'plan' | 'pdf' = 'lessons') => {
+    (subView: 'lessons' | 'lab' | 'plan' | 'pdf' = 'lessons') => {
       setOsLaunchSubView(subView);
       setOsLaunchVersion((v) => v + 1);
       selectView('os');
@@ -582,6 +681,44 @@ export default function Home() {
     osProgress.stats.currentStreak
   );
 
+  const platformCoursesOverview: CourseOverviewItem[] = [
+    {
+      id: 'dbms',
+      label: 'DBMSQuest',
+      solved: stats.solvedTotal,
+      total: stats.totalLessons,
+      percent: stats.overallPercent,
+    },
+    {
+      id: 'sd',
+      label: 'System Design',
+      solved: sdProgress.stats.solvedTotal,
+      total: sdProgress.stats.totalLessons,
+      percent: sdProgress.stats.overallPercent,
+    },
+    {
+      id: 'js',
+      label: 'JavaScript',
+      solved: jsProgress.stats.solvedTotal,
+      total: jsProgress.stats.totalLessons,
+      percent: jsProgress.stats.overallPercent,
+    },
+    {
+      id: 'os',
+      label: 'OS',
+      solved: osProgress.stats.solvedTotal,
+      total: osProgress.stats.totalLessons,
+      percent: osProgress.stats.overallPercent,
+    },
+  ];
+
+  const allActivityDates = [
+    ...dbmsSnapshot.activityDates,
+    ...sdProgress.snapshot.activityDates,
+    ...jsProgress.snapshot.activityDates,
+    ...osProgress.snapshot.activityDates,
+  ];
+
   return (
     <div className="grid grid-rows-[56px_1fr] h-screen w-screen bg-slate-950 text-slate-100 overflow-hidden font-sans select-none">
       {/* Unified Platform Top Navbar */}
@@ -602,8 +739,8 @@ export default function Home() {
           </span>
         </button>
 
-        {/* Primary Platform Switcher: Home | DBMSQuest | System Design */}
-        <nav className="flex bg-slate-950/80 p-1 rounded-lg border border-slate-800 min-w-0 gap-1">
+        {/* Primary Platform Switcher: Home | DBMSQuest | System Design | JavaScript | OS */}
+        <nav className="flex bg-slate-950/80 p-1 rounded-lg border border-slate-800 min-w-0 overflow-x-auto gap-1">
           <button
             type="button"
             onClick={() => selectView('home')}
@@ -673,8 +810,21 @@ export default function Home() {
           </button>
         </nav>
 
-        {/* Right Side Combined Progress & Theme Toggler */}
+        {/* Right Side Search, Combined Progress, Cloud Auth & Theme Toggler */}
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsCommandOpen(true)}
+            className="flex items-center gap-1.5 text-slate-400 hover:text-cyan-400 bg-slate-950/80 hover:border-cyan-500/50 px-2.5 py-1.5 rounded-full border border-slate-800 text-xs font-semibold cursor-pointer transition-colors"
+            title="Search all 443 lessons & tools (⌘K / Ctrl+K)"
+          >
+            <Search size={13} className="text-cyan-400" />
+            <span className="hidden xl:inline text-[11px]">Search</span>
+            <kbd className="hidden xl:inline text-[10px] font-mono text-slate-500 bg-slate-900 px-1 rounded border border-slate-800">
+              ⌘K
+            </kbd>
+          </button>
+
           {combinedStreak > 0 && (
             <button
               type="button"
@@ -689,9 +839,9 @@ export default function Home() {
 
           <button
             type="button"
-            onClick={() => (isDbmsView ? setIsProgressModalOpen(true) : selectView('home'))}
+            onClick={() => setIsProgressModalOpen(true)}
             className="hidden md:flex items-center gap-2 text-slate-300 bg-slate-950/80 hover:border-cyan-500/50 px-3 py-1 rounded-full border border-slate-800 text-xs font-semibold cursor-pointer transition-colors"
-            title="Overall platform progress across all 4 DevQuest courses"
+            title="Open Unified Progress Analytics & 12-Week Study Heatmap"
           >
             <BarChart3 size={13} className="text-cyan-400" />
             <span>
@@ -766,12 +916,16 @@ export default function Home() {
             onOpenOs={handleOpenOs}
             onOpenOsLesson={handleOpenOsLesson}
             onOpenDbmsAnalytics={() => setIsProgressModalOpen(true)}
+            onOpenMockQuiz={() => setIsMockQuizOpen(true)}
+            onOpenSearch={() => setIsCommandOpen(true)}
           />
         ) : activeView === 'system-design' ? (
           <SystemDesignService
             key={sdLaunchVersion}
             sdProgress={sdProgress}
             initialSubView={sdLaunchSubView}
+            lessonNotes={lessonNotesApi.notes}
+            onChangeNote={lessonNotesApi.setNote}
             onAfterReset={handleAfterSdReset}
           />
         ) : activeView === 'javascript' ? (
@@ -786,6 +940,8 @@ export default function Home() {
             key={osLaunchVersion}
             osProgress={osProgress}
             initialSubView={osLaunchSubView}
+            lessonNotes={lessonNotesApi.notes}
+            onChangeNote={lessonNotesApi.setNote}
             onAfterReset={handleAfterOsReset}
           />
         ) : (
@@ -1157,6 +1313,14 @@ export default function Home() {
                               </ul>
                             </div>
                           )}
+
+                          {/* Personal Cloud-Synced Lesson Notes */}
+                          <LessonNotesBox
+                            key={`dbms:${activeProblem.id}`}
+                            lessonKey={`dbms:${activeProblem.id}`}
+                            value={lessonNotesApi.notes[`dbms:${activeProblem.id}`] || ''}
+                            onChange={lessonNotesApi.setNote}
+                          />
                         </div>
 
                         {/* Progress Controls */}
@@ -1212,11 +1376,13 @@ export default function Home() {
         )}
       </main>
 
-      {/* Progress & Analytics Modal */}
+      {/* Progress & Analytics Modal (Unified 4-Course + 12-Week Heatmap) */}
       <ProgressModal
         isOpen={isProgressModalOpen}
         onClose={() => setIsProgressModalOpen(false)}
         stats={stats}
+        platformCourses={platformCoursesOverview}
+        allActivityDates={allActivityDates}
         onJumpToProblem={handleSelectProblem}
         onExport={exportProgress}
         onImport={importProgress}
@@ -1243,7 +1409,33 @@ export default function Home() {
         onLogin={authSync.login}
         onSignup={authSync.signup}
         onLogout={authSync.logout}
+        onChangePassword={authSync.changePassword}
         onSyncNow={() => authSync.syncNow()}
+      />
+
+      {/* Global Cmd/Ctrl+K Command Palette */}
+      <CommandPalette
+        isOpen={isCommandOpen}
+        onClose={() => setIsCommandOpen(false)}
+        theme={theme}
+        dbmsSolved={solvedSet}
+        sdSolved={sdProgress.solvedSet}
+        jsSolved={jsProgress.solvedSet}
+        osSolved={osProgress.solvedSet}
+        onSelectDbms={handleSelectProblem}
+        onSelectSd={handleOpenSdLesson}
+        onSelectJs={handleOpenJsLesson}
+        onSelectOs={handleOpenOsLesson}
+        onOpenAnalytics={() => setIsProgressModalOpen(true)}
+        onOpenMockQuiz={() => setIsMockQuizOpen(true)}
+        onOpenOsLab={() => handleOpenOs('lab')}
+        onToggleTheme={toggleTheme}
+      />
+
+      {/* Timed Cross-Course Placement Mock Interview Quiz */}
+      <MockInterviewModal
+        isOpen={isMockQuizOpen}
+        onClose={() => setIsMockQuizOpen(false)}
       />
     </div>
   );
