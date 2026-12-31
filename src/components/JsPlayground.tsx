@@ -23,6 +23,7 @@ import {
 import { JsLesson } from '../data/javascript';
 import { jsPlaygroundsByEpisode, JsPlaygroundExample } from '../data/javascriptPlaygrounds';
 import { parseInlineCode } from './MarkdownRenderer';
+import { toggleLineComment } from '../utils/editorComment';
 
 type LogLevel = 'log' | 'info' | 'warn' | 'error' | 'table';
 
@@ -394,6 +395,23 @@ export default function JsPlayground({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    // Cmd/Ctrl + / => Toggle JS line comment (// )
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.key === '/' || e.code === 'Slash')) {
+      e.preventDefault();
+      const el = e.currentTarget;
+      const { nextValue, nextSelectionStart, nextSelectionEnd } = toggleLineComment(
+        code,
+        el.selectionStart,
+        el.selectionEnd,
+        '//'
+      );
+      handleCodeChange(nextValue);
+      requestAnimationFrame(() => {
+        el.selectionStart = nextSelectionStart;
+        el.selectionEnd = nextSelectionEnd;
+      });
+      return;
+    }
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
       e.preventDefault();
       runCode();
@@ -464,7 +482,7 @@ export default function JsPlayground({
           <Code2 size={15} className="text-cyan-400 shrink-0" />
           <span className="font-semibold text-slate-200 text-sm">JS Playground</span>
           <span className="hidden xl:inline text-[10px] text-slate-500 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
-            ⌘/Ctrl+Enter Run
+            ⌘/Ctrl+/ Comment • ⌘/Ctrl+Enter Run
           </span>
         </div>
 

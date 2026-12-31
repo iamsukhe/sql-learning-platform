@@ -3,6 +3,7 @@
 import React, { useRef, useEffect, useMemo, useState, useCallback } from 'react';
 import { Play, CheckSquare, RotateCcw, Code } from 'lucide-react';
 import { TableSchema } from '../data/problems';
+import { toggleLineComment } from '../utils/editorComment';
 
 const SQL_KEYWORDS = new Set([
   'select', 'from', 'where', 'join', 'on', 'left', 'right', 'inner', 'outer', 'cross', 'full',
@@ -484,6 +485,24 @@ const SqlEditor = React.memo(function SqlEditor({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    // Cmd/Ctrl + / => Toggle SQL line comment (-- )
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.key === '/' || e.code === 'Slash')) {
+      e.preventDefault();
+      closeAutocomplete();
+      const textarea = e.currentTarget;
+      const { nextValue, nextSelectionStart, nextSelectionEnd } = toggleLineComment(
+        value,
+        textarea.selectionStart,
+        textarea.selectionEnd,
+        '--'
+      );
+      onChange(nextValue);
+      requestAnimationFrame(() => {
+        textarea.selectionStart = nextSelectionStart;
+        textarea.selectionEnd = nextSelectionEnd;
+      });
+      return;
+    }
     // Cmd/Ctrl + Shift + Enter => Submit
     if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === 'Enter') {
       e.preventDefault();
@@ -574,7 +593,7 @@ const SqlEditor = React.memo(function SqlEditor({
           <Code size={15} className="text-cyan-400 shrink-0" />
           <span className="whitespace-nowrap">SQL Editor</span>
           <span className="hidden 2xl:inline text-[11px] font-normal text-slate-500 bg-slate-950 px-2 py-0.5 rounded border border-slate-800/80 whitespace-nowrap">
-            Ctrl+Space • ⌘/Ctrl+Enter Run
+            ⌘/Ctrl+/ Comment • ⌘/Ctrl+Enter Run
           </span>
         </div>
 
