@@ -24,6 +24,8 @@ import { JsLesson } from '../data/javascript';
 import { jsPlaygroundsByEpisode, JsPlaygroundExample } from '../data/javascriptPlaygrounds';
 import { parseInlineCode } from './MarkdownRenderer';
 import { toggleLineComment } from '../utils/editorComment';
+import { usePersistedSplit } from '../hooks/useResizableLayout';
+import { ResizableVerticalSplit } from './ResizableWorkspace';
 
 type LogLevel = 'log' | 'info' | 'warn' | 'error' | 'table';
 
@@ -286,13 +288,17 @@ export default function JsPlayground({
   const [syncDurationMs, setSyncDurationMs] = useState<number | null>(null);
   const [hasRunOnce, setHasRunOnce] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [editorSplitPercent, setEditorSplitPercent] = useState(46);
+  const [editorSplitPercent, setEditorSplitPercent] = usePersistedSplit(
+    'devquest-split-js-editor',
+    46,
+    24,
+    72
+  );
 
   const [sandboxFrame, setSandboxFrame] = useState<{ runId: number; srcDoc: string } | null>(null);
 
   const runIdRef = useRef(0);
   const logSeqRef = useRef(0);
-  const panelRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const highlightRef = useRef<HTMLPreElement>(null);
   const lineNumbersRef = useRef<HTMLDivElement>(null);
@@ -431,30 +437,6 @@ export default function JsPlayground({
     }
   };
 
-  const startSplitResize = (e: React.MouseEvent) => {
-    e.preventDefault();
-    const startY = e.clientY;
-    const container = panelRef.current;
-    if (!container) return;
-    const totalH = container.getBoundingClientRect().height;
-    const startPercent = editorSplitPercent;
-
-    const onMove = (moveEvent: MouseEvent) => {
-      const deltaY = moveEvent.clientY - startY;
-      setEditorSplitPercent(
-        Math.max(24, Math.min(72, startPercent + (deltaY / totalH) * 100))
-      );
-    };
-    const onUp = () => {
-      document.removeEventListener('mousemove', onMove);
-      document.removeEventListener('mouseup', onUp);
-      document.body.classList.remove('select-none', 'cursor-row-resize');
-    };
-    document.addEventListener('mousemove', onMove);
-    document.addEventListener('mouseup', onUp);
-    document.body.classList.add('select-none', 'cursor-row-resize');
-  };
-
   const lineCount = Math.max(code.split('\n').length, 8);
   const highlighted = useMemo(() => highlightJs(code), [code]);
 
@@ -551,65 +533,57 @@ export default function JsPlayground({
       )}
 
       {/* Main Vertical Split: Editor (Top) + Console / Explanation / Self-Check (Bottom) */}
-      <div
-        ref={panelRef}
-        className="flex-1 min-h-[460px] lg:min-h-0 flex flex-col overflow-hidden"
-      >
-        {/* Code Editor Area */}
-        <div
-          style={{ height: `${editorSplitPercent}%` }}
-          className="relative flex bg-slate-950/70 overflow-hidden shrink-0 min-h-[150px]"
-        >
-          {/* Line Numbers */}
-          <div
-            ref={lineNumbersRef}
-            aria-hidden="true"
-            className="w-10 py-3 pr-2.5 text-right font-mono text-[12px] leading-[1.6] text-slate-600 bg-slate-950/90 border-r border-slate-800/80 select-none overflow-hidden shrink-0"
-          >
-            {Array.from({ length: lineCount }, (_, i) => (
-              <div key={i + 1}>{i + 1}</div>
-            ))}
-          </div>
-
-          {/* Syntax Highlighted Overlay + Editable Textarea */}
-          <div className="relative flex-1 overflow-hidden">
-            <pre
-              ref={highlightRef}
+      <ResizableVerticalSplit
+        alwaysSplit
+        splitPercent={editorSplitPercent}
+        onSplitChange={setEditorSplitPercent}
+        minPercent={24}
+        maxPercent={72}
+        handleTitle="Drag to resize editor & console"
+        className="min-h-[460px] lg:min-h-0"
+        top={
+          <div className="relative flex flex-1 bg-slate-950/70 overflow-hidden">
+            {/* Line Numbers */}
+            <div
+              ref={lineNumbersRef}
               aria-hidden="true"
-              className="absolute inset-0 m-0 p-3 font-mono text-[12.5px] leading-[1.6] whitespace-pre overflow-hidden pointer-events-none select-none"
+              className="w-10 py-3 pr-2.5 text-right font-mono text-[12px] leading-[1.6] text-slate-600 bg-slate-950/90 border-r border-slate-800/80 select-none overflow-hidden shrink-0"
             >
-              {highlighted}
-              {'\n'}
-            </pre>
-            <textarea
-              ref={textareaRef}
-              value={code}
-              onChange={(e) => handleCodeChange(e.target.value)}
-              onScroll={handleScroll}
-              onKeyDown={handleKeyDown}
-              spellCheck={false}
-              autoCapitalize="off"
-              autoComplete="off"
-              autoCorrect="off"
-              aria-label="JavaScript Playground Editor"
-              className="absolute inset-0 w-full h-full m-0 p-3 font-mono text-[12.5px] leading-[1.6] whitespace-pre bg-transparent text-transparent caret-cyan-400 resize-none outline-none overflow-auto selection:bg-cyan-500/25"
-            />
+              {Array.from({ length: lineCount }, (_, i) => (
+                <div key={i + 1}>{i + 1}</div>
+              ))}
+            </div>
+
+            {/* Syntax Highlighted Overlay + Editable Textarea */}
+            <div className="relative flex-1 overflow-hidden">
+              <pre
+                ref={highlightRef}
+                aria-hidden="true"
+                className="absolute inset-0 m-0 p-3 font-mono text-[12.5px] leading-[1.6] whitespace-pre overflow-hidden pointer-events-none select-none"
+              >
+                {highlighted}
+                {'\n'}
+              </pre>
+              <textarea
+                ref={textareaRef}
+                value={code}
+                onChange={(e) => handleCodeChange(e.target.value)}
+                onScroll={handleScroll}
+                onKeyDown={handleKeyDown}
+                spellCheck={false}
+                autoCapitalize="off"
+                autoComplete="off"
+                autoCorrect="off"
+                aria-label="JavaScript Playground Editor"
+                className="absolute inset-0 w-full h-full m-0 p-3 font-mono text-[12.5px] leading-[1.6] whitespace-pre bg-transparent text-transparent caret-cyan-400 resize-none outline-none overflow-auto selection:bg-cyan-500/25"
+              />
+            </div>
           </div>
-        </div>
-
-        {/* Drag Divider */}
-        <div
-          onMouseDown={startSplitResize}
-          className="h-[10px] bg-slate-950/80 border-y border-slate-800 flex items-center justify-center cursor-row-resize group shrink-0 select-none"
-          title="Drag to resize editor & console"
-        >
-          <div className="h-[2px] w-14 rounded-full bg-slate-700 group-hover:bg-cyan-400 transition-colors" />
-        </div>
-
-        {/* Bottom Panel: Tabs + Content */}
-        <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-slate-900">
-          {/* Bottom Tabs Header */}
-          <div className="flex items-center justify-between px-3 py-1.5 bg-slate-950/50 border-b border-slate-800 gap-2 shrink-0">
+        }
+        bottom={
+          <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-slate-900">
+            {/* Bottom Tabs Header */}
+            <div className="flex items-center justify-between px-3 py-1.5 bg-slate-950/50 border-b border-slate-800 gap-2 shrink-0">
             <div className="flex items-center gap-1 overflow-x-auto">
               <button
                 type="button"
@@ -924,7 +898,8 @@ export default function JsPlayground({
             )}
           </div>
         </div>
-      </div>
+        }
+      />
 
       {/* Sticky Episode Completion Footer */}
       <div className="px-3.5 py-2.5 bg-slate-950/60 border-t border-slate-800 flex items-center justify-between gap-2 shrink-0 select-none">

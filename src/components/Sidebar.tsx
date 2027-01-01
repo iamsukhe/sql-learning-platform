@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { chapters } from '../data/problems';
 import { ProgressStats } from '../hooks/useProgress';
+import { SidebarResizeHandle } from './ResizableWorkspace';
 import {
   Search,
   CheckCircle2,
@@ -74,28 +75,6 @@ const Sidebar = React.memo(function Sidebar({
 
   const [expandedChapters, setExpandedChapters] = useState<{ [chapterId: string]: boolean }>({});
   const activeLessonRef = useRef<HTMLDivElement | null>(null);
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    e.preventDefault();
-    const startX = e.clientX;
-    const startWidth = width;
-
-    const handleMouseMove = (moveEvent: MouseEvent) => {
-      const deltaX = moveEvent.clientX - startX;
-      const newWidth = Math.max(240, Math.min(520, startWidth + deltaX));
-      onWidthChange(newWidth);
-    };
-
-    const handleMouseUp = () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-      document.body.classList.remove('select-none', 'cursor-col-resize');
-    };
-
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
-    document.body.classList.add('select-none', 'cursor-col-resize');
-  };
 
   const activeChapterId = useMemo(() => {
     const parentCh = chapters.find((ch) => ch.lessons.some((l) => l.id === currentProblemId));
@@ -622,10 +601,7 @@ const Sidebar = React.memo(function Sidebar({
       </div>
 
       {/* Desktop Resize Handle */}
-      <div
-        className="hidden lg:block absolute top-0 right-0 w-1.5 h-full cursor-col-resize hover:bg-cyan-500/40 active:bg-cyan-500 transition-colors z-50 select-none"
-        onMouseDown={handleMouseDown}
-      />
+      <SidebarResizeHandle width={width} onWidthChange={onWidthChange} />
     </aside>
   );
 });

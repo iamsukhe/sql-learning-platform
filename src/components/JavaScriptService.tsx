@@ -13,16 +13,11 @@ import {
   Circle,
   ChevronDown,
   ChevronRight,
-  ChevronLeft,
   Bookmark,
   FolderMinus,
   FolderOpen,
   PanelLeftClose,
-  PanelLeftOpen,
-  Menu,
-  Trash2,
   Play,
-  Layers,
   Image as ImageIcon,
 } from 'lucide-react';
 import {
@@ -32,10 +27,18 @@ import {
   JsDifficulty,
 } from '../data/javascript';
 import { useJavaScriptProgress } from '../hooks/useJavaScriptProgress';
+import { useSharedSidebarState, usePersistedSplit } from '../hooks/useResizableLayout';
 import MarkdownRenderer from './MarkdownRenderer';
 import JavaScriptStudyPlan from './JavaScriptStudyPlan';
 import JsPlayground from './JsPlayground';
 import PdfViewer from './PdfViewer';
+import CourseSubHeader from './CourseSubHeader';
+import LessonHeaderBar from './LessonHeaderBar';
+import {
+  ResizableSidebarLayout,
+  SidebarResizeHandle,
+  ResizableHorizontalSplit,
+} from './ResizableWorkspace';
 
 export type JavaScriptProgressApi = ReturnType<typeof useJavaScriptProgress>;
 
@@ -77,8 +80,14 @@ export default function JavaScriptService({
 
   const [subView, setSubView] = useState<'lessons' | 'plan' | 'pdf'>(initialSubView);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-  const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
+  const {
+    sidebarWidth,
+    setSidebarWidth,
+    isDesktopCollapsed,
+    setIsDesktopCollapsed,
+    toggleDesktopCollapsed,
+  } = useSharedSidebarState(300);
+  const [colSplitPercent, setColSplitPercent] = usePersistedSplit('devquest-split-js', 52, 28, 72);
   const [resetCount, setResetCount] = useState(0);
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -163,7 +172,6 @@ export default function JavaScriptService({
 
   const handleReset = () => {
     resetProgress();
-    setConfirmReset(false);
     setSearchTerm('');
     setStatusFilter('all');
     setSeasonFilter('all');
@@ -180,112 +188,26 @@ export default function JavaScriptService({
 
   return (
     <div className="grid grid-rows-[48px_1fr] h-full w-full overflow-hidden bg-slate-950 text-slate-100 select-none">
-      {/* JavaScript Sub-Header */}
-      <div className="flex items-center justify-between px-4 bg-slate-900/80 border-b border-slate-800 gap-2 z-10">
-        <div className="flex items-center gap-2 min-w-0">
-          {subView === 'lessons' && (
-            <>
-              <button
-                type="button"
-                onClick={() => setIsMobileSidebarOpen((o) => !o)}
-                className="p-1.5 rounded bg-slate-950 border border-slate-800 text-slate-300 lg:hidden cursor-pointer"
-                title="Toggle JavaScript Sidebar"
-              >
-                <Menu size={14} />
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsDesktopCollapsed((c) => !c)}
-                className="hidden lg:flex p-1.5 rounded bg-slate-950 border border-slate-800 hover:border-cyan-500/50 text-slate-300 hover:text-cyan-400 cursor-pointer transition-colors"
-                title={isDesktopCollapsed ? 'Show Episodes Sidebar' : 'Hide Episodes Sidebar'}
-              >
-                {isDesktopCollapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
-              </button>
-            </>
-          )}
-          <div className="hidden sm:flex items-center gap-1.5 text-xs font-bold text-slate-200 shrink-0">
-            <FileCode2 size={14} className="text-cyan-400" />
-            <span>Namaste JavaScript</span>
-          </div>
-
-          <div className="flex bg-slate-950 p-0.5 rounded-md border border-slate-800 ml-1 overflow-x-auto gap-0.5">
-            <button
-              type="button"
-              onClick={() => setSubView('lessons')}
-              className={`px-2.5 py-1 rounded text-[11px] font-bold flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors ${
-                subView === 'lessons'
-                  ? 'bg-cyan-500/20 text-cyan-400'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <BookOpen size={12} />
-              <span>Episodes &amp; Diagrams</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubView('plan')}
-              className={`px-2.5 py-1 rounded text-[11px] font-bold flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors ${
-                subView === 'plan'
-                  ? 'bg-cyan-500/20 text-cyan-400'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <CalendarDays size={12} />
-              <span>Study Plan</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubView('pdf')}
-              className={`px-2.5 py-1 rounded text-[11px] font-bold flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors ${
-                subView === 'pdf'
-                  ? 'bg-cyan-500/20 text-cyan-400'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <FileText size={12} />
-              <span>Notes PDF</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="hidden md:flex items-center gap-1.5 text-[11px] text-slate-400 bg-slate-950 px-2.5 py-1 rounded-full border border-slate-800 font-semibold">
-            <Layers size={12} className="text-cyan-400" />
-            <span>
-              {stats.solvedTotal}/{stats.totalLessons} ({stats.overallPercent}%)
-            </span>
-          </div>
-
-          {!confirmReset ? (
-            <button
-              type="button"
-              onClick={() => setConfirmReset(true)}
-              className="px-2 py-1 rounded bg-slate-950 border border-slate-800 text-slate-400 hover:text-red-400 hover:border-red-500/40 text-[10px] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
-              title="Reset JavaScript progress"
-            >
-              <Trash2 size={11} />
-              <span className="hidden sm:inline">Reset</span>
-            </button>
-          ) : (
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={handleReset}
-                className="px-2 py-1 rounded bg-red-600 text-white text-[10px] font-bold hover:bg-red-500 cursor-pointer"
-              >
-                Confirm
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmReset(false)}
-                className="px-2 py-1 rounded bg-slate-800 text-slate-300 text-[10px] font-semibold cursor-pointer"
-              >
-                Cancel
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+      {/* Shared Course Sub-Header */}
+      <CourseSubHeader
+        title="Namaste JavaScript"
+        icon={FileCode2}
+        tabs={[
+          { id: 'lessons', label: 'Episodes & Diagrams', shortLabel: 'Episodes', icon: BookOpen },
+          { id: 'plan', label: 'Study Plan', shortLabel: 'Plan', icon: CalendarDays },
+          { id: 'pdf', label: 'Notes PDF', shortLabel: 'PDF', icon: FileText },
+        ]}
+        activeTab={subView}
+        onSelectTab={setSubView}
+        showSidebarToggles={subView === 'lessons'}
+        isDesktopCollapsed={isDesktopCollapsed}
+        onToggleMobileSidebar={() => setIsMobileSidebarOpen((o) => !o)}
+        onToggleDesktopSidebar={toggleDesktopCollapsed}
+        sidebarLabel="Episodes Sidebar"
+        progressLabel={`${stats.solvedTotal}/${stats.totalLessons} (${stats.overallPercent}%)`}
+        onConfirmReset={handleReset}
+        resetTitle="Reset JavaScript progress"
+      />
 
       {/* Main Content */}
       {subView === 'pdf' ? (
@@ -298,17 +220,17 @@ export default function JavaScriptService({
           onSelectLesson={handleOpenLesson}
         />
       ) : (
-        <div
-          className={`grid grid-cols-1 h-full w-full overflow-hidden relative ${
-            isDesktopCollapsed ? 'lg:grid-cols-1' : 'lg:grid-cols-[310px_1fr]'
-          }`}
-        >
-          {/* Sidebar */}
-          <aside
-            className={`bg-slate-900 border-r border-slate-800 flex flex-col h-full overflow-hidden shrink-0 transition-transform duration-300 ease-in-out fixed inset-y-0 left-0 z-40 w-[310px] lg:relative lg:inset-auto lg:translate-x-0 ${
-              isMobileSidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
-            } ${isDesktopCollapsed ? 'lg:hidden' : ''}`}
-          >
+        <ResizableSidebarLayout
+          sidebarWidth={sidebarWidth}
+          isDesktopCollapsed={isDesktopCollapsed}
+          isMobileSidebarOpen={isMobileSidebarOpen}
+          onCloseMobileSidebar={() => setIsMobileSidebarOpen(false)}
+          sidebar={
+            <aside
+              className={`bg-slate-900 border-r border-slate-800 flex flex-col h-full overflow-hidden shrink-0 transition-transform duration-300 ease-in-out fixed inset-y-0 left-0 z-40 w-[310px] lg:w-full lg:relative lg:inset-auto lg:translate-x-0 ${
+                isMobileSidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
+              } ${isDesktopCollapsed ? 'lg:hidden' : ''}`}
+            >
             <div className="p-3.5 border-b border-slate-800 bg-slate-950/20 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -646,86 +568,54 @@ export default function JavaScriptService({
               </a>{' '}
               (Akshay Saini) for educational learning.
             </div>
+            <SidebarResizeHandle width={sidebarWidth} onWidthChange={setSidebarWidth} />
           </aside>
+          }
+        >
+          {/* Reading & Interactive JS Playground Workspace (Shared Resizable Split) */}
+          <ResizableHorizontalSplit
+            splitPercent={colSplitPercent}
+            onSplitChange={setColSplitPercent}
+            minPercent={28}
+            maxPercent={72}
+            left={
+              <div className="bg-slate-900 border border-slate-800 rounded-lg shadow-lg overflow-hidden flex flex-col shrink-0 lg:shrink lg:h-full">
+                <LessonHeaderBar
+                  icon={FileCode2}
+                  title={activeLesson.title}
+                  difficulty={activeLesson.difficulty}
+                  difficultyBadgeClass={DIFF_BADGE[activeLesson.difficulty]}
+                  tagLabel={activeLesson.season}
+                  isBookmarked={isBookmarked}
+                  hasPrev={hasPrev}
+                  hasNext={hasNext}
+                  onToggleBookmark={() => toggleBookmark(activeLesson.id)}
+                  onPrev={() => hasPrev && handleOpenLesson(jsLessons[activeGlobalIndex - 1].id)}
+                  onNext={() => hasNext && handleOpenLesson(jsLessons[activeGlobalIndex + 1].id)}
+                  prevTitle="Previous Episode"
+                  nextTitle="Next Episode"
+                />
 
-          {/* Mobile Backdrop */}
-          {isMobileSidebarOpen && (
-            <div
-              className="fixed inset-0 bg-slate-950/60 z-30 lg:hidden cursor-pointer"
-              onClick={() => setIsMobileSidebarOpen(false)}
-            />
-          )}
-
-          {/* Reading & Interactive JS Playground Workspace */}
-          <div className="flex flex-col gap-4 p-3 sm:p-4 h-full overflow-y-auto bg-slate-950/20 w-full lg:grid lg:grid-cols-[1.08fr_1fr] lg:overflow-hidden">
-            {/* Left: Exact Lecture Notes + Images/GIFs */}
-            <div className="bg-slate-900 border border-slate-800 rounded-lg shadow-lg overflow-hidden flex flex-col shrink-0 lg:shrink lg:h-full">
-              <div className="flex items-center justify-between px-4 py-3 bg-slate-950/50 border-b border-slate-800 min-h-[48px] gap-2">
-                <div className="flex items-center gap-2 font-semibold text-slate-200 text-sm min-w-0">
-                  <FileCode2 size={15} className="text-cyan-400 shrink-0" />
-                  <span className="truncate">{activeLesson.title}</span>
-                  <span
-                    className={`hidden sm:inline text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 ${DIFF_BADGE[activeLesson.difficulty]}`}
-                  >
-                    {activeLesson.difficulty}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400 bg-cyan-950/40 border border-cyan-500/20 px-2 py-0.5 rounded">
-                    {activeLesson.season}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => toggleBookmark(activeLesson.id)}
-                    className={`p-1.5 rounded border transition-colors cursor-pointer ${
-                      isBookmarked
-                        ? 'bg-amber-950/30 border-amber-500/40 text-amber-400'
-                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-amber-400'
-                    }`}
-                  >
-                    <Bookmark size={12} className={isBookmarked ? 'fill-current' : ''} />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!hasPrev}
-                    onClick={() => hasPrev && handleOpenLesson(jsLessons[activeGlobalIndex - 1].id)}
-                    className="p-1.5 rounded bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-100 disabled:opacity-35 cursor-pointer"
-                    title="Previous Episode"
-                  >
-                    <ChevronLeft size={12} />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!hasNext}
-                    onClick={() => hasNext && handleOpenLesson(jsLessons[activeGlobalIndex + 1].id)}
-                    className="p-1.5 rounded bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-100 disabled:opacity-35 cursor-pointer"
-                    title="Next Episode"
-                  >
-                    <ChevronRight size={12} />
-                  </button>
+                <div className="p-5 sm:p-6 flex-1 overflow-y-auto select-text">
+                  <MarkdownRenderer content={activeLesson.description} />
                 </div>
               </div>
-
-              <div className="p-5 sm:p-6 flex-1 overflow-y-auto select-text">
-                <MarkdownRenderer content={activeLesson.description} />
-              </div>
-            </div>
-
-            {/* Right: Interactive JS Playground + Console Logs + Step-by-Step Explanation */}
-            <JsPlayground
-              key={activeLesson.id}
-              lesson={activeLesson}
-              isSolved={isSolved}
-              hasNext={hasNext}
-              onMarkSolved={markSolved}
-              onUnmarkSolved={unmarkSolved}
-              onNextLesson={() =>
-                hasNext && handleOpenLesson(jsLessons[activeGlobalIndex + 1].id)
-              }
-            />
-          </div>
-        </div>
+            }
+            right={
+              <JsPlayground
+                key={activeLesson.id}
+                lesson={activeLesson}
+                isSolved={isSolved}
+                hasNext={hasNext}
+                onMarkSolved={markSolved}
+                onUnmarkSolved={unmarkSolved}
+                onNextLesson={() =>
+                  hasNext && handleOpenLesson(jsLessons[activeGlobalIndex + 1].id)
+                }
+              />
+            }
+          />
+        </ResizableSidebarLayout>
       )}
     </div>
   );

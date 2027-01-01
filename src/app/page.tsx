@@ -3,28 +3,18 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   BarChart3,
-  ListChecks,
   Sun,
   Moon,
   Database,
-  HelpCircle,
   AlertTriangle,
-  ArrowRight,
-  CheckCircle2,
   BookOpen,
-  Menu,
   AlertCircle,
   FileText,
   FileCode,
   FileCode2,
   Cpu,
   Flame,
-  ChevronLeft,
-  ChevronRight,
-  Bookmark,
   CalendarDays,
-  PanelLeftClose,
-  PanelLeftOpen,
   Network,
   Home as HomeIcon,
   Layers,
@@ -54,12 +44,13 @@ import { useJavaScriptProgress } from '../hooks/useJavaScriptProgress';
 import { useOsProgress } from '../hooks/useOsProgress';
 import { useLessonNotes } from '../hooks/useLessonNotes';
 import { useAuthSync } from '../hooks/useAuthSync';
+import { useSharedSidebarState, usePersistedSplit } from '../hooks/useResizableLayout';
 import Sidebar from '../components/Sidebar';
 import SchemaViewer from '../components/SchemaViewer';
 import SqlEditor from '../components/SqlEditor';
 import ResultsPanel from '../components/ResultsPanel';
 import PdfViewer from '../components/PdfViewer';
-import MarkdownRenderer, { parseInlineCode } from '../components/MarkdownRenderer';
+import MarkdownRenderer from '../components/MarkdownRenderer';
 import ProblemDescription from '../components/ProblemDescription';
 import ProgressModal, { CourseOverviewItem } from '../components/ProgressModal';
 import StudyPlanView from '../components/StudyPlanView';
@@ -71,7 +62,14 @@ import AuthModal from '../components/AuthModal';
 import TheoryQuizTask from '../components/TheoryQuizTask';
 import CommandPalette from '../components/CommandPalette';
 import MockInterviewModal from '../components/MockInterviewModal';
-import LessonNotesBox from '../components/LessonNotesBox';
+import CourseSubHeader from '../components/CourseSubHeader';
+import LessonHeaderBar from '../components/LessonHeaderBar';
+import LessonCompletionPanel from '../components/LessonCompletionPanel';
+import {
+  ResizableSidebarLayout,
+  ResizableHorizontalSplit,
+  ResizableVerticalSplit,
+} from '../components/ResizableWorkspace';
 
 export default function Home() {
   const {
@@ -129,7 +127,13 @@ export default function Home() {
 
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
+  const {
+    sidebarWidth,
+    setSidebarWidth: handleSidebarWidthChange,
+    isDesktopCollapsed: isSidebarCollapsed,
+    setIsDesktopCollapsed: setIsSidebarCollapsed,
+    toggleDesktopCollapsed: toggleDesktopSidebar,
+  } = useSharedSidebarState(300);
   const [isProgressModalOpen, setIsProgressModalOpen] = useState<boolean>(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [isCommandOpen, setIsCommandOpen] = useState<boolean>(false);
@@ -149,26 +153,18 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<'input' | 'output' | 'tests'>('input');
   const [isEvaluating, setIsEvaluating] = useState(false);
 
-  // Resizing and Splitting states
-  const [colSplitPercent, setColSplitPercent] = useState<number>(45);
-  const [leftRowSplitPercent, setLeftRowSplitPercent] = useState<number>(58);
-  const [rightRowSplitPercent, setRightRowSplitPercent] = useState<number>(50);
-  const [sidebarWidth, setSidebarWidth] = useState<number>(300);
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const leftColRef = useRef<HTMLDivElement>(null);
-  const rightColRef = useRef<HTMLDivElement>(null);
+  // Shared persisted panel splits
+  const [colSplitPercent, setColSplitPercent] = usePersistedSplit('devquest-split-dbms-coding', 45, 25, 75);
+  const [theoryColSplitPercent, setTheoryColSplitPercent] = usePersistedSplit('devquest-split-dbms-theory', 58, 30, 75);
+  const [leftRowSplitPercent, setLeftRowSplitPercent] = usePersistedSplit('devquest-split-dbms-left-row', 58, 25, 80);
+  const [rightRowSplitPercent, setRightRowSplitPercent] = usePersistedSplit('devquest-split-dbms-right-row', 50, 25, 80);
 
   const activeMeta = problemMetaMap.get(currentProblemId);
   const activeProblem = activeMeta?.problem || problems[0];
   const activeGlobalIndex = activeMeta?.globalIndex ?? 0;
 
-  // Initialize sidebar width & theme from localStorage on mount
+  // Initialize theme from localStorage on mount
   useEffect(() => {
-    const savedWidth =
-      localStorage.getItem('dbmsquest-sidebar-width') ||
-      localStorage.getItem('sqlquest-sidebar-width');
-    const savedCollapsed = localStorage.getItem('dbmsquest-sidebar-collapsed');
     const savedTheme = (localStorage.getItem('dbmsquest-theme') ||
       localStorage.getItem('sqlquest-theme') ||
       localStorage.getItem('leetdbms-theme') ||
@@ -177,15 +173,6 @@ export default function Home() {
 
     document.documentElement.setAttribute('data-theme', savedTheme);
     queueMicrotask(() => {
-      if (savedWidth) {
-        const parsed = parseInt(savedWidth, 10);
-        if (!Number.isNaN(parsed) && parsed >= 240 && parsed <= 520) {
-          setSidebarWidth(parsed);
-        }
-      }
-      if (savedCollapsed === 'true') {
-        setIsSidebarCollapsed(true);
-      }
       setTheme(savedTheme);
     });
   }, []);
@@ -277,32 +264,12 @@ export default function Home() {
     osProgress.currentLessonId,
   ]);
 
-  const handleSidebarWidthChange = useCallback((newWidth: number) => {
-    setSidebarWidth(newWidth);
-    try {
-      localStorage.setItem('dbmsquest-sidebar-width', String(newWidth));
-    } catch {}
-  }, []);
-
-  const toggleDesktopSidebar = useCallback(() => {
-    setIsSidebarCollapsed((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem('dbmsquest-sidebar-collapsed', String(next));
-      } catch {}
-      return next;
-    });
-  }, []);
-
   const handleCloseSidebar = useCallback(() => {
     setIsSidebarOpen(false);
     if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
       setIsSidebarCollapsed(true);
-      try {
-        localStorage.setItem('dbmsquest-sidebar-collapsed', 'true');
-      } catch {}
     }
-  }, []);
+  }, [setIsSidebarCollapsed]);
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => {
@@ -359,73 +326,6 @@ export default function Home() {
       active = false;
     };
   }, [activeProblem]);
-
-  // Drag resizers
-  const startColResize = (e: React.MouseEvent) => {
-    e.preventDefault();
-    const startX = e.clientX;
-    const container = containerRef.current;
-    if (!container) return;
-    const containerWidth = container.getBoundingClientRect().width;
-    const startWidthPercent = colSplitPercent;
-
-    const onMouseMove = (moveEvent: MouseEvent) => {
-      const deltaX = moveEvent.clientX - startX;
-      setColSplitPercent(Math.max(25, Math.min(75, startWidthPercent + (deltaX / containerWidth) * 100)));
-    };
-    const onMouseUp = () => {
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseup', onMouseUp);
-      document.body.classList.remove('select-none', 'cursor-col-resize');
-    };
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('mouseup', onMouseUp);
-    document.body.classList.add('select-none', 'cursor-col-resize');
-  };
-
-  const startLeftRowResize = (e: React.MouseEvent) => {
-    e.preventDefault();
-    const startY = e.clientY;
-    const column = leftColRef.current;
-    if (!column) return;
-    const columnHeight = column.getBoundingClientRect().height;
-    const startHeightPercent = leftRowSplitPercent;
-
-    const onMouseMove = (moveEvent: MouseEvent) => {
-      const deltaY = moveEvent.clientY - startY;
-      setLeftRowSplitPercent(Math.max(25, Math.min(80, startHeightPercent + (deltaY / columnHeight) * 100)));
-    };
-    const onMouseUp = () => {
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseup', onMouseUp);
-      document.body.classList.remove('select-none', 'cursor-row-resize');
-    };
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('mouseup', onMouseUp);
-    document.body.classList.add('select-none', 'cursor-row-resize');
-  };
-
-  const startRightRowResize = (e: React.MouseEvent) => {
-    e.preventDefault();
-    const startY = e.clientY;
-    const column = rightColRef.current;
-    if (!column) return;
-    const columnHeight = column.getBoundingClientRect().height;
-    const startHeightPercent = rightRowSplitPercent;
-
-    const onMouseMove = (moveEvent: MouseEvent) => {
-      const deltaY = moveEvent.clientY - startY;
-      setRightRowSplitPercent(Math.max(25, Math.min(80, startHeightPercent + (deltaY / columnHeight) * 100)));
-    };
-    const onMouseUp = () => {
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseup', onMouseUp);
-      document.body.classList.remove('select-none', 'cursor-row-resize');
-    };
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('mouseup', onMouseUp);
-    document.body.classList.add('select-none', 'cursor-row-resize');
-  };
 
   const currentCode = userCodes[currentProblemId] ?? activeProblem.defaultCode ?? '';
 
@@ -945,78 +845,29 @@ export default function Home() {
             onAfterReset={handleAfterOsReset}
           />
         ) : (
-          /* DBMSQuest Sub-Platform Container with its own Sub-Header */
+          /* DBMSQuest Sub-Platform Container with Shared Sub-Header & Resizable Layout */
           <div className="grid grid-rows-[48px_1fr] h-full w-full overflow-hidden">
-            <div className="flex items-center justify-between px-4 bg-slate-900/80 border-b border-slate-800 gap-2 z-10">
-              <div className="flex items-center gap-2 min-w-0">
-                {activeView === 'sql' && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setIsSidebarOpen((o) => !o)}
-                      className="p-1.5 rounded bg-slate-950 border border-slate-800 hover:border-slate-700 text-slate-300 lg:hidden cursor-pointer"
-                      title="Toggle DBMSQuest Syllabus Sidebar"
-                      aria-label="Toggle Syllabus Sidebar"
-                    >
-                      <Menu size={14} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={toggleDesktopSidebar}
-                      className="hidden lg:flex p-1.5 rounded bg-slate-950 border border-slate-800 hover:border-cyan-500/50 text-slate-300 hover:text-cyan-400 cursor-pointer transition-colors"
-                      title={isSidebarCollapsed ? 'Show Syllabus Sidebar' : 'Hide Syllabus Sidebar'}
-                      aria-label={isSidebarCollapsed ? 'Show Syllabus Sidebar' : 'Hide Syllabus Sidebar'}
-                    >
-                      {isSidebarCollapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
-                    </button>
-                  </>
-                )}
-                <div className="hidden sm:flex items-center gap-1.5 text-xs font-bold text-slate-200 shrink-0">
-                  <Database size={14} className="text-cyan-400" />
-                  <span>DBMSQuest</span>
-                </div>
-
-                {/* DBMSQuest Sub-Navigation Tabs */}
-                <div className="flex bg-slate-950 p-0.5 rounded-md border border-slate-800 min-w-0 overflow-x-auto gap-0.5 sm:ml-1">
-                  {(
-                    [
-                      { id: 'sql', icon: Database, full: 'SQL Problems', short: 'SQL' },
-                      { id: 'plan', icon: CalendarDays, full: 'Study Plan', short: 'Plan' },
-                      { id: 'notes', icon: BookOpen, full: 'Lecture Notes', short: 'Notes' },
-                      { id: 'cheatsheet', icon: FileText, full: 'Cheat Sheet', short: 'Sheet' },
-                      { id: 'queries50', icon: FileCode, full: '50 Queries', short: '50 Qs' },
-                    ] as const
-                  ).map(({ id, icon: Icon, full, short }) => (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => selectView(id)}
-                      className={`px-2 py-1 sm:px-2.5 rounded text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 ${
-                        activeView === id
-                          ? 'bg-cyan-500/20 text-cyan-400'
-                          : 'text-slate-400 hover:text-slate-200'
-                      }`}
-                    >
-                      <Icon size={12} />
-                      <span className="hidden md:inline">{full}</span>
-                      <span className="md:hidden">{short}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setIsProgressModalOpen(true)}
-                className="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-400 hover:text-cyan-400 bg-slate-950 px-2.5 py-1 rounded-full border border-slate-800 hover:border-cyan-500/40 font-semibold cursor-pointer shrink-0 transition-colors"
-                title="Open DBMSQuest Progress Analytics & Reset"
-              >
-                <BarChart3 size={12} className="text-cyan-400" />
-                <span>
-                  {stats.solvedTotal}/{stats.totalLessons} ({stats.overallPercent}%)
-                </span>
-              </button>
-            </div>
+            <CourseSubHeader
+              title="DBMSQuest"
+              icon={Database}
+              tabs={[
+                { id: 'sql', label: 'SQL Problems', shortLabel: 'SQL', icon: Database },
+                { id: 'plan', label: 'Study Plan', shortLabel: 'Plan', icon: CalendarDays },
+                { id: 'notes', label: 'Lecture Notes', shortLabel: 'Notes', icon: BookOpen },
+                { id: 'cheatsheet', label: 'Cheat Sheet', shortLabel: 'Sheet', icon: FileText },
+                { id: 'queries50', label: '50 Queries', shortLabel: '50 Qs', icon: FileCode },
+              ]}
+              activeTab={activeView as 'sql' | 'plan' | 'notes' | 'cheatsheet' | 'queries50'}
+              onSelectTab={(tab) => selectView(tab)}
+              showSidebarToggles={activeView === 'sql'}
+              isDesktopCollapsed={isSidebarCollapsed}
+              onToggleMobileSidebar={() => setIsSidebarOpen((o) => !o)}
+              onToggleDesktopSidebar={toggleDesktopSidebar}
+              sidebarLabel="Syllabus Sidebar"
+              progressLabel={`${stats.solvedTotal}/${stats.totalLessons} (${stats.overallPercent}%)`}
+              onClickProgress={() => setIsProgressModalOpen(true)}
+              progressTitle="Open DBMSQuest Progress Analytics & Reset"
+            />
 
             {activeView === 'plan' ? (
               <StudyPlanView
@@ -1032,233 +883,163 @@ export default function Home() {
             ) : activeView === 'queries50' ? (
               <PdfViewer key="queries50" pdfUrl="/50 SQL Queries.pdf" />
             ) : (
-          <div
-            style={{ '--sidebar-width': `${sidebarWidth}px` } as React.CSSProperties}
-            className={`grid grid-cols-1 h-full w-full overflow-hidden relative ${
-              isSidebarCollapsed ? 'lg:grid-cols-1' : 'lg:grid-cols-[var(--sidebar-width)_1fr]'
-            }`}
-          >
-            {/* Sidebar */}
-            <Sidebar
-              key={resetVersion}
-              currentProblemId={currentProblemId}
-              solvedSet={solvedSet}
-              attemptedSet={attemptedSet}
-              bookmarkedSet={bookmarkedSet}
-              stats={stats}
-              onSelectProblem={handleSelectProblem}
-              isOpen={isSidebarOpen}
-              isDesktopCollapsed={isSidebarCollapsed}
-              width={sidebarWidth}
-              onWidthChange={handleSidebarWidthChange}
-              onClose={handleCloseSidebar}
-              onToggleSolve={toggleSolved}
-              onToggleBookmark={toggleBookmark}
-              onOpenProgressModal={() => setIsProgressModalOpen(true)}
-            />
-
-            {/* Backdrop overlay for mobile drawer */}
-            {isSidebarOpen && (
-              <div
-                className="fixed inset-0 bg-slate-950/60 z-30 lg:hidden cursor-pointer"
-                onClick={() => setIsSidebarOpen(false)}
-              />
-            )}
-
-            {/* Workspace Panel */}
-            {!isDbLoaded ? (
-              <div className="flex flex-col items-center justify-center gap-3 h-full bg-slate-950/40 w-full">
-                <div className="w-8 h-8 border-2 border-cyan-400/20 border-t-cyan-400 rounded-full animate-spin" />
-                <p className="text-xs text-slate-500 font-semibold tracking-wider uppercase">
-                  Loading SQLite Database Engine...
-                </p>
-              </div>
-            ) : dbError ? (
-              <div className="flex flex-col items-center justify-center gap-3 h-full bg-slate-950/40 w-full">
-                <AlertTriangle size={44} className="text-red-500 animate-pulse" />
-                <h2 className="text-base font-semibold text-slate-200">Database Engine Error</h2>
-                <p className="text-xs text-slate-400 max-w-[380px] leading-relaxed text-center">
-                  {dbError}
-                </p>
-              </div>
-            ) : (
-              <div
-                ref={containerRef}
-                className="flex flex-col gap-4 p-3 h-full overflow-y-auto pb-12 bg-slate-950/20 w-full lg:grid lg:gap-0 lg:overflow-hidden lg:p-4 lg:pb-4"
-                style={{
-                  gridTemplateColumns: `calc(${colSplitPercent}% - 6px) 12px calc(${100 - colSplitPercent}% - 6px)`,
-                }}
+              <ResizableSidebarLayout
+                sidebarWidth={sidebarWidth}
+                isDesktopCollapsed={isSidebarCollapsed}
+                isMobileSidebarOpen={isSidebarOpen}
+                onCloseMobileSidebar={() => setIsSidebarOpen(false)}
+                sidebar={
+                  <Sidebar
+                    key={resetVersion}
+                    currentProblemId={currentProblemId}
+                    solvedSet={solvedSet}
+                    attemptedSet={attemptedSet}
+                    bookmarkedSet={bookmarkedSet}
+                    stats={stats}
+                    onSelectProblem={handleSelectProblem}
+                    isOpen={isSidebarOpen}
+                    isDesktopCollapsed={isSidebarCollapsed}
+                    width={sidebarWidth}
+                    onWidthChange={handleSidebarWidthChange}
+                    onClose={handleCloseSidebar}
+                    onToggleSolve={toggleSolved}
+                    onToggleBookmark={toggleBookmark}
+                    onOpenProgressModal={() => setIsProgressModalOpen(true)}
+                  />
+                }
               >
-                {/* Coding Sandbox Workspace */}
-                {activeProblem.type === 'coding' && (
-                  <>
-                    {/* Left Column: Description (with Example/Hints/Solution) & Schema */}
-                    <div
-                      ref={leftColRef}
-                      className="flex flex-col gap-4 h-auto lg:h-full lg:overflow-hidden shrink-0 lg:shrink lg:grid lg:gap-0"
-                      style={{
-                        gridTemplateRows: `calc(${leftRowSplitPercent}% - 6px) 12px calc(${100 - leftRowSplitPercent}% - 6px)`,
-                      }}
-                    >
-                      <ProblemDescription
-                        key={`${activeProblem.id}-${resetVersion}`}
-                        problem={activeProblem}
-                        meta={activeMeta}
-                        isSolved={isSolved}
-                        isBookmarked={isBookmarked}
-                        expectedPreview={expectedPreview}
-                        loadingPreview={loadingTables}
-                        hasPrev={hasPrevLesson}
-                        hasNext={hasNextLesson}
-                        onPrev={handlePrevLesson}
-                        onNext={handleNextLesson}
-                        onUncomplete={unmarkSolved}
-                        onToggleBookmark={toggleBookmark}
-                        onUseSolution={handleUseSolution}
+                {/* Workspace Panel */}
+                {!isDbLoaded ? (
+                  <div className="flex flex-col items-center justify-center gap-3 h-full bg-slate-950/40 w-full">
+                    <div className="w-8 h-8 border-2 border-cyan-400/20 border-t-cyan-400 rounded-full animate-spin" />
+                    <p className="text-xs text-slate-500 font-semibold tracking-wider uppercase">
+                      Loading SQLite Database Engine...
+                    </p>
+                  </div>
+                ) : dbError ? (
+                  <div className="flex flex-col items-center justify-center gap-3 h-full bg-slate-950/40 w-full">
+                    <AlertTriangle size={44} className="text-red-500 animate-pulse" />
+                    <h2 className="text-base font-semibold text-slate-200">Database Engine Error</h2>
+                    <p className="text-xs text-slate-400 max-w-[380px] leading-relaxed text-center">
+                      {dbError}
+                    </p>
+                  </div>
+                ) : activeProblem.type === 'coding' ? (
+                  <ResizableHorizontalSplit
+                    splitPercent={colSplitPercent}
+                    onSplitChange={setColSplitPercent}
+                    className="flex flex-col gap-4 p-3 h-full overflow-y-auto pb-12 bg-slate-950/20 w-full lg:grid lg:gap-0 lg:overflow-hidden lg:p-4 lg:pb-4"
+                    left={
+                      <ResizableVerticalSplit
+                        splitPercent={leftRowSplitPercent}
+                        onSplitChange={setLeftRowSplitPercent}
+                        handleTitle="Drag to resize problem description & schema"
+                        top={
+                          <ProblemDescription
+                            key={`${activeProblem.id}-${resetVersion}`}
+                            problem={activeProblem}
+                            meta={activeMeta}
+                            isSolved={isSolved}
+                            isBookmarked={isBookmarked}
+                            expectedPreview={expectedPreview}
+                            loadingPreview={loadingTables}
+                            hasPrev={hasPrevLesson}
+                            hasNext={hasNextLesson}
+                            onPrev={handlePrevLesson}
+                            onNext={handleNextLesson}
+                            onUncomplete={unmarkSolved}
+                            onToggleBookmark={toggleBookmark}
+                            onUseSolution={handleUseSolution}
+                          />
+                        }
+                        bottom={
+                          <div className="h-auto max-h-[300px] lg:max-h-none lg:h-full shrink-0 lg:shrink">
+                            <SchemaViewer schemas={activeProblem.schema || []} />
+                          </div>
+                        }
                       />
-
-                      {/* Left Row Resizer */}
-                      <div
-                        onMouseDown={startLeftRowResize}
-                        className="hidden lg:flex w-full h-[12px] items-center justify-center cursor-row-resize group z-10 select-none"
-                      >
-                        <div className="h-[1px] w-[20%] bg-slate-800/80 group-hover:bg-cyan-500 transition-colors group-hover:h-[2px] group-hover:shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
-                      </div>
-
-                      {/* Schema Viewer */}
-                      <div className="h-auto max-h-[300px] lg:max-h-none lg:h-full shrink-0 lg:shrink">
-                        <SchemaViewer schemas={activeProblem.schema || []} />
-                      </div>
-                    </div>
-
-                    {/* Column Resizer */}
-                    <div
-                      onMouseDown={startColResize}
-                      className="hidden lg:flex w-[12px] h-full items-center justify-center cursor-col-resize group z-10 select-none"
-                    >
-                      <div className="w-[1px] h-[30%] bg-slate-800/80 group-hover:bg-cyan-500 transition-colors group-hover:w-[2px] group-hover:shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
-                    </div>
-
-                    {/* Right Column: SQL Editor & Output */}
-                    <div
-                      ref={rightColRef}
-                      className="flex flex-col gap-4 h-auto lg:h-full lg:overflow-hidden shrink-0 lg:shrink lg:grid lg:gap-0"
-                      style={{
-                        gridTemplateRows: `calc(${rightRowSplitPercent}% - 6px) 12px calc(${100 - rightRowSplitPercent}% - 6px)`,
-                      }}
-                    >
-                      <div className="flex-1 min-h-[300px] lg:min-h-0 overflow-hidden shrink-0 lg:shrink lg:h-full">
-                        <SqlEditor
-                          value={currentCode}
-                          onChange={handleCodeChange}
-                          onRun={handleRunCode}
-                          onSubmit={handleSubmitCode}
-                          onReset={handleResetCode}
-                          schemas={activeProblem.schema || []}
-                          isEvaluating={isEvaluating}
+                    }
+                    right={
+                      <ResizableVerticalSplit
+                        splitPercent={rightRowSplitPercent}
+                        onSplitChange={setRightRowSplitPercent}
+                        handleTitle="Drag to resize SQL editor & results"
+                        top={
+                          <div className="flex-1 min-h-[300px] lg:min-h-0 overflow-hidden shrink-0 lg:shrink lg:h-full">
+                            <SqlEditor
+                              value={currentCode}
+                              onChange={handleCodeChange}
+                              onRun={handleRunCode}
+                              onSubmit={handleSubmitCode}
+                              onReset={handleResetCode}
+                              schemas={activeProblem.schema || []}
+                              isEvaluating={isEvaluating}
+                            />
+                          </div>
+                        }
+                        bottom={
+                          <div className="flex-1 min-h-[250px] lg:min-h-0 overflow-hidden shrink-0 lg:shrink lg:h-full">
+                            <ResultsPanel
+                              seedTables={seedTables}
+                              runResult={runResult}
+                              submissionResult={submissionResult}
+                              activeTab={activeTab}
+                              setActiveTab={setActiveTab}
+                              isLoading={loadingTables || isEvaluating}
+                              explanation={activeProblem.explanation}
+                              hasNextLesson={hasNextLesson}
+                              onNextLesson={handleNextLesson}
+                            />
+                          </div>
+                        }
+                      />
+                    }
+                  />
+                ) : (
+                  <ResizableHorizontalSplit
+                    splitPercent={theoryColSplitPercent}
+                    onSplitChange={setTheoryColSplitPercent}
+                    minPercent={30}
+                    maxPercent={75}
+                    left={
+                      <div className="bg-slate-900 border border-slate-800 rounded-lg shadow-lg overflow-hidden flex flex-col shrink-0 lg:shrink lg:h-full">
+                        <LessonHeaderBar
+                          icon={BookOpen}
+                          title={activeProblem.title}
+                          positionLabel={
+                            activeMeta
+                              ? `Ch ${activeMeta.chapterIndex}/${COURSE_STATS.totalChapters} • ${activeMeta.lessonIndexInChapter}/${activeMeta.chapterLessonCount}`
+                              : undefined
+                          }
+                          tagLabel="THEORY"
+                          isBookmarked={isBookmarked}
+                          hasPrev={hasPrevLesson}
+                          hasNext={hasNextLesson}
+                          onToggleBookmark={() => toggleBookmark(activeProblem.id)}
+                          onPrev={handlePrevLesson}
+                          onNext={handleNextLesson}
                         />
-                      </div>
-
-                      {/* Right Row Resizer */}
-                      <div
-                        onMouseDown={startRightRowResize}
-                        className="hidden lg:flex w-full h-[12px] items-center justify-center cursor-row-resize group z-10 select-none"
-                      >
-                        <div className="h-[1px] w-[20%] bg-slate-800/80 group-hover:bg-cyan-500 transition-colors group-hover:h-[2px] group-hover:shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
-                      </div>
-
-                      <div className="flex-1 min-h-[250px] lg:min-h-0 overflow-hidden shrink-0 lg:shrink lg:h-full">
-                        <ResultsPanel
-                          seedTables={seedTables}
-                          runResult={runResult}
-                          submissionResult={submissionResult}
-                          activeTab={activeTab}
-                          setActiveTab={setActiveTab}
-                          isLoading={loadingTables || isEvaluating}
-                          explanation={activeProblem.explanation}
-                          hasNextLesson={hasNextLesson}
-                          onNextLesson={handleNextLesson}
-                        />
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                {/* Theory Conceptual Workspace */}
-                {activeProblem.type === 'theory' && (
-                  <div className="flex flex-col gap-4 w-full lg:col-span-3 lg:grid lg:grid-cols-[1.5fr_1fr] lg:h-full lg:overflow-hidden">
-                    {/* Left Column: Reading Content */}
-                    <div className="bg-slate-900 border border-slate-800 rounded-lg shadow-lg overflow-hidden flex flex-col shrink-0 lg:shrink lg:h-full">
-                      <div className="flex items-center justify-between px-4 py-3 bg-slate-950/50 border-b border-slate-800 min-h-[48px] gap-2">
-                        <div className="flex items-center gap-2 font-semibold text-slate-200 text-sm min-w-0">
-                          <BookOpen size={16} className="text-cyan-400 shrink-0" />
-                          <span className="truncate">{activeProblem.title}</span>
+                        <div className="p-6 flex-1 overflow-y-auto select-text">
+                          <MarkdownRenderer content={activeProblem.description} />
                         </div>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          {activeMeta && (
-                            <span className="hidden sm:inline text-[10px] text-slate-500 mr-1">
-                              Ch {activeMeta.chapterIndex}/{COURSE_STATS.totalChapters} • {activeMeta.lessonIndexInChapter}/{activeMeta.chapterLessonCount}
-                            </span>
-                          )}
-                          <button
-                            onClick={() => toggleBookmark(activeProblem.id)}
-                            className={`p-1.5 rounded border transition-colors cursor-pointer ${
-                              isBookmarked
-                                ? 'bg-amber-950/30 border-amber-500/40 text-amber-400'
-                                : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-amber-400'
-                            }`}
-                            title={isBookmarked ? 'Remove Bookmark' : 'Bookmark Lesson'}
-                          >
-                            <Bookmark size={12} className={isBookmarked ? 'fill-current' : ''} />
-                          </button>
-                          <button
-                            onClick={handlePrevLesson}
-                            disabled={!hasPrevLesson}
-                            className="p-1.5 rounded bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-100 disabled:opacity-35 cursor-pointer"
-                            title="Previous Lesson"
-                          >
-                            <ChevronLeft size={12} />
-                          </button>
-                          <button
-                            onClick={handleNextLesson}
-                            disabled={!hasNextLesson}
-                            className="p-1.5 rounded bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-100 disabled:opacity-35 cursor-pointer"
-                            title="Next Lesson"
-                          >
-                            <ChevronRight size={12} />
-                          </button>
-                          <span className="text-[9px] font-bold uppercase tracking-wider text-cyan-400 bg-cyan-950/40 border border-cyan-500/20 px-2 py-0.5 rounded">
-                            THEORY
+                        <div className="px-6 py-2.5 bg-slate-950/30 border-t border-slate-800/60 text-[10px] text-slate-500 leading-normal flex items-start gap-2 select-none">
+                          <AlertCircle size={13} className="text-slate-500 shrink-0 mt-0.5" />
+                          <span>
+                            <strong>Free Learning Platform:</strong> Questions and notes are curated for educational SQL &amp; DBMS practice.
                           </span>
                         </div>
                       </div>
-                      <div className="p-6 flex-1 overflow-y-auto select-text">
-                        <MarkdownRenderer content={activeProblem.description} />
-                      </div>
-                      <div className="px-6 py-2.5 bg-slate-950/30 border-t border-slate-800/60 text-[10px] text-slate-500 leading-normal flex items-start gap-2 select-none">
-                        <AlertCircle size={13} className="text-slate-500 shrink-0 mt-0.5" />
-                        <span>
-                          <strong>Free Learning Platform:</strong>{' '}Questions and notes are curated for educational SQL &amp; DBMS practice.
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Right Column: Learning Control Panel (or Interactive Quiz Task) */}
-                    <div className="bg-slate-900 border border-slate-800 rounded-lg shadow-lg overflow-hidden flex flex-col shrink-0 lg:shrink lg:h-full">
-                      <div className="flex items-center justify-between px-4 py-3 bg-slate-950/50 border-b border-slate-800 min-h-[48px]">
-                        <span className="font-semibold text-slate-200 text-sm">
-                          {activeProblem.quiz && activeProblem.quiz.length > 0
+                    }
+                    right={
+                      <LessonCompletionPanel
+                        headerTitle={
+                          activeProblem.quiz && activeProblem.quiz.length > 0
                             ? 'Interactive Quiz & Dashboard'
-                            : 'Learning Dashboard'}
-                        </span>
-                        <span className="text-[10px] text-slate-400 font-medium bg-slate-950/80 px-2 py-0.5 rounded border border-slate-800">
-                          {Math.max(1, Math.round(activeProblem.description.length / 500))} min read
-                        </span>
-                      </div>
-                      <div className="p-5 sm:p-6 flex-1 overflow-y-auto flex flex-col justify-between select-text">
-                        <div className="flex flex-col gap-5">
-                          {/* Interactive Quiz Task when present */}
-                          {activeProblem.quiz && activeProblem.quiz.length > 0 && (
+                            : 'Learning Dashboard'
+                        }
+                        timeLabel={`${Math.max(1, Math.round(activeProblem.description.length / 500))} min read`}
+                        topSlot={
+                          activeProblem.quiz && activeProblem.quiz.length > 0 ? (
                             <TheoryQuizTask
                               key={`${activeProblem.id}-${resetVersion}`}
                               questions={activeProblem.quiz}
@@ -1267,111 +1048,31 @@ export default function Home() {
                               onAllCorrect={() => markSolved(activeProblem.id)}
                               onNextLesson={handleNextLesson}
                             />
-                          )}
-
-                          {/* Key Takeaways */}
-                          {activeProblem.takeaways && activeProblem.takeaways.length > 0 && (
-                            <div className="p-4 bg-slate-950/40 border border-slate-800/80 rounded-lg">
-                              <h4 className="text-[10px] font-bold uppercase tracking-wider text-cyan-400 mb-2.5 flex items-center gap-1.5">
-                                <ListChecks size={12} className="text-cyan-400" />
-                                Key Takeaways
-                              </h4>
-                              <ul className="flex flex-col gap-2">
-                                {activeProblem.takeaways.map((takeaway, idx) => (
-                                  <li
-                                    key={idx}
-                                    className="text-xs text-slate-300 leading-relaxed flex items-start gap-2"
-                                  >
-                                    <span className="text-cyan-500 font-bold mt-0.5">•</span>
-                                    <span>{parseInlineCode(takeaway)}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-
-                          {/* Self-Check Questions */}
-                          {activeProblem.selfCheck && activeProblem.selfCheck.length > 0 && (
-                            <div className="p-4 bg-slate-950/20 border border-slate-800/60 rounded-lg">
-                              <h4 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
-                                <HelpCircle size={12} className="text-slate-400" />
-                                Self-Reflection Questions
-                              </h4>
-                              <p className="text-[11px] text-slate-500 leading-relaxed mb-3">
-                                Contemplate these questions to check your understanding:
-                              </p>
-                              <ul className="flex flex-col gap-2">
-                                {activeProblem.selfCheck.map((q, idx) => (
-                                  <li
-                                    key={idx}
-                                    className="text-xs text-slate-400 leading-relaxed flex items-start gap-2 font-medium"
-                                  >
-                                    <span className="text-slate-500 font-bold mt-0.5">?</span>
-                                    <span>{parseInlineCode(q)}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-
-                          {/* Personal Cloud-Synced Lesson Notes */}
-                          <LessonNotesBox
-                            key={`dbms:${activeProblem.id}`}
-                            lessonKey={`dbms:${activeProblem.id}`}
-                            value={lessonNotesApi.notes[`dbms:${activeProblem.id}`] || ''}
-                            onChange={lessonNotesApi.setNote}
-                          />
-                        </div>
-
-                        {/* Progress Controls */}
-                        <div className="mt-6 border-t border-slate-800 pt-4 flex flex-col gap-4 select-none">
-                          {isSolved ? (
-                            <div className="flex flex-col gap-3">
-                              <div className="flex items-start gap-2.5 p-3.5 rounded-lg border bg-emerald-950/20 border-emerald-500/20 text-emerald-400 text-xs leading-relaxed">
-                                <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
-                                <div>
-                                  <span className="font-semibold text-slate-200">Lesson Completed!</span>
-                                  <div className="text-slate-400 mt-0.5">
-                                    You have read and mastered these study notes.
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="flex gap-2">
-                                <button
-                                  onClick={() => unmarkSolved(activeProblem.id)}
-                                  className="flex-1 py-2 bg-slate-800 hover:bg-slate-700 hover:text-red-400 text-slate-300 rounded font-semibold text-xs transition-colors cursor-pointer"
-                                >
-                                  Mark Incomplete
-                                </button>
-                                {hasNextLesson && (
-                                  <button
-                                    onClick={handleNextLesson}
-                                    className="flex-1 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 rounded font-semibold text-xs hover:from-cyan-400 hover:to-blue-500 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                                  >
-                                    Next Lesson
-                                    <ArrowRight size={14} />
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-                          ) : (
-                            <button
-                              onClick={() => markSolved(activeProblem.id)}
-                              className="w-full py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 rounded font-semibold text-xs hover:from-cyan-400 hover:to-blue-500 transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(34,211,238,0.15)]"
-                            >
-                              <BookOpen size={14} />
-                              Mark as Completed
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                          ) : undefined
+                        }
+                        takeawaysTitle="Key Takeaways"
+                        takeaways={activeProblem.takeaways}
+                        selfCheckTitle="Self-Reflection Questions"
+                        selfCheckSubtitle="Contemplate these questions to check your understanding:"
+                        selfCheck={activeProblem.selfCheck}
+                        noteKey={`dbms:${activeProblem.id}`}
+                        noteValue={lessonNotesApi.notes[`dbms:${activeProblem.id}`] || ''}
+                        onChangeNote={lessonNotesApi.setNote}
+                        isSolved={isSolved}
+                        completedTitle="Lesson Completed!"
+                        completedSubtitle="You have read and mastered these study notes."
+                        markCompleteLabel="Mark as Completed"
+                        nextLabel="Next Lesson"
+                        hasNext={hasNextLesson}
+                        onMarkSolved={() => markSolved(activeProblem.id)}
+                        onUnmarkSolved={() => unmarkSolved(activeProblem.id)}
+                        onNext={handleNextLesson}
+                      />
+                    }
+                  />
                 )}
-              </div>
+              </ResizableSidebarLayout>
             )}
-          </div>
-          )}
           </div>
         )}
       </main>

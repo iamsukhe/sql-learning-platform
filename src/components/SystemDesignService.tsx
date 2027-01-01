@@ -12,20 +12,11 @@ import {
   Circle,
   ChevronDown,
   ChevronRight,
-  ChevronLeft,
   Bookmark,
   FolderMinus,
   FolderOpen,
   PanelLeftClose,
-  PanelLeftOpen,
-  Menu,
-  ListChecks,
-  HelpCircle,
-  ArrowRight,
-  Clock,
-  Trash2,
   Play,
-  Layers,
   FileText,
 } from 'lucide-react';
 import {
@@ -35,10 +26,18 @@ import {
   SdDifficulty,
 } from '../data/systemDesign';
 import { useSystemDesignProgress } from '../hooks/useSystemDesignProgress';
-import MarkdownRenderer, { parseInlineCode } from './MarkdownRenderer';
+import { useSharedSidebarState, usePersistedSplit } from '../hooks/useResizableLayout';
+import MarkdownRenderer from './MarkdownRenderer';
 import SystemDesignStudyPlan from './SystemDesignStudyPlan';
-import LessonNotesBox from './LessonNotesBox';
 import PdfViewer from './PdfViewer';
+import CourseSubHeader from './CourseSubHeader';
+import LessonHeaderBar from './LessonHeaderBar';
+import LessonCompletionPanel from './LessonCompletionPanel';
+import {
+  ResizableSidebarLayout,
+  SidebarResizeHandle,
+  ResizableHorizontalSplit,
+} from './ResizableWorkspace';
 
 export type SystemDesignProgressApi = ReturnType<typeof useSystemDesignProgress>;
 
@@ -84,8 +83,14 @@ export default function SystemDesignService({
 
   const [subView, setSubView] = useState<'lessons' | 'plan' | 'pdf'>(initialSubView);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-  const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
+  const {
+    sidebarWidth,
+    setSidebarWidth,
+    isDesktopCollapsed,
+    setIsDesktopCollapsed,
+    toggleDesktopCollapsed,
+  } = useSharedSidebarState(300);
+  const [colSplitPercent, setColSplitPercent] = usePersistedSplit('devquest-split-sd', 58, 30, 75);
   const [resetCount, setResetCount] = useState(0);
 
   // Sidebar search & filters
@@ -169,7 +174,6 @@ export default function SystemDesignService({
 
   const handleReset = () => {
     resetProgress();
-    setConfirmReset(false);
     setSearchTerm('');
     setStatusFilter('all');
     setDifficultyFilter('all');
@@ -185,115 +189,26 @@ export default function SystemDesignService({
 
   return (
     <div className="grid grid-rows-[48px_1fr] h-full w-full overflow-hidden bg-slate-950 text-slate-100 select-none">
-      {/* System Design Service Sub-Header */}
-      <div className="flex items-center justify-between px-4 bg-slate-900/80 border-b border-slate-800 gap-2 z-10">
-        <div className="flex items-center gap-2 min-w-0">
-          {subView === 'lessons' && (
-            <>
-              <button
-                type="button"
-                onClick={() => setIsMobileSidebarOpen((o) => !o)}
-                className="p-1.5 rounded bg-slate-950 border border-slate-800 text-slate-300 lg:hidden cursor-pointer"
-                title="Toggle System Design Sidebar"
-              >
-                <Menu size={14} />
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsDesktopCollapsed((c) => !c)}
-                className="hidden lg:flex p-1.5 rounded bg-slate-950 border border-slate-800 hover:border-cyan-500/50 text-slate-300 hover:text-cyan-400 cursor-pointer transition-colors"
-                title={isDesktopCollapsed ? 'Show Curriculum Sidebar' : 'Hide Curriculum Sidebar'}
-              >
-                {isDesktopCollapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
-              </button>
-            </>
-          )}
-          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-200 shrink-0">
-            <Network size={14} className="text-cyan-400" />
-            <span className="hidden sm:inline">System Design Service</span>
-          </div>
-
-          {/* Sub-navigation: Roadmap & Lessons | Study Plan */}
-          <div className="flex bg-slate-950 p-0.5 rounded-md border border-slate-800 ml-1 sm:ml-2">
-            <button
-              type="button"
-              onClick={() => setSubView('lessons')}
-              className={`px-2.5 py-1 rounded text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
-                subView === 'lessons'
-                  ? 'bg-cyan-500/20 text-cyan-400'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <BookOpen size={12} />
-              <span>Lessons &amp; Architecture</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubView('plan')}
-              className={`px-2.5 py-1 rounded text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
-                subView === 'plan'
-                  ? 'bg-cyan-500/20 text-cyan-400'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <CalendarDays size={12} />
-              <span>Study Plan (Rapid / 1M / 2M / 3M)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubView('pdf')}
-              className={`px-2.5 py-1 rounded text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
-                subView === 'pdf'
-                  ? 'bg-cyan-500/20 text-cyan-400'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <FileText size={12} />
-              <span>Gaurav Sen Notes PDF</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Right: Service Progress & Reset */}
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="hidden md:flex items-center gap-1.5 text-[11px] text-slate-400 bg-slate-950 px-2.5 py-1 rounded-full border border-slate-800 font-semibold">
-            <Layers size={12} className="text-cyan-400" />
-            <span>
-              {stats.solvedTotal}/{stats.totalLessons} ({stats.overallPercent}%) •{' '}
-              {stats.completedChapters}/{stats.totalChapters} Ch
-            </span>
-          </div>
-
-          {!confirmReset ? (
-            <button
-              type="button"
-              onClick={() => setConfirmReset(true)}
-              className="px-2 py-1 rounded bg-slate-950 border border-slate-800 text-slate-400 hover:text-red-400 hover:border-red-500/40 text-[10px] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
-              title="Reset System Design progress"
-            >
-              <Trash2 size={11} />
-              <span className="hidden sm:inline">Reset</span>
-            </button>
-          ) : (
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={handleReset}
-                className="px-2 py-1 rounded bg-red-600 text-white text-[10px] font-bold hover:bg-red-500 cursor-pointer"
-              >
-                Confirm Reset
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmReset(false)}
-                className="px-2 py-1 rounded bg-slate-800 text-slate-300 text-[10px] font-semibold cursor-pointer"
-              >
-                Cancel
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+      {/* Shared Course Sub-Header */}
+      <CourseSubHeader
+        title="System Design Service"
+        icon={Network}
+        tabs={[
+          { id: 'lessons', label: 'Lessons & Architecture', shortLabel: 'Lessons', icon: BookOpen },
+          { id: 'plan', label: 'Study Plan (Rapid / 1M / 2M / 3M)', shortLabel: 'Plan', icon: CalendarDays },
+          { id: 'pdf', label: 'Gaurav Sen Notes PDF', shortLabel: 'PDF', icon: FileText },
+        ]}
+        activeTab={subView}
+        onSelectTab={setSubView}
+        showSidebarToggles={subView === 'lessons'}
+        isDesktopCollapsed={isDesktopCollapsed}
+        onToggleMobileSidebar={() => setIsMobileSidebarOpen((o) => !o)}
+        onToggleDesktopSidebar={toggleDesktopCollapsed}
+        sidebarLabel="System Design Sidebar"
+        progressLabel={`${stats.solvedTotal}/${stats.totalLessons} (${stats.overallPercent}%) • ${stats.completedChapters}/${stats.totalChapters} Ch`}
+        onConfirmReset={handleReset}
+        resetTitle="Reset System Design progress"
+      />
 
       {/* Main Service Content */}
       {subView === 'plan' ? (
@@ -306,17 +221,17 @@ export default function SystemDesignService({
       ) : subView === 'pdf' ? (
         <PdfViewer key="gaurav-sen-sd-pdf" pdfUrl="/system-design.pdf" />
       ) : (
-        <div
-          className={`grid grid-cols-1 h-full w-full overflow-hidden relative ${
-            isDesktopCollapsed ? 'lg:grid-cols-1' : 'lg:grid-cols-[300px_1fr]'
-          }`}
-        >
-          {/* System Design Sidebar */}
-          <aside
-            className={`bg-slate-900 border-r border-slate-800 flex flex-col h-full overflow-hidden shrink-0 transition-transform duration-300 ease-in-out fixed inset-y-0 left-0 z-40 w-[300px] lg:relative lg:inset-auto lg:translate-x-0 ${
-              isMobileSidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
-            } ${isDesktopCollapsed ? 'lg:hidden' : ''}`}
-          >
+        <ResizableSidebarLayout
+          sidebarWidth={sidebarWidth}
+          isDesktopCollapsed={isDesktopCollapsed}
+          isMobileSidebarOpen={isMobileSidebarOpen}
+          onCloseMobileSidebar={() => setIsMobileSidebarOpen(false)}
+          sidebar={
+            <aside
+              className={`bg-slate-900 border-r border-slate-800 flex flex-col h-full overflow-hidden shrink-0 transition-transform duration-300 ease-in-out fixed inset-y-0 left-0 z-40 w-[300px] lg:w-full lg:relative lg:inset-auto lg:translate-x-0 ${
+                isMobileSidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
+              } ${isDesktopCollapsed ? 'lg:hidden' : ''}`}
+            >
             {/* Sidebar Header */}
             <div className="p-3.5 border-b border-slate-800 bg-slate-950/20 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-2">
@@ -627,138 +542,55 @@ export default function SystemDesignService({
                 })
               )}
             </div>
+            <SidebarResizeHandle width={sidebarWidth} onWidthChange={setSidebarWidth} />
           </aside>
+          }
+        >
+          {/* Main Reading & Learning Dashboard Workspace (Shared Resizable Split) */}
+          <ResizableHorizontalSplit
+            splitPercent={colSplitPercent}
+            onSplitChange={setColSplitPercent}
+            left={
+              <div className="bg-slate-900 border border-slate-800 rounded-lg shadow-lg overflow-hidden flex flex-col shrink-0 lg:shrink lg:h-full">
+                <LessonHeaderBar
+                  icon={Network}
+                  title={activeLesson.title}
+                  difficulty={activeLesson.difficulty}
+                  difficultyBadgeClass={DIFF_BADGE[activeLesson.difficulty]}
+                  positionLabel={
+                    activeMeta
+                      ? `Ch ${activeMeta.chapterIndex}/${stats.totalChapters} • ${activeMeta.lessonIndexInChapter}/${activeMeta.chapterLessonCount}`
+                      : undefined
+                  }
+                  tagLabel={activeLesson.category}
+                  isBookmarked={isBookmarked}
+                  hasPrev={hasPrev}
+                  hasNext={hasNext}
+                  onToggleBookmark={() => toggleBookmark(activeLesson.id)}
+                  onPrev={() => hasPrev && handleOpenLesson(sdLessons[activeGlobalIndex - 1].id)}
+                  onNext={() => hasNext && handleOpenLesson(sdLessons[activeGlobalIndex + 1].id)}
+                  prevTitle="Previous Topic"
+                  nextTitle="Next Topic"
+                />
 
-          {/* Mobile Backdrop */}
-          {isMobileSidebarOpen && (
-            <div
-              className="fixed inset-0 bg-slate-950/60 z-30 lg:hidden cursor-pointer"
-              onClick={() => setIsMobileSidebarOpen(false)}
-            />
-          )}
-
-          {/* Main Reading & Learning Dashboard Workspace */}
-          <div className="flex flex-col gap-4 p-3 sm:p-4 h-full overflow-y-auto bg-slate-950/20 w-full lg:grid lg:grid-cols-[1.55fr_1fr] lg:overflow-hidden">
-            {/* Left: Reading Content + Architecture Diagrams */}
-            <div className="bg-slate-900 border border-slate-800 rounded-lg shadow-lg overflow-hidden flex flex-col shrink-0 lg:shrink lg:h-full">
-              <div className="flex items-center justify-between px-4 py-3 bg-slate-950/50 border-b border-slate-800 min-h-[48px] gap-2">
-                <div className="flex items-center gap-2 font-semibold text-slate-200 text-sm min-w-0">
-                  <Network size={15} className="text-cyan-400 shrink-0" />
-                  <span className="truncate">{activeLesson.title}</span>
-                  <span
-                    className={`hidden sm:inline text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 ${DIFF_BADGE[activeLesson.difficulty]}`}
-                  >
-                    {activeLesson.difficulty}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {activeMeta && (
-                    <span className="hidden xl:inline text-[10px] text-slate-500 mr-1">
-                      Ch {activeMeta.chapterIndex}/{stats.totalChapters} • {activeMeta.lessonIndexInChapter}/{activeMeta.chapterLessonCount}
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => toggleBookmark(activeLesson.id)}
-                    className={`p-1.5 rounded border transition-colors cursor-pointer ${
-                      isBookmarked
-                        ? 'bg-amber-950/30 border-amber-500/40 text-amber-400'
-                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-amber-400'
-                    }`}
-                    title={isBookmarked ? 'Remove Bookmark' : 'Bookmark Topic'}
-                  >
-                    <Bookmark size={12} className={isBookmarked ? 'fill-current' : ''} />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!hasPrev}
-                    onClick={() => hasPrev && handleOpenLesson(sdLessons[activeGlobalIndex - 1].id)}
-                    className="p-1.5 rounded bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-100 disabled:opacity-35 cursor-pointer"
-                    title="Previous Topic"
-                  >
-                    <ChevronLeft size={12} />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!hasNext}
-                    onClick={() => hasNext && handleOpenLesson(sdLessons[activeGlobalIndex + 1].id)}
-                    className="p-1.5 rounded bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-100 disabled:opacity-35 cursor-pointer"
-                    title="Next Topic"
-                  >
-                    <ChevronRight size={12} />
-                  </button>
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-cyan-400 bg-cyan-950/40 border border-cyan-500/20 px-2 py-0.5 rounded">
-                    {activeLesson.category}
-                  </span>
+                <div className="p-5 sm:p-6 flex-1 overflow-y-auto select-text">
+                  <MarkdownRenderer content={activeLesson.description} />
                 </div>
               </div>
-
-              <div className="p-5 sm:p-6 flex-1 overflow-y-auto select-text">
-                <MarkdownRenderer content={activeLesson.description} />
-              </div>
-            </div>
-
-            {/* Right: Key Takeaways, Interview Self-Check & Progress Controls */}
-            <div className="bg-slate-900 border border-slate-800 rounded-lg shadow-lg overflow-hidden flex flex-col shrink-0 lg:shrink lg:h-full">
-              <div className="flex items-center justify-between px-4 py-3 bg-slate-950/50 border-b border-slate-800 min-h-[48px]">
-                <span className="font-semibold text-slate-200 text-sm">Learning Dashboard</span>
-                <span className="text-[10px] text-slate-400 font-medium bg-slate-950/80 px-2 py-0.5 rounded border border-slate-800 flex items-center gap-1">
-                  <Clock size={11} className="text-cyan-400" />
-                  ~{activeLesson.estimatedMinutes} min study
-                </span>
-              </div>
-
-              <div className="p-5 sm:p-6 flex-1 overflow-y-auto flex flex-col justify-between select-text">
-                <div className="flex flex-col gap-5">
-                  <div className="p-4 bg-slate-950/40 border border-slate-800/80 rounded-lg">
-                    <h4 className="text-[10px] font-bold uppercase tracking-wider text-cyan-400 mb-2.5 flex items-center gap-1.5">
-                      <ListChecks size={12} className="text-cyan-400" />
-                      Key Engineering Takeaways
-                    </h4>
-                    <ul className="flex flex-col gap-2">
-                      {activeLesson.takeaways.map((item, idx) => (
-                        <li
-                          key={idx}
-                          className="text-xs text-slate-300 leading-relaxed flex items-start gap-2"
-                        >
-                          <span className="text-cyan-500 font-bold mt-0.5">•</span>
-                          <span>{parseInlineCode(item)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="p-4 bg-slate-950/20 border border-slate-800/60 rounded-lg">
-                    <h4 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
-                      <HelpCircle size={12} className="text-slate-400" />
-                      Interview Self-Check Questions
-                    </h4>
-                    <p className="text-[11px] text-slate-500 leading-relaxed mb-3">
-                      Try answering these out loud before marking the topic complete:
-                    </p>
-                    <ul className="flex flex-col gap-2">
-                      {activeLesson.selfCheck.map((q, idx) => (
-                        <li
-                          key={idx}
-                          className="text-xs text-slate-300 leading-relaxed flex items-start gap-2 font-medium"
-                        >
-                          <span className="text-cyan-500 font-bold mt-0.5">?</span>
-                          <span>{parseInlineCode(q)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {lessonNotes && onChangeNote && (
-                    <LessonNotesBox
-                      key={`sd:${activeLesson.id}`}
-                      lessonKey={`sd:${activeLesson.id}`}
-                      value={lessonNotes[`sd:${activeLesson.id}`] || ''}
-                      onChange={onChangeNote}
-                    />
-                  )}
-
+            }
+            right={
+              <LessonCompletionPanel
+                headerTitle="Learning Dashboard"
+                timeLabel={`~${activeLesson.estimatedMinutes} min study`}
+                takeawaysTitle="Key Engineering Takeaways"
+                takeaways={activeLesson.takeaways}
+                selfCheckTitle="Interview Self-Check Questions"
+                selfCheckSubtitle="Try answering these out loud before marking the topic complete:"
+                selfCheck={activeLesson.selfCheck}
+                noteKey={lessonNotes && onChangeNote ? `sd:${activeLesson.id}` : undefined}
+                noteValue={lessonNotes?.[`sd:${activeLesson.id}`] || ''}
+                onChangeNote={onChangeNote}
+                bottomSlot={
                   <button
                     type="button"
                     onClick={() => setSubView('pdf')}
@@ -767,56 +599,20 @@ export default function SystemDesignService({
                     <FileText size={13} className="text-cyan-400" />
                     <span>Open Gaurav Sen Handwritten Notes (161p PDF)</span>
                   </button>
-                </div>
-
-                {/* Completion Controls */}
-                <div className="mt-6 border-t border-slate-800 pt-4 flex flex-col gap-3 select-none">
-                  {isSolved ? (
-                    <div className="flex flex-col gap-3">
-                      <div className="flex items-start gap-2.5 p-3.5 rounded-lg border bg-emerald-950/20 border-emerald-500/20 text-emerald-400 text-xs leading-relaxed">
-                        <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
-                        <div>
-                          <span className="font-semibold text-slate-200">Topic Completed!</span>
-                          <div className="text-slate-400 mt-0.5">
-                            Great job — synced with your System Design study plan.
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => unmarkSolved(activeLesson.id)}
-                          className="flex-1 py-2 bg-slate-800 hover:bg-slate-700 hover:text-red-400 text-slate-300 rounded font-semibold text-xs transition-colors cursor-pointer"
-                        >
-                          Mark Incomplete
-                        </button>
-                        {hasNext && (
-                          <button
-                            type="button"
-                            onClick={() => handleOpenLesson(sdLessons[activeGlobalIndex + 1].id)}
-                            className="flex-1 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 rounded font-semibold text-xs hover:from-cyan-400 hover:to-blue-500 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                          >
-                            Next Topic
-                            <ArrowRight size={14} />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => markSolved(activeLesson.id)}
-                      className="w-full py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 rounded font-semibold text-xs hover:from-cyan-400 hover:to-blue-500 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <CheckCircle2 size={14} />
-                      Mark Topic as Completed
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+                }
+                isSolved={isSolved}
+                completedTitle="Topic Completed!"
+                completedSubtitle="Great job — synced with your System Design study plan."
+                markCompleteLabel="Mark Topic as Completed"
+                nextLabel="Next Topic"
+                hasNext={hasNext}
+                onMarkSolved={() => markSolved(activeLesson.id)}
+                onUnmarkSolved={() => unmarkSolved(activeLesson.id)}
+                onNext={() => hasNext && handleOpenLesson(sdLessons[activeGlobalIndex + 1].id)}
+              />
+            }
+          />
+        </ResizableSidebarLayout>
       )}
     </div>
   );
