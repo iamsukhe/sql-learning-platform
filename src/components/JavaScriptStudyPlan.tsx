@@ -48,7 +48,7 @@ export default function JavaScriptStudyPlan({
   const [selectedPlanId, setSelectedPlanId] = useState<JsStudyPlanId>('14-days');
   const [startDate, setStartDate] = useState<string>(() => getTodayIso());
   const [dayFilter, setDayFilter] = useState<'all' | 'remaining' | 'completed'>('all');
-  const [expandedDays, setExpandedDays] = useState<Record<number, boolean>>({ 1: true });
+  const [expandedDays, setExpandedDays] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
     try {
@@ -78,7 +78,7 @@ export default function JavaScriptStudyPlan({
 
   const handleSelectPlan = (planId: JsStudyPlanId) => {
     setSelectedPlanId(planId);
-    setExpandedDays({ 1: true });
+    setExpandedDays({});
     persistPlan(planId, startDate);
   };
 

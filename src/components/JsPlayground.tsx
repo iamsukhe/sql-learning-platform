@@ -58,8 +58,9 @@ const JS_BUILTINS = new Set([
   'SyntaxError', 'JSON', 'Map', 'Set', 'Symbol', 'performance', 'fetch',
 ]);
 
+// Single-line quotes prevent unclosed strings from bleeding green across lines
 const JS_TOKEN_REGEX =
-  /(\/\/.*|\/\*[\s\S]*?\*\/|`(?:\\[\s\S]|[^`])*`|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|\b[a-zA-Z_$][a-zA-Z0-9_$]*\b|\b\d+(?:\.\d+)?\b|[^\s\w]+|\s+)/g;
+  /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|`(?:\\[\s\S]|[^`])*`|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|\b[a-zA-Z_$][a-zA-Z0-9_$]*\b|\b\d+(?:\.\d+)?\b|[^\s\w]+|\s+)/g;
 
 function highlightJs(code: string): React.ReactNode[] {
   const tokens = code.match(JS_TOKEN_REGEX) || [code];

@@ -283,7 +283,7 @@ export default function ErdViewer({ type }: ErdViewerProps) {
         svg: (
           <svg viewBox="0 0 160 64" className="w-full h-16">
             <ellipse cx="80" cy="32" rx="48" ry="18" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.8" />
-            <text x="80" y="35" fill="#ffd699" textAnchor="middle" fontSize="11" fontWeight="700" textDecoration="underline">Cust_ID</text>
+            <text x="80" y="35" fill="#bae6fd" textAnchor="middle" fontSize="11" fontWeight="700" textDecoration="underline">Cust_ID</text>
           </svg>
         ),
       },
@@ -458,7 +458,7 @@ export default function ErdViewer({ type }: ErdViewerProps) {
               {/* Customer Attributes */}
               {/* Key: Cust_ID */}
               <ellipse cx="52" cy="48" rx="40" ry="15" fill="#020617" stroke="#38bdf8" strokeWidth="1.6" />
-              <text x="52" y="51" fill="#ffd699" textAnchor="middle" fontSize="9.5" fontWeight="700" textDecoration="underline">Cust_ID</text>
+              <text x="52" y="51" fill="#bae6fd" textAnchor="middle" fontSize="9.5" fontWeight="700" textDecoration="underline">Cust_ID</text>
 
               {/* Composite: Name -> First, Last */}
               <ellipse cx="156" cy="48" rx="34" ry="14" fill="#020617" stroke="#a855f7" strokeWidth="1.5" />
@@ -481,7 +481,7 @@ export default function ErdViewer({ type }: ErdViewerProps) {
 
               {/* Loan Attributes */}
               <ellipse cx="340" cy="48" rx="40" ry="15" fill="#020617" stroke="#38bdf8" strokeWidth="1.6" />
-              <text x="340" y="51" fill="#ffd699" textAnchor="middle" fontSize="9.5" fontWeight="700" textDecoration="underline">Loan_No</text>
+              <text x="340" y="51" fill="#bae6fd" textAnchor="middle" fontSize="9.5" fontWeight="700" textDecoration="underline">Loan_No</text>
 
               <ellipse cx="435" cy="48" rx="38" ry="15" fill="#020617" stroke="#a855f7" strokeWidth="1.5" />
               <text x="435" y="51" fill="#f8fafc" textAnchor="middle" fontSize="9.5">Amount</text>
@@ -550,7 +550,7 @@ export default function ErdViewer({ type }: ErdViewerProps) {
 
             {/* Shared Attributes of Person */}
             <ellipse cx="145" cy="44" rx="44" ry="16" fill="#020617" stroke="#38bdf8" strokeWidth="1.6" />
-            <text x="145" y="47.5" fill="#ffd699" textAnchor="middle" fontSize="9.5" fontWeight="700" textDecoration="underline">Person_ID</text>
+            <text x="145" y="47.5" fill="#bae6fd" textAnchor="middle" fontSize="9.5" fontWeight="700" textDecoration="underline">Person_ID</text>
 
             <ellipse cx="495" cy="44" rx="44" ry="16" fill="#020617" stroke="#a855f7" strokeWidth="1.5" />
             <text x="495" y="47.5" fill="#f8fafc" textAnchor="middle" fontSize="9.5">Name</text>

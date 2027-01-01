@@ -51,7 +51,7 @@ export default function SystemDesignStudyPlan({
   const [startDate, setStartDate] = useState<string>(() => getTodayIso());
   const [dayFilter, setDayFilter] = useState<'all' | 'remaining' | 'completed'>('all');
   const [selectedWeek, setSelectedWeek] = useState<number>(0);
-  const [expandedDays, setExpandedDays] = useState<Record<number, boolean>>({ 1: true });
+  const [expandedDays, setExpandedDays] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
     try {
@@ -82,7 +82,7 @@ export default function SystemDesignStudyPlan({
   const handleSelectPlan = (planId: SdStudyPlanId) => {
     setSelectedPlanId(planId);
     setSelectedWeek(0);
-    setExpandedDays({ 1: true });
+    setExpandedDays({});
     persistPlan(planId, startDate);
   };
 

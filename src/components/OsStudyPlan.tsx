@@ -44,7 +44,7 @@ export default function OsStudyPlan({
 }: OsStudyPlanProps) {
   const [selectedTrack, setSelectedTrack] = useState<OsTrackId>('2-weeks');
   const [startDate, setStartDate] = useState<string>(todayISO());
-  const [expandedDays, setExpandedDays] = useState<Record<number, boolean>>({ 1: true, 2: true });
+  const [expandedDays, setExpandedDays] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
     try {

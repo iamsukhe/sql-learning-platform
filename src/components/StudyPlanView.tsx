@@ -52,7 +52,7 @@ export default function StudyPlanView({
   const [startDate, setStartDate] = useState<string>(() => getTodayIso());
   const [dayFilter, setDayFilter] = useState<'all' | 'remaining' | 'completed'>('all');
   const [selectedWeek, setSelectedWeek] = useState<number>(0); // 0 = All weeks
-  const [expandedDays, setExpandedDays] = useState<Record<number, boolean>>({ 1: true });
+  const [expandedDays, setExpandedDays] = useState<Record<number, boolean>>({});
 
   // Hydrate saved study plan preferences
   useEffect(() => {
@@ -84,7 +84,7 @@ export default function StudyPlanView({
   const handleSelectPlan = (planId: StudyPlanId) => {
     setSelectedPlanId(planId);
     setSelectedWeek(0);
-    setExpandedDays({ 1: true });
+    setExpandedDays({});
     persistPlan(planId, startDate);
   };
 

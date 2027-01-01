@@ -5,6 +5,13 @@ import { Play, CheckSquare, RotateCcw, Code } from 'lucide-react';
 import { TableSchema } from '../data/problems';
 import { toggleLineComment } from '../utils/editorComment';
 
+const SQL_FUNCTIONS = new Set([
+  'count', 'sum', 'avg', 'min', 'max', 'round', 'cast', 'coalesce', 'ifnull', 'group_concat',
+  'upper', 'lower', 'substr', 'substring', 'instr', 'trim', 'rtrim', 'ltrim', 'length', 'replace',
+  'row_number', 'rank', 'dense_rank', 'lag', 'lead', 'ntile',
+  'date', 'time', 'datetime', 'strftime', 'julianday', 'current_date', 'current_time',
+]);
+
 const SQL_KEYWORDS = new Set([
   'select', 'from', 'where', 'join', 'on', 'left', 'right', 'inner', 'outer', 'cross', 'full',
   'group', 'order', 'by', 'having', 'limit', 'offset', 'insert', 'into', 'values',
@@ -12,13 +19,10 @@ const SQL_KEYWORDS = new Set([
   'primary', 'key', 'foreign', 'references', 'as', 'and', 'or', 'not', 'distinct',
   'in', 'like', 'regexp', 'between', 'exists', 'is', 'null', 'case', 'when', 'then', 'else', 'end',
   'with', 'over', 'partition', 'union', 'all', 'except', 'intersect', 'asc', 'desc',
-  'count', 'sum', 'avg', 'min', 'max', 'round', 'cast', 'coalesce', 'ifnull', 'group_concat',
-  'upper', 'lower', 'substr', 'substring', 'instr', 'trim', 'rtrim', 'ltrim', 'length', 'replace',
-  'row_number', 'rank', 'dense_rank', 'lag', 'lead', 'ntile',
-  'date', 'time', 'datetime', 'strftime', 'julianday', 'current_date', 'current_time',
   'begin', 'transaction', 'commit', 'rollback', 'savepoint', 'to',
   'auto_increment', 'autoincrement', 'unique', 'default', 'check',
   'int', 'integer', 'text', 'varchar', 'char', 'real', 'double', 'float', 'numeric', 'boolean',
+  ...SQL_FUNCTIONS,
 ]);
 
 type CompletionKind = 'table' | 'column' | 'function' | 'keyword';
@@ -41,7 +45,7 @@ const AUTOCOMPLETE_KEYWORDS: CompletionItem[] = [
   'INSERT INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE FROM',
   'CREATE TABLE', 'CREATE VIEW', 'ALTER TABLE', 'ADD COLUMN', 'DROP TABLE',
   'PRIMARY KEY', 'FOREIGN KEY', 'REFERENCES', 'NOT NULL', 'UNIQUE', 'DEFAULT', 'CHECK',
-  'BEGIN TRANSACTION', 'COMMIT', 'ROLLBACK', 'SAVEPOINT',
+  'BEGIN TRANSACTION', 'COMMIT', 'ROLLBACK', 'ROLLBACK TO SAVEPOINT', 'SAVEPOINT',
 ].map((kw) => ({ label: kw, insertText: kw, kind: 'keyword', detail: 'SQL' }));
 
 const AUTOCOMPLETE_FUNCTIONS: CompletionItem[] = [
@@ -81,8 +85,9 @@ const KIND_BADGE: Record<CompletionKind, { short: string; cls: string }> = {
   keyword: { short: 'KW', cls: 'bg-slate-950 text-slate-400 border-slate-700' },
 };
 
+// Single-line string literals prevent unclosed quotes from bleeding green across comments/statements
 const TOKEN_REGEX =
-  /(--.*|\/\*[\s\S]*?\*\/|'[^']*'|"[^"]*"|\b[a-zA-Z_][a-zA-Z0-9_]*\b|[-+*/%=<>&|!]+|\b\d+(?:\.\d+)?\b|[^\s\w]+|\s+)/g;
+  /(--[^\n]*|\/\*[\s\S]*?\*\/|'(?:''|[^'\n])*'|"(?:""|[^"\n])*"|\b[a-zA-Z_][a-zA-Z0-9_]*\b|\b\d+(?:\.\d+)?\b|[-+*/%=<>&|!]+|[^\s\w]+|\s+)/g;
 
 const highlightSql = (code: string): React.ReactNode[] => {
   const tokens = code.match(TOKEN_REGEX) || [code];
@@ -97,17 +102,26 @@ const highlightSql = (code: string): React.ReactNode[] => {
     }
 
     if (
-      (token.startsWith("'") && token.endsWith("'")) ||
-      (token.startsWith('"') && token.endsWith('"'))
+      (token.startsWith("'") && token.endsWith("'") && token.length >= 2) ||
+      (token.startsWith('"') && token.endsWith('"') && token.length >= 2)
     ) {
       return (
-        <span key={idx} className="text-emerald-400 font-semibold">
+        <span key={idx} className="text-emerald-400">
           {token}
         </span>
       );
     }
 
-    if (SQL_KEYWORDS.has(token.toLowerCase())) {
+    const lower = token.toLowerCase();
+    if (SQL_FUNCTIONS.has(lower)) {
+      return (
+        <span key={idx} className="text-amber-400 font-semibold">
+          {token}
+        </span>
+      );
+    }
+
+    if (SQL_KEYWORDS.has(lower)) {
       return (
         <span key={idx} className="text-cyan-400 font-bold">
           {token}
@@ -117,7 +131,7 @@ const highlightSql = (code: string): React.ReactNode[] => {
 
     if (/^\d+(?:\.\d+)?$/.test(token)) {
       return (
-        <span key={idx} className="text-amber-400">
+        <span key={idx} className="text-rose-400">
           {token}
         </span>
       );
@@ -125,13 +139,17 @@ const highlightSql = (code: string): React.ReactNode[] => {
 
     if (/^[-+*/%=<>&|!]+$/.test(token)) {
       return (
-        <span key={idx} className="text-pink-400 font-semibold">
+        <span key={idx} className="text-cyan-300 font-semibold">
           {token}
         </span>
       );
     }
 
-    return <span key={idx}>{token}</span>;
+    return (
+      <span key={idx} className="text-slate-200">
+        {token}
+      </span>
+    );
   });
 };
 
@@ -181,26 +199,21 @@ function extractTableAliases(sql: string, schemas: TableSchema[]): Map<string, T
 
 /**
  * Returns true if cursor is currently inside a single/double-quoted string or line comment
+ * (evaluates the active line cleanly so an apostrophe inside an earlier `-- comment` never breaks autocomplete).
  */
 function isInsideStringOrComment(textBeforeCursor: string): boolean {
   const currentLine = textBeforeCursor.split('\n').pop() || '';
-  if (currentLine.includes('--')) {
-    // Check if '--' appears outside quotes
-    let inS = false;
-    let inD = false;
-    for (let i = 0; i < currentLine.length; i++) {
-      const ch = currentLine[i];
-      if (ch === "'" && !inD) inS = !inS;
-      else if (ch === '"' && !inS) inD = !inD;
-      else if (ch === '-' && currentLine[i + 1] === '-' && !inS && !inD) return true;
-    }
-  }
   let inSingle = false;
   let inDouble = false;
-  for (let i = 0; i < textBeforeCursor.length; i++) {
-    const ch = textBeforeCursor[i];
-    if (ch === "'" && !inDouble) inSingle = !inSingle;
-    else if (ch === '"' && !inSingle) inDouble = !inDouble;
+  for (let i = 0; i < currentLine.length; i++) {
+    const ch = currentLine[i];
+    if (ch === "'" && !inDouble) {
+      inSingle = !inSingle;
+    } else if (ch === '"' && !inSingle) {
+      inDouble = !inDouble;
+    } else if (ch === '-' && currentLine[i + 1] === '-' && !inSingle && !inDouble) {
+      return true;
+    }
   }
   return inSingle || inDouble;
 }
@@ -326,9 +339,29 @@ const SqlEditor = React.memo(function SqlEditor({
           return;
         }
 
-        // Check previous keyword before the current token to prioritize Tables after FROM/JOIN/INTO/UPDATE
+        // Industry standard (DataGrip / VS Code): if the user already finished typing an exact
+        // keyword, table name, or column name (e.g. `from`, `select`, `where`, `Bookings`),
+        // dismiss auto-popup so pressing Enter inserts a clean newline instead of replacing `from` with `DELETE FROM`!
+        if (!forceOpen && prefix.length > 0) {
+          const isExactTable = schemaItems.tableItems.some(
+            (t) => t.label.toLowerCase() === prefix
+          );
+          const isExactColumn = schemaItems.columnItems.some(
+            (c) => c.label.toLowerCase() === prefix
+          );
+          const isExactKeyword = SQL_KEYWORDS.has(prefix);
+          if (isExactTable || isExactColumn || isExactKeyword) {
+            closeAutocomplete();
+            return;
+          }
+        }
+
+        // Check previous keyword before the current token for context-aware ranking
         const beforeToken = beforeCursor.slice(0, tokenStart).trimEnd();
         const expectsTable = /\b(FROM|JOIN|INTO|UPDATE|TABLE)\s*$/i.test(beforeToken);
+        const expectsColumn = /\b(SELECT|WHERE|ON|AND|OR|SET|BY|HAVING)\s*$|[,(]\s*$/i.test(
+          beforeToken
+        );
 
         const pool: CompletionItem[] = expectsTable
           ? [
@@ -344,7 +377,7 @@ const SqlEditor = React.memo(function SqlEditor({
               ...AUTOCOMPLETE_FUNCTIONS,
             ];
 
-        // Deduplicate by label + kind while scoring matches
+        // Deduplicate by label + kind while scoring matches using strict prefix-first ranking
         const seen = new Set<string>();
         const scored: { item: CompletionItem; score: number }[] = [];
 
@@ -353,28 +386,29 @@ const SqlEditor = React.memo(function SqlEditor({
           if (seen.has(dedupKey)) continue;
 
           const lowerLabel = item.label.toLowerCase();
-          // Don't pop up if the user already typed the exact match (unless force-opened)
-          if (!forceOpen && lowerLabel === prefix) continue;
-
           let matchScore = -1;
+
           if (!prefix) {
             matchScore = 10;
           } else if (lowerLabel.startsWith(prefix)) {
+            // Exact prefix match (e.g. `fro` -> `FROM`, `del` -> `DELETE FROM`)
             matchScore = 0;
-          } else if (lowerLabel.includes(prefix)) {
-            matchScore = 5;
+          } else if (
+            (item.kind === 'table' || item.kind === 'column') &&
+            lowerLabel.includes(`_${prefix}`)
+          ) {
+            // Word-segment match on schema identifiers only (e.g. `id` -> `booking_id`)
+            matchScore = 4;
           }
 
           if (matchScore >= 0) {
             seen.add(dedupKey);
-            const contextBoost =
-              expectsTable && item.kind === 'table'
-                ? -4
-                : !expectsTable && item.kind === 'column'
-                ? -2
-                : !expectsTable && item.kind === 'table'
-                ? -1
-                : 0;
+            let contextBoost = 0;
+            if (expectsTable && item.kind === 'table') contextBoost = -6;
+            else if (expectsColumn && item.kind === 'column') contextBoost = -4;
+            else if (expectsColumn && item.kind === 'function') contextBoost = -2;
+            else if (!expectsTable && item.kind === 'table') contextBoost = -1;
+
             scored.push({ item, score: matchScore + contextBoost });
           }
         }
