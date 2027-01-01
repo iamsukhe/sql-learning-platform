@@ -558,7 +558,7 @@ export default function PlatformHome({
               </div>
 
               <p className="text-xs text-slate-400 leading-relaxed flex-1">
-                Master scalable backend architecture &amp; Gaurav Sen&apos;s complete playlist — LSM-Trees, Bloom Filters, Cassandra Quorum, Rate Limiters, Split-Brain, 15 SVG diagrams, and {sdStats.caseStudyTotal} real-world projects (Tinder, Netflix, BookMyShow, Uber, WhatsApp).
+                Master scalable backend architecture &amp; Gaurav Sen&apos;s complete playlist — LSM-Trees, Bloom Filters, Cassandra Quorum, Rate Limiters, Split-Brain, 16 SVG diagrams, and {sdStats.caseStudyTotal} real-world projects (Tinder, Netflix, BookMyShow, Uber, WhatsApp).
               </p>
 
               {/* Progress Bar & Breakdown */}
@@ -582,7 +582,7 @@ export default function PlatformHome({
                   </span>
                   <span className="flex items-center gap-1 text-slate-400">
                     <BookOpen size={11} className="text-amber-400 shrink-0" />
-                    <strong className="text-slate-200">15</strong> Diagrams
+                    <strong className="text-slate-200">16</strong> Diagrams
                   </span>
                   <span className="text-slate-500 font-mono text-[10px]">
                     {sdStats.completedChapters}/{sdStats.totalChapters} Ch

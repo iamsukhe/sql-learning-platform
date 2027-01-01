@@ -250,3 +250,90 @@ pre {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--slate-700);
 }
+
+/* Smooth TCP/UDP packet flight animations */
+@keyframes packet-fly-right {
+  0% {
+    left: 10%;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  85% {
+    left: 86%;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    left: 90%;
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes packet-fly-left {
+  0% {
+    left: 90%;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  85% {
+    left: 14%;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    left: 10%;
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes packet-drop {
+  0% {
+    left: 10%;
+    top: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  20% {
+    opacity: 1;
+  }
+  58% {
+    left: 50%;
+    top: 50%;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+  75% {
+    left: 50%;
+    top: 56%;
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-4deg) scale(0.98);
+  }
+  100% {
+    left: 50%;
+    top: 66%;
+    opacity: 0.85;
+    transform: translate(-50%, -50%) rotate(4deg) scale(0.95);
+  }
+}
+
+.animate-packet-right {
+  animation: packet-fly-right 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-packet-left {
+  animation: packet-fly-left 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-packet-drop {
+  animation: packet-drop 1.55s ease-out forwards;
+}

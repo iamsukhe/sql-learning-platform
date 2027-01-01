@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import TcpUdpSimulator from './TcpUdpSimulator';
 
 export type SdDiagramType =
   | 'client-server'
@@ -17,7 +18,8 @@ export type SdDiagramType =
   | 'rate-limiter'
   | 'tinder-arch'
   | 'quorum-split-brain'
-  | 'cascading-failure';
+  | 'cascading-failure'
+  | 'tcp-udp';
 
 interface SystemDesignDiagramProps {
   type: SdDiagramType;
@@ -821,6 +823,10 @@ export default function SystemDesignDiagram({ type }: SystemDesignDiagramProps) 
         </div>
       </div>
     );
+  }
+
+  if (type === 'tcp-udp') {
+    return <TcpUdpSimulator />;
   }
 
   return null;
