@@ -120,7 +120,7 @@ export default function Home() {
     applyLessonNotes: lessonNotesApi.applyNotes,
   });
 
-  const [sdLaunchSubView, setSdLaunchSubView] = useState<'lessons' | 'plan'>('lessons');
+  const [sdLaunchSubView, setSdLaunchSubView] = useState<'lessons' | 'plan' | 'pdf'>('lessons');
   const [sdLaunchVersion, setSdLaunchVersion] = useState<number>(0);
   const [jsLaunchSubView, setJsLaunchSubView] = useState<'lessons' | 'plan' | 'pdf'>('lessons');
   const [jsLaunchVersion, setJsLaunchVersion] = useState<number>(0);
@@ -595,7 +595,7 @@ export default function Home() {
   );
 
   const handleOpenSystemDesign = useCallback(
-    (subView: 'lessons' | 'plan' = 'lessons') => {
+    (subView: 'lessons' | 'plan' | 'pdf' = 'lessons') => {
       setSdLaunchSubView(subView);
       setSdLaunchVersion((v) => v + 1);
       selectView('system-design');
@@ -816,7 +816,7 @@ export default function Home() {
             type="button"
             onClick={() => setIsCommandOpen(true)}
             className="flex items-center gap-1.5 text-slate-400 hover:text-cyan-400 bg-slate-950/80 hover:border-cyan-500/50 px-2.5 py-1.5 rounded-full border border-slate-800 text-xs font-semibold cursor-pointer transition-colors"
-            title="Search all 443 lessons & tools (⌘K / Ctrl+K)"
+            title={`Search all ${combinedTotalLessons} lessons & tools (⌘K / Ctrl+K)`}
           >
             <Search size={13} className="text-cyan-400" />
             <span className="hidden xl:inline text-[11px]">Search</span>

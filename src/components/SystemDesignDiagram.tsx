@@ -12,7 +12,12 @@ export type SdDiagramType =
   | 'microservices'
   | 'full-architecture'
   | 'consistent-hashing'
-  | 'zero-to-millions';
+  | 'zero-to-millions'
+  | 'lsm-bloom'
+  | 'rate-limiter'
+  | 'tinder-arch'
+  | 'quorum-split-brain'
+  | 'cascading-failure';
 
 interface SystemDesignDiagramProps {
   type: SdDiagramType;
@@ -526,6 +531,292 @@ export default function SystemDesignDiagram({ type }: SystemDesignDiagramProps) 
                 <text x={s.x + 58} y={173 - idx * 22} fill="#94a3b8" textAnchor="middle" fontSize="7.8">{s.detail}</text>
               </g>
             ))}
+          </svg>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === 'lsm-bloom') {
+    return (
+      <div className="w-full border border-slate-800 bg-slate-950/50 rounded-xl p-4 my-5 shadow-lg flex flex-col items-center select-none font-sans">
+        <div className="w-full flex items-center justify-between mb-3">
+          <span className="text-[10px] text-cyan-400 font-bold tracking-wider uppercase">
+            LSM-Tree Write Path, SSTables &amp; Bloom Filter Read Acceleration
+          </span>
+          <span className="text-[10px] text-slate-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">
+            O(1) Sequential Writes
+          </span>
+        </div>
+        <div className="w-full overflow-x-auto flex justify-center">
+          <svg width="660" height="235" viewBox="0 0 660 235" className="max-w-full shrink-0">
+            {/* Write Input */}
+            <rect x="14" y="24" width="112" height="50" rx="8" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
+            <text x="70" y="46" fill="#f8fafc" textAnchor="middle" fontSize="10.5" fontWeight="700">Incoming Write</text>
+            <text x="70" y="61" fill="#bae6fd" textAnchor="middle" fontSize="8.5">PUT(key, val)</text>
+
+            {/* Arrow to WAL & MemTable */}
+            <line x1="126" y1="38" x2="174" y2="38" stroke="#38bdf8" strokeWidth="1.8" />
+            <line x1="126" y1="58" x2="174" y2="112" stroke="#10b981" strokeWidth="1.8" />
+
+            {/* MemTable (RAM) */}
+            <rect x="176" y="16" width="150" height="58" rx="8" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
+            <text x="251" y="38" fill="#bae6fd" textAnchor="middle" fontSize="10.5" fontWeight="800">MemTable (RAM)</text>
+            <text x="251" y="53" fill="#cbd5e1" textAnchor="middle" fontSize="8.5">Sorted Red-Black / SkipList</text>
+            <text x="251" y="66" fill="#64748b" textAnchor="middle" fontSize="8">Fast in-memory inserts</text>
+
+            {/* WAL (Disk) */}
+            <rect x="176" y="92" width="150" height="46" rx="8" fill="#0f172a" stroke="#10b981" strokeWidth="1.8" />
+            <text x="251" y="112" fill="#a7f3d0" textAnchor="middle" fontSize="10" fontWeight="700">Write-Ahead Log (WAL)</text>
+            <text x="251" y="127" fill="#94a3b8" textAnchor="middle" fontSize="8.5">Append-only crash safety</text>
+
+            {/* Flush Arrow */}
+            <line x1="326" y1="45" x2="392" y2="45" stroke="#a855f7" strokeWidth="2" />
+            <text x="359" y="37" fill="#d8b4fe" textAnchor="middle" fontSize="8" fontWeight="700">Flush</text>
+
+            {/* SSTables on Disk */}
+            <rect x="394" y="14" width="250" height="124" rx="10" fill="#0f172a" stroke="#a855f7" strokeWidth="1.8" />
+            <text x="519" y="34" fill="#e9d5ff" textAnchor="middle" fontSize="10.5" fontWeight="800">Immutable SSTables (Disk)</text>
+            {[
+              { y: 44, label: 'L0: SSTable 1  [A..M] + Tombstones' },
+              { y: 74, label: 'L1: SSTable 2  [A..Z] (Compacted)' },
+              { y: 104, label: 'L2: SSTable 3  [Old Cold Data]' },
+            ].map((s) => (
+              <g key={s.label}>
+                <rect x="408" y={s.y} width="222" height="24" rx="5" fill="#020617" stroke="#475569" strokeWidth="1.2" />
+                <text x="519" y={s.y + 15} fill="#cbd5e1" textAnchor="middle" fontSize="8.5" fontWeight="600">{s.label}</text>
+              </g>
+            ))}
+
+            {/* Bloom Filter Read Path */}
+            <rect x="14" y="160" width="630" height="58" rx="9" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.6" strokeDasharray="5,3" />
+            <text x="329" y="180" fill="#38bdf8" textAnchor="middle" fontSize="10" fontWeight="800">
+              READ ACCELERATION: BLOOM FILTER (IN-MEMORY BIT ARRAY)
+            </text>
+            <text x="329" y="197" fill="#cbd5e1" textAnchor="middle" fontSize="9">
+              &quot;Definitely NOT in this SSTable&quot; → Skip disk read instantly (0% False Negatives)
+            </text>
+            <text x="329" y="211" fill="#94a3b8" textAnchor="middle" fontSize="8.5">
+              &quot;Might be present&quot; → Binary search SSTable index • Background Compaction merges files &amp; purges tombstones
+            </text>
+          </svg>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === 'rate-limiter') {
+    return (
+      <div className="w-full border border-slate-800 bg-slate-950/50 rounded-xl p-4 my-5 shadow-lg flex flex-col items-center select-none font-sans">
+        <div className="w-full flex items-center justify-between mb-3">
+          <span className="text-[10px] text-cyan-400 font-bold tracking-wider uppercase">
+            Distributed API Rate Limiter (Token Bucket + Redis Cluster)
+          </span>
+          <span className="text-[10px] text-slate-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">
+            HTTP 429 Protection
+          </span>
+        </div>
+        <div className="w-full overflow-x-auto flex justify-center">
+          <svg width="650" height="215" viewBox="0 0 650 215" className="max-w-full shrink-0">
+            {/* Client */}
+            <rect x="16" y="72" width="114" height="58" rx="8" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
+            <text x="73" y="96" fill="#f8fafc" textAnchor="middle" fontSize="11" fontWeight="700">API Client</text>
+            <text x="73" y="113" fill="#94a3b8" textAnchor="middle" fontSize="8.5">User / IP / API Key</text>
+
+            <line x1="130" y1="101" x2="188" y2="101" stroke="#38bdf8" strokeWidth="2" />
+
+            {/* Rate Limiter Middleware */}
+            <rect x="190" y="56" width="174" height="90" rx="10" fill="#0f172a" stroke="#38bdf8" strokeWidth="2.2" />
+            <text x="277" y="80" fill="#bae6fd" textAnchor="middle" fontSize="11" fontWeight="800">Rate Limiter</text>
+            <text x="277" y="97" fill="#cbd5e1" textAnchor="middle" fontSize="8.5">API Gateway Middleware</text>
+            <text x="277" y="113" fill="#94a3b8" textAnchor="middle" fontSize="8">Token Bucket / Sliding Window</text>
+            <text x="277" y="129" fill="#64748b" textAnchor="middle" fontSize="8">Checks atomic quota</text>
+
+            {/* Redis Store below */}
+            <line x1="277" y1="146" x2="277" y2="168" stroke="#ef4444" strokeWidth="1.8" />
+            <rect x="180" y="168" width="194" height="36" rx="7" fill="#0f172a" stroke="#ef4444" strokeWidth="1.8" />
+            <text x="277" y="190" fill="#fca5a5" textAnchor="middle" fontSize="9.5" fontWeight="700">Redis (Atomic Lua / INCR + TTL)</text>
+
+            {/* Allowed path */}
+            <line x1="364" y1="84" x2="462" y2="52" stroke="#10b981" strokeWidth="2" />
+            <text x="415" y="55" fill="#6ee7b7" textAnchor="middle" fontSize="8.5" fontWeight="700">Tokens &gt; 0</text>
+            <rect x="464" y="22" width="168" height="54" rx="8" fill="#0f172a" stroke="#10b981" strokeWidth="2" />
+            <text x="548" y="45" fill="#a7f3d0" textAnchor="middle" fontSize="10.5" fontWeight="700">Backend Services</text>
+            <text x="548" y="61" fill="#94a3b8" textAnchor="middle" fontSize="8.5">200 OK + X-RateLimit-Remaining</text>
+
+            {/* Rejected path */}
+            <line x1="364" y1="118" x2="462" y2="146" stroke="#ef4444" strokeWidth="1.8" strokeDasharray="5,3" />
+            <text x="415" y="148" fill="#fca5a5" textAnchor="middle" fontSize="8.5" fontWeight="700">Quota Exceeded</text>
+            <rect x="464" y="122" width="168" height="54" rx="8" fill="#1f1215" stroke="#ef4444" strokeWidth="1.8" />
+            <text x="548" y="145" fill="#fca5a5" textAnchor="middle" fontSize="10.5" fontWeight="700">429 Too Many Requests</text>
+            <text x="548" y="161" fill="#f87171" textAnchor="middle" fontSize="8.5">Drop or Queue + Retry-After</text>
+          </svg>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === 'tinder-arch') {
+    return (
+      <div className="w-full border border-slate-800 bg-slate-950/50 rounded-xl p-4 my-5 shadow-lg flex flex-col items-center select-none font-sans">
+        <div className="w-full flex items-center justify-between mb-3">
+          <span className="text-[10px] text-cyan-400 font-bold tracking-wider uppercase">
+            Tinder Microservice Architecture (Geo-Sharded Recommendations &amp; Real-Time Chat)
+          </span>
+        </div>
+        <div className="w-full overflow-x-auto flex justify-center">
+          <svg width="660" height="255" viewBox="0 0 660 255" className="max-w-full shrink-0">
+            {/* Client & Gateway */}
+            <rect x="16" y="18" width="120" height="46" rx="8" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
+            <text x="76" y="38" fill="#f8fafc" textAnchor="middle" fontSize="10.5" fontWeight="700">Mobile App</text>
+            <text x="76" y="53" fill="#94a3b8" textAnchor="middle" fontSize="8.5">Swipes + Chat</text>
+
+            <line x1="136" y1="41" x2="188" y2="41" stroke="#38bdf8" strokeWidth="2" />
+
+            <rect x="190" y="14" width="276" height="54" rx="8" fill="#0f172a" stroke="#38bdf8" strokeWidth="2.2" />
+            <text x="328" y="36" fill="#bae6fd" textAnchor="middle" fontSize="11" fontWeight="800">API Gateway &amp; Session Router</text>
+            <text x="328" y="53" fill="#94a3b8" textAnchor="middle" fontSize="8.5">Auth • Rate Limit • Persistent XMPP / WebSockets</text>
+
+            {/* CDN + Blob Storage */}
+            <line x1="100" y1="64" x2="556" y2="64" stroke="#a855f7" strokeWidth="1.4" strokeDasharray="4,3" />
+            <rect x="498" y="14" width="148" height="54" rx="8" fill="#0f172a" stroke="#a855f7" strokeWidth="1.8" />
+            <text x="572" y="36" fill="#e9d5ff" textAnchor="middle" fontSize="10.5" fontWeight="700">Blob Store + CDN</text>
+            <text x="572" y="53" fill="#94a3b8" textAnchor="middle" fontSize="8.5">5 Photos / Profile</text>
+
+            {/* Microservices Row */}
+            <line x1="230" y1="68" x2="90" y2="108" stroke="#38bdf8" strokeWidth="1.6" />
+            <line x1="295" y1="68" x2="250" y2="108" stroke="#38bdf8" strokeWidth="1.6" />
+            <line x1="360" y1="68" x2="410" y2="108" stroke="#38bdf8" strokeWidth="1.6" />
+            <line x1="425" y1="68" x2="572" y2="108" stroke="#10b981" strokeWidth="1.6" />
+
+            {[
+              { x: 16, w: 146, title: 'Profile Service', sub: 'Bio, Age, Prefs', db: 'Sharded RDBMS / NoSQL', color: '#38bdf8' },
+              { x: 176, w: 148, title: 'Recommendation', sub: 'Geo-Cell + Bloom Filter', db: 'Geo-Sharded Index', color: '#38bdf8' },
+              { x: 338, w: 146, title: 'Matcher Service', sub: 'Swipe Events (Kafka)', db: 'Cassandra / Redis', color: '#a855f7' },
+              { x: 498, w: 148, title: 'Chat Service', sub: 'XMPP / WebSocket', db: 'Inbox + Match Store', color: '#10b981' },
+            ].map((s) => (
+              <g key={s.title}>
+                <rect x={s.x} y="108" width={s.w} height="52" rx="7" fill="#0f172a" stroke={s.color} strokeWidth="1.8" />
+                <text x={s.x + s.w / 2} y="130" fill="#f8fafc" textAnchor="middle" fontSize="10" fontWeight="700">{s.title}</text>
+                <text x={s.x + s.w / 2} y="146" fill="#94a3b8" textAnchor="middle" fontSize="8">{s.sub}</text>
+                <line x1={s.x + s.w / 2} y1="160" x2={s.x + s.w / 2} y2="188" stroke="#64748b" strokeWidth="1.4" />
+                <rect x={s.x + 4} y="188" width={s.w - 8} height="34" rx="6" fill="#020617" stroke="#475569" strokeWidth="1.2" />
+                <text x={s.x + s.w / 2} y="209" fill="#cbd5e1" textAnchor="middle" fontSize="8.2" fontWeight="600">{s.db}</text>
+              </g>
+            ))}
+
+            <text x="330" y="244" fill="#94a3b8" textAnchor="middle" fontSize="8.8">
+              Mutual right-swipe fires Match Event → unlocks Chat Room &amp; Push Notification • Location shards keep nearby queries local
+            </text>
+          </svg>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === 'quorum-split-brain') {
+    return (
+      <div className="w-full border border-slate-800 bg-slate-950/50 rounded-xl p-4 my-5 shadow-lg flex flex-col items-center select-none font-sans">
+        <div className="w-full flex items-center justify-between mb-3">
+          <span className="text-[10px] text-cyan-400 font-bold tracking-wider uppercase">
+            Quorum Reads/Writes (R + W &gt; N) &amp; Split-Brain Tie-Breaker
+          </span>
+        </div>
+        <div className="w-full overflow-x-auto flex justify-center">
+          <svg width="650" height="210" viewBox="0 0 650 210" className="max-w-full shrink-0">
+            {/* Left: Quorum R + W > N */}
+            <rect x="12" y="12" width="306" height="186" rx="10" fill="#0f172a" fillOpacity="0.65" stroke="#334155" strokeWidth="1.5" />
+            <text x="165" y="34" fill="#38bdf8" textAnchor="middle" fontSize="10.5" fontWeight="800">QUORUM OVERLAP (N=3, W=2, R=2)</text>
+
+            {[
+              { x: 46, label: 'Node A', state: 'v2 ✓', stroke: '#10b981' },
+              { x: 136, label: 'Node B', state: 'v2 ✓ (Overlap)', stroke: '#38bdf8' },
+              { x: 226, label: 'Node C', state: 'v1 (Stale)', stroke: '#64748b' },
+            ].map((n) => (
+              <g key={n.label}>
+                <rect x={n.x} y="54" width="76" height="58" rx="7" fill="#020617" stroke={n.stroke} strokeWidth="1.8" />
+                <text x={n.x + 38} y="76" fill="#f8fafc" textAnchor="middle" fontSize="9.5" fontWeight="700">{n.label}</text>
+                <text x={n.x + 38} y="95" fill="#cbd5e1" textAnchor="middle" fontSize="8">{n.state}</text>
+              </g>
+            ))}
+
+            <rect x="38" y="124" width="174" height="22" rx="4" fill="#10b981" fillOpacity="0.16" stroke="#10b981" strokeWidth="1" />
+            <text x="125" y="139" fill="#6ee7b7" textAnchor="middle" fontSize="8.5" fontWeight="700">Write Quorum (W = 2): A, B</text>
+
+            <rect x="130" y="152" width="174" height="22" rx="4" fill="#38bdf8" fillOpacity="0.16" stroke="#38bdf8" strokeWidth="1" />
+            <text x="217" y="167" fill="#bae6fd" textAnchor="middle" fontSize="8.5" fontWeight="700">Read Quorum (R = 2): B, C → v2 wins!</text>
+
+            {/* Right: Split-Brain Tie-Breaker */}
+            <rect x="332" y="12" width="306" height="186" rx="10" fill="#0f172a" fillOpacity="0.65" stroke="#334155" strokeWidth="1.5" />
+            <text x="485" y="34" fill="#f87171" textAnchor="middle" fontSize="10.5" fontWeight="800">SPLIT-BRAIN FIX: ODD QUORUM (3 NODES)</text>
+
+            <rect x="352" y="56" width="84" height="52" rx="7" fill="#1f1215" stroke="#ef4444" strokeWidth="1.8" />
+            <text x="394" y="78" fill="#fca5a5" textAnchor="middle" fontSize="9.5" fontWeight="700">Master A</text>
+            <text x="394" y="94" fill="#f87171" textAnchor="middle" fontSize="8">1/3 → Halts</text>
+
+            {/* Partition Wall */}
+            <line x1="454" y1="48" x2="454" y2="124" stroke="#ef4444" strokeWidth="2.2" strokeDasharray="5,3" />
+            <text x="454" y="138" fill="#f87171" textAnchor="middle" fontSize="8" fontWeight="700">Network Cut</text>
+
+            <rect x="472" y="56" width="74" height="52" rx="7" fill="#020617" stroke="#10b981" strokeWidth="1.8" />
+            <text x="509" y="78" fill="#a7f3d0" textAnchor="middle" fontSize="9.5" fontWeight="700">Master B</text>
+            <text x="509" y="94" fill="#6ee7b7" textAnchor="middle" fontSize="8">Majority</text>
+
+            <rect x="556" y="56" width="72" height="52" rx="7" fill="#020617" stroke="#38bdf8" strokeWidth="1.8" />
+            <text x="592" y="78" fill="#bae6fd" textAnchor="middle" fontSize="9.5" fontWeight="700">Node C</text>
+            <text x="592" y="94" fill="#94a3b8" textAnchor="middle" fontSize="8">Tie-Breaker</text>
+
+            <text x="485" y="162" fill="#cbd5e1" textAnchor="middle" fontSize="8.8">
+              Only the partition with &gt; N/2 nodes (B + C = 2/3)
+            </text>
+            <text x="485" y="177" fill="#94a3b8" textAnchor="middle" fontSize="8.5">
+              can accept writes — prevents double-spend / data divergence
+            </text>
+          </svg>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === 'cascading-failure') {
+    return (
+      <div className="w-full border border-slate-800 bg-slate-950/50 rounded-xl p-4 my-5 shadow-lg flex flex-col items-center select-none font-sans">
+        <div className="w-full flex items-center justify-between mb-3">
+          <span className="text-[10px] text-rose-400 font-bold tracking-wider uppercase">
+            Cascading Failure Domino Effect vs. Load Shedding &amp; Jitter Protection
+          </span>
+        </div>
+        <div className="w-full overflow-x-auto flex justify-center">
+          <svg width="650" height="198" viewBox="0 0 650 198" className="max-w-full shrink-0">
+            {/* Step 1 -> 2 -> 3 -> 4 Domino */}
+            {[
+              { x: 16, title: 'S1 Crashes', load: '0% (Down)', detail: 'Spills 100% load', stroke: '#ef4444', bg: '#1f1215', text: '#fca5a5' },
+              { x: 176, title: 'S2 Overloaded', load: '150% CPU', detail: 'OOM / Timeout', stroke: '#ef4444', bg: '#1f1215', text: '#fca5a5' },
+              { x: 336, title: 'S3 Collapses', load: '200% CPU', detail: 'Retries pile up', stroke: '#f59e0b', bg: '#1c1917', text: '#fde68a' },
+              { x: 496, title: 'Full Outage', load: '300%+ Flood', detail: 'Thundering Herd', stroke: '#ef4444', bg: '#1f1215', text: '#f87171' },
+            ].map((node, idx) => (
+              <g key={node.title}>
+                <rect x={node.x} y="16" width="136" height="68" rx="8" fill={node.bg} stroke={node.stroke} strokeWidth="1.8" />
+                <text x={node.x + 68} y="38" fill={node.text} textAnchor="middle" fontSize="10" fontWeight="800">{node.title}</text>
+                <text x={node.x + 68} y="55" fill="#e2e8f0" textAnchor="middle" fontSize="9" fontWeight="600">{node.load}</text>
+                <text x={node.x + 68} y="71" fill="#94a3b8" textAnchor="middle" fontSize="8">{node.detail}</text>
+                {idx < 3 && (
+                  <text x={node.x + 148} y="54" fill="#ef4444" textAnchor="middle" fontSize="15" fontWeight="800">→</text>
+                )}
+              </g>
+            ))}
+
+            {/* Protection Bar */}
+            <rect x="16" y="108" width="616" height="74" rx="10" fill="#0f172a" stroke="#10b981" strokeWidth="1.8" />
+            <text x="324" y="130" fill="#34d399" textAnchor="middle" fontSize="10.5" fontWeight="800">
+              HOW PRODUCTION SYSTEMS STOP THE DOMINO EFFECT
+            </text>
+            <text x="324" y="149" fill="#cbd5e1" textAnchor="middle" fontSize="9">
+              1. Bounded Queues + Load Shedding (reject excess fast)   •   2. Exponential Backoff + Random Jitter
+            </text>
+            <text x="324" y="167" fill="#94a3b8" textAnchor="middle" fontSize="8.8">
+              3. Virtual Nodes (spread spillover across all servers, not 1 neighbor)   •   4. Circuit Breakers &amp; Pre-Scaling
+            </text>
           </svg>
         </div>
       </div>

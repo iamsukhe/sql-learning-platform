@@ -26,6 +26,7 @@ import {
   Trash2,
   Play,
   Layers,
+  FileText,
 } from 'lucide-react';
 import {
   sdChapters,
@@ -37,12 +38,13 @@ import { useSystemDesignProgress } from '../hooks/useSystemDesignProgress';
 import MarkdownRenderer, { parseInlineCode } from './MarkdownRenderer';
 import SystemDesignStudyPlan from './SystemDesignStudyPlan';
 import LessonNotesBox from './LessonNotesBox';
+import PdfViewer from './PdfViewer';
 
 export type SystemDesignProgressApi = ReturnType<typeof useSystemDesignProgress>;
 
 interface SystemDesignServiceProps {
   sdProgress: SystemDesignProgressApi;
-  initialSubView?: 'lessons' | 'plan';
+  initialSubView?: 'lessons' | 'plan' | 'pdf';
   lessonNotes?: Record<string, string>;
   onChangeNote?: (lessonKey: string, text: string) => void;
   onAfterReset?: () => void;
@@ -80,7 +82,7 @@ export default function SystemDesignService({
     stats,
   } = sdProgress;
 
-  const [subView, setSubView] = useState<'lessons' | 'plan'>(initialSubView);
+  const [subView, setSubView] = useState<'lessons' | 'plan' | 'pdf'>(initialSubView);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -237,6 +239,18 @@ export default function SystemDesignService({
               <CalendarDays size={12} />
               <span>Study Plan (Rapid / 1M / 2M / 3M)</span>
             </button>
+            <button
+              type="button"
+              onClick={() => setSubView('pdf')}
+              className={`px-2.5 py-1 rounded text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                subView === 'pdf'
+                  ? 'bg-cyan-500/20 text-cyan-400'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <FileText size={12} />
+              <span>Gaurav Sen Notes PDF</span>
+            </button>
           </div>
         </div>
 
@@ -289,6 +303,8 @@ export default function SystemDesignService({
           onToggleSolve={toggleSolved}
           onSelectLesson={handleOpenLesson}
         />
+      ) : subView === 'pdf' ? (
+        <PdfViewer key="gaurav-sen-sd-pdf" pdfUrl="/system-design.pdf" />
       ) : (
         <div
           className={`grid grid-cols-1 h-full w-full overflow-hidden relative ${
@@ -742,6 +758,15 @@ export default function SystemDesignService({
                       onChange={onChangeNote}
                     />
                   )}
+
+                  <button
+                    type="button"
+                    onClick={() => setSubView('pdf')}
+                    className="w-full py-2 px-3 rounded-lg bg-slate-950/60 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer select-none"
+                  >
+                    <FileText size={13} className="text-cyan-400" />
+                    <span>Open Gaurav Sen Handwritten Notes (161p PDF)</span>
+                  </button>
                 </div>
 
                 {/* Completion Controls */}

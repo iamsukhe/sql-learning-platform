@@ -48,7 +48,7 @@ interface PlatformHomeProps {
   onOpenAuth: () => void;
   onOpenDbms: (subView?: 'sql' | 'plan' | 'notes' | 'cheatsheet' | 'queries50') => void;
   onOpenDbmsProblem: (problemId: string) => void;
-  onOpenSystemDesign: (subView?: 'lessons' | 'plan') => void;
+  onOpenSystemDesign: (subView?: 'lessons' | 'plan' | 'pdf') => void;
   onOpenSdLesson: (lessonId: string) => void;
   onOpenJavaScript: (subView?: 'lessons' | 'plan' | 'pdf') => void;
   onOpenJsLesson: (lessonId: string) => void;
@@ -558,7 +558,7 @@ export default function PlatformHome({
               </div>
 
               <p className="text-xs text-slate-400 leading-relaxed flex-1">
-                Learn networking, caching, load balancing, sharding, Kafka, microservices, and distributed systems with 10 architecture diagrams and 16 real-world projects (Uber, WhatsApp, YouTube, ChatGPT).
+                Master scalable backend architecture &amp; Gaurav Sen&apos;s complete playlist — LSM-Trees, Bloom Filters, Cassandra Quorum, Rate Limiters, Split-Brain, 15 SVG diagrams, and {sdStats.caseStudyTotal} real-world projects (Tinder, Netflix, BookMyShow, Uber, WhatsApp).
               </p>
 
               {/* Progress Bar & Breakdown */}
@@ -582,7 +582,7 @@ export default function PlatformHome({
                   </span>
                   <span className="flex items-center gap-1 text-slate-400">
                     <BookOpen size={11} className="text-amber-400 shrink-0" />
-                    <strong className="text-slate-200">10</strong> Diagrams
+                    <strong className="text-slate-200">15</strong> Diagrams
                   </span>
                   <span className="text-slate-500 font-mono text-[10px]">
                     {sdStats.completedChapters}/{sdStats.totalChapters} Ch
@@ -618,14 +618,24 @@ export default function PlatformHome({
                   <span>Open System Design</span>
                   <ArrowRight size={13} className="shrink-0" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenSystemDesign('plan')}
-                  className="w-full py-2 px-3 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 font-semibold text-xs flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
-                >
-                  <CalendarDays size={13} className="shrink-0" />
-                  <span>Study Plan</span>
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onOpenSystemDesign('plan')}
+                    className="py-2 px-3 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 font-semibold text-xs flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+                  >
+                    <CalendarDays size={13} className="shrink-0" />
+                    <span>Study Plan</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenSystemDesign('pdf')}
+                    className="py-2 px-3 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 font-semibold text-xs flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+                  >
+                    <FileText size={13} className="shrink-0" />
+                    <span>Notes PDF</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -858,6 +868,12 @@ export default function PlatformHome({
             </h3>
             <div className="flex flex-col gap-2">
               {[
+                {
+                  label: 'Gaurav Sen System Design Notes (PDF)',
+                  sub: '161-page handwritten architecture notes (Tinder, Netflix, Cassandra, LSM-Trees)',
+                  icon: Network,
+                  onClick: () => onOpenSystemDesign('pdf'),
+                },
                 {
                   label: 'Complete DBMS Lecture Notes (PDF)',
                   sub: 'Full textbook slides for fast exam & interview review',

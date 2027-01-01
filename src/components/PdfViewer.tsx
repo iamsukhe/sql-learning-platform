@@ -418,6 +418,7 @@ export default function PdfViewer({ pdfUrl }: PdfViewerProps) {
             className="bg-slate-950 border border-slate-800 text-slate-300 text-xs font-semibold px-2.5 py-1.5 rounded outline-none focus:border-cyan-500 cursor-pointer transition-all"
           >
             <option value="/Full Notes.pdf">DBMS Textbook (Full Notes)</option>
+            <option value="/system-design.pdf">Gaurav Sen System Design Notes (161p)</option>
             <option value="/OS_Full_Notes.pdf">CodeHelp Operating Systems Full Notes</option>
             <option value="/sql_cheatersheet.pdf">SQL Cheat Sheet</option>
             <option value="/50 SQL Queries.pdf">50 SQL Practice Queries (Code Help)</option>
@@ -474,7 +475,39 @@ export default function PdfViewer({ pdfUrl }: PdfViewerProps) {
           <div className="flex flex-col gap-6 mx-auto w-fit min-w-full items-center">
             {/* Learning Disclaimer Banner */}
             <div className="w-full max-w-4xl p-3.5 bg-slate-900 border border-slate-800 rounded shadow-md text-xs text-slate-400 leading-relaxed text-center">
-              These notes are from Code Help. Special thanks to them; this platform was created solely for learning purposes. Visit <a href="https://www.codehelp.in/" target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:text-cyan-300 hover:underline font-semibold">Code Help</a> for more great content.
+              {activePdfUrl === '/system-design.pdf' ? (
+                <>
+                  Handwritten System Design notes based on{' '}
+                  <a
+                    href="https://www.youtube.com/watch?v=SqcXvc3ZmRU&list=PLMCXHnjXnTnvo6alSjVkgxV-VH6EPyvoX"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-cyan-400 hover:text-cyan-300 hover:underline font-semibold"
+                  >
+                    Gaurav Sen&apos;s System Design Playlist
+                  </a>{' '}
+                  (compiled for learning &amp; interview preparation).
+                </>
+              ) : activePdfUrl === '/namaste-javascript-notes.pdf' ? (
+                <>
+                  Visual study notes based on{' '}
+                  <strong className="text-slate-200">Akshay Saini&apos;s Namaste JavaScript</strong>{' '}
+                  series — shared strictly for learning purposes.
+                </>
+              ) : (
+                <>
+                  These notes are from Code Help. Special thanks to them; this platform was created solely for learning purposes. Visit{' '}
+                  <a
+                    href="https://www.codehelp.in/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-cyan-400 hover:text-cyan-300 hover:underline font-semibold"
+                  >
+                    Code Help
+                  </a>{' '}
+                  for more great content.
+                </>
+              )}
             </div>
             {Array.from({ length: numPages }, (_, i) => i + 1).map((pageNum) => (
               pdfDoc && (

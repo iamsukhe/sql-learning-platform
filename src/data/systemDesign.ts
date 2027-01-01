@@ -6,6 +6,19 @@ import {
   extraCh12CaseStudies,
   bigTechChapter,
 } from './systemDesignExtra';
+import {
+  gauravCh2Lessons,
+  gauravCh3Lessons,
+  gauravCh4Lessons,
+  gauravCh5Lessons,
+  gauravCh6Lessons,
+  gauravCh7Lessons,
+  gauravCh8Lessons,
+  gauravCh9Lessons,
+  gauravCh10Lessons,
+  gauravCh11Lessons,
+  gauravCh12CaseStudies,
+} from './systemDesignGauravSen';
 
 export type SdDifficulty = 'Beginner' | 'Intermediate' | 'Advanced';
 
@@ -330,7 +343,8 @@ An operation is **idempotent** if executing it multiple times produces the exact
           'What happens if a user double-clicks "Pay $50" without an idempotency key?',
           'How do you revoke a compromised stateless JWT before its expiration time?'
         ]
-      }
+      },
+      ...gauravCh2Lessons
     ]
   },
   {
@@ -439,7 +453,8 @@ Default to **PostgreSQL** for transactional core business data (users, orders, p
           'A user updates their profile avatar, refreshes immediately, and still sees the old avatar. What caused this and how do you fix it?',
           'What is the trade-off between synchronous and asynchronous replication?'
         ]
-      }
+      },
+      ...gauravCh3Lessons
     ]
   },
   {
@@ -515,7 +530,8 @@ Before picking technologies (1 Postgres server vs. sharded Cassandra + CDN), spe
           'If an app has 10M DAU and each user makes 20 read requests per day, what are the average and peak QPS?',
           'How much storage is needed for 5 years if 1M photos of 2 MB each are uploaded daily?'
         ]
-      }
+      },
+      ...gauravCh4Lessons
     ]
   },
   {
@@ -585,7 +601,8 @@ High-scale cloud systems frequently place an **L4 Network Load Balancer** at the
           'Which layer load balancer do you need to route /images/* to one cluster and /api/* to another?',
           'Why might a high-frequency TCP trading or gaming service prefer an L4 load balancer?'
         ]
-      }
+      },
+      ...gauravCh5Lessons
     ]
   },
   {
@@ -692,7 +709,8 @@ A **CDN** (Cloudflare, CloudFront, Akamai, Azure Front Door) is a globally distr
           'How do you update a user avatar URL safely if images are cached on a CDN for 30 days?',
           'Why does a Pull CDN fit Instagram better than a Push CDN?'
         ]
-      }
+      },
+      ...gauravCh6Lessons
     ]
   },
   {
@@ -762,7 +780,8 @@ Sharding distributes rows across multiple independent database servers (**shards
           'How would you shard an e-commerce Orders table so a user viewing their order history only hits 1 shard?'
         ]
       },
-      ...extraCh7Lessons
+      ...extraCh7Lessons,
+      ...gauravCh7Lessons
     ]
   },
   {
@@ -853,7 +872,8 @@ Messages with the same **Partition Key** (e.g., \`order_id\` or \`user_id\`) alw
           'What goes wrong if you commit to PostgreSQL and then your service crashes right before calling kafka.publish()?',
           'How does a Dead-Letter Queue prevent one malformed JSON message from blocking 100,000 valid messages?'
         ]
-      }
+      },
+      ...gauravCh8Lessons
     ]
   },
   {
@@ -987,7 +1007,8 @@ A **Saga** breaks a multi-service business workflow into a sequence of **local A
           'When would you pick Saga Orchestration over Choreography?'
         ]
       },
-      ...extraCh9Lessons
+      ...extraCh9Lessons,
+      ...gauravCh9Lessons
     ]
   },
   {
@@ -1090,7 +1111,8 @@ An average latency of 50 ms can hide the fact that 1% of your users (often your 
           'How does a correlation_id help debug a failed order spanning 4 microservices?'
         ]
       },
-      ...extraCh10Lessons
+      ...extraCh10Lessons,
+      ...gauravCh10Lessons
     ]
   },
   {
@@ -1205,12 +1227,13 @@ Here is how all the building blocks you have learned come together in a modern s
           'Walk through what happens to a request when Redis goes down in this architecture.',
           'Which components in this diagram handle static media vs. synchronous writes vs. asynchronous notifications?'
         ]
-      }
+      },
+      ...gauravCh11Lessons
     ]
   },
   {
     id: 'sd-ch12-case-studies',
-    title: 'Chapter 12: Real-World System Design Case Studies (16 Projects)',
+    title: 'Chapter 12: Real-World System Design Case Studies (19 Projects)',
     estimatedTime: '3–4 weeks',
     lessons: [
       {
@@ -1459,7 +1482,8 @@ Serving LLMs is **GPU-compute-bound**, not CPU-bound!
           'Why does request-count rate limiting alone fail to protect an LLM backend?'
         ]
       },
-      ...extraCh12CaseStudies
+      ...extraCh12CaseStudies,
+      ...gauravCh12CaseStudies
     ]
   },
   bigTechChapter,
@@ -1538,6 +1562,7 @@ When studying **2 hours on weekdays** and **4 hours on weekends** (~18 hrs/week)
 ---
 
 ### Recommended Learning Resources
+- **Gaurav Sen System Design Playlist** (Included in Notes PDF tab): [YouTube Playlist](https://www.youtube.com/watch?v=SqcXvc3ZmRU&list=PLMCXHnjXnTnvo6alSjVkgxV-VH6EPyvoX)
 - **System Design Primer** (Free GitHub guide): https://github.com/donnemartin/system-design-primer
 - **System Design Handbook**: https://www.systemdesignhandbook.com/
 - **ByteByteGo** (Visual architecture breakdowns): https://bytebytego.com/
