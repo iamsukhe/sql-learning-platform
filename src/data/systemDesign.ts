@@ -288,66 +288,259 @@ In **TCP**, if Packet \`#2\` goes missing, Packets \`#3, #4, #5\` (which already
         id: 'sd-api-rest',
         title: 'REST APIs, Pagination & API Versioning',
         difficulty: 'Beginner',
-        estimatedMinutes: 40,
+        estimatedMinutes: 45,
         category: 'Concept',
-        description: `### Designing Clean REST APIs
-REST models your system around **resources** (nouns like \`/orders\`, \`/users/{id}\`) manipulated via standard HTTP verbs (\`GET\`, \`POST\`, \`PUT\`, \`PATCH\`, \`DELETE\`).
+        description: `### What Is a REST API? (The Restaurant Waiter Analogy)
+Imagine you walk into a restaurant. You (**the Client / App**) want food from the **Kitchen (the Server + Database)**.
+You don't walk straight into the kitchen and grab food from the fridge yourself! Instead, you talk to a **Waiter (the API)**:
+1. You look at the menu and tell the waiter what you want (**HTTP Request**).
+2. The waiter carries your order to the kitchen (**Server**).
+3. The kitchen prepares the result and hands it back to the waiter (**HTTP Response** — usually as clean **JSON** text).
+
+**REST (Representational State Transfer)** is simply a **set of clean, universal rules** that almost the entire internet agrees to follow so every app (Web, iOS, Android) can talk to any server predictably!
+
+\`\`\`sd-rest-api
+\`\`\`
 
 ---
 
-### Pagination Strategies
-Never return unbounded tables from a list endpoint!
+### The 2 Golden Building Blocks of REST
+
+#### 1. Everything Is a "Thing" (Resource = Noun in the URL)
+In REST, your URLs should name **nouns (things)**, NOT actions (verbs)!
+- **Good REST URLs (Nouns)**: \`/api/v1/users\`, \`/api/v1/orders/101\`, \`/api/v1/products/42/reviews\`
+- **Bad URLs (Verbs)**: \`/getAllOrders\`, \`/createNewOrder\`, \`/deleteOrderById?id=101\`
+
+#### 2. HTTP Methods Are the "Action Verbs"
+Instead of stuffing verbs into the URL, REST uses the **HTTP Method** to say *what* to do to that thing:
+
+| HTTP Verb | Simple English Meaning | Example URL | Real-Life Kitchen Action |
+|---|---|---|---|
+| **\`GET\`** | **Read / View** | \`GET /orders/101\` | *"Show me Order #101."* (Changes nothing!) |
+| **\`POST\`** | **Create New** | \`POST /orders\` | *"Place a brand-new pizza order!"* |
+| **\`PATCH\`** | **Small Partial Edit** | \`PATCH /orders/101\` | *"Change ONLY the size to Large."* |
+| **\`PUT\`** | **Replace Completely** | \`PUT /orders/101\` | *"Throw out Order #101 and replace it with this full new order."* |
+| **\`DELETE\`** | **Remove / Cancel** | \`DELETE /orders/101\` | *"Cancel Order #101!"* |
+
+---
+
+### Anatomy of a REST Request & Response (The 4 Parts)
+Every REST call has 4 simple pieces:
+1. **Endpoint + Method**: Where to go + what action (\`POST https://shop.com/api/v1/orders\`).
+2. **Headers (Envelope Stickers)**: Metadata like who you are (\`Authorization: Bearer <token>\`) and data format (\`Content-Type: application/json\`).
+3. **Body (Inside the Envelope)**: The JSON data you're sending (used in \`POST\`, \`PUT\`, \`PATCH\`):
+   \`\`\`json
+   { "item": "Pepperoni Pizza", "size": "Large" }
+   \`\`\`
+4. **Response Status Code (The Quick Result Stamp)**:
+   - \`200 OK\` — Worked! Here's your data.
+   - \`201 Created\` — Brand-new item created!
+   - \`400 Bad Request\` — You sent invalid input (e.g., empty pizza name).
+   - \`401 Unauthorized\` — You forgot to log in / missing token.
+   - \`404 Not Found\` — That order ID doesn't exist.
+   - \`500 Internal Server Error\` — Something broke inside the kitchen!
+
+---
+
+### The 5 Simple Rules That Make an API Truly "RESTful"
+1. **Client–Server Separation**: Your mobile app UI and backend database stay independent — you can redesign the app without rewriting the database.
+2. **Stateless (The Most Important Rule!)**: The server has **zero memory of your previous request**. Think of a busy waiter serving 10,000 customers — every time you ask for something, you show your table number / auth token again!
+   - **Why it's magical for scaling**: Because no server remembers private conversation state, **any** of 50 backend servers behind a Load Balancer can answer your next request!
+3. **Uniform Interface**: Consistent URLs, standard verbs, and predictable JSON error shapes everywhere.
+4. **Cacheable**: Responses like \`GET /menu\` can be marked cacheable (\`Cache-Control: max-age=300\`) so browsers/CDNs serve them instantly without bothering the server.
+5. **Layered System**: The client doesn't need to know if it's talking to a CDN, Load Balancer, API Gateway, or directly to the app server.
+
+---
+
+### Pagination Strategies (Don't Dump 1 Million Rows at Once!)
+Imagine asking a restaurant for *"every order placed since 2018"* in one response — your app would freeze and crash! Always return data in small pages:
+
 1. **Offset-Based Pagination** (\`?limit=20&offset=40\`):
-   - Simple and allows jumping to page 5.
-   - **Pitfall at scale**: \`OFFSET 100000\` scans and discards 100k rows (slow), and concurrent inserts cause duplicate/skipped items.
+   - Simple (*"Skip 40 items, give me the next 20"*), lets users jump straight to Page 5.
+   - **Pitfall at scale**: \`OFFSET 100000\` forces the DB to scan and throw away 100,000 rows (slow!), and if a new post arrives while you scroll, you see **duplicate items**.
 2. **Cursor-Based (Keyset) Pagination** (\`?limit=20&cursor=eyJpZCI6MTAwfQ\`):
-   - Queries \`WHERE id < last_seen_id ORDER BY id DESC LIMIT 20\`.
-   - Constant $O(\log N)$ indexed lookup and immune to shifting rows — the standard choice for infinite feeds (Instagram, Twitter, WhatsApp history).
+   - Uses a bookmark pointing to the last item you saw: \`WHERE id < last_seen_id ORDER BY id DESC LIMIT 20\`.
+   - Fast **\`O(log N)\`** indexed lookup and immune to shifting rows — the gold standard for infinite feeds (Instagram, Twitter, WhatsApp chat history).
 
 ---
 
-### API Versioning
-Breaking changes (removing fields, changing types) must never silently break mobile/external clients:
-- **URI Versioning**: \`/api/v1/orders\`, \`/api/v2/orders\` (most transparent and cache-friendly).
-- **Header Versioning**: \`Accept: application/vnd.company.v2+json\` (cleaner URLs, harder to test in browsers).
-- Prefer **backward-compatible additive changes** whenever possible.`,
+### API Versioning (Never Break Old Mobile Apps!)
+People take months to update apps on their phones. If you rename \`price\` to \`amount_cents\` on your live API, every old iPhone app crashes instantly!
+- **URI Versioning**: \`/api/v1/orders\`, \`/api/v2/orders\` — crystal clear, easy to debug and cache.
+- **Header Versioning**: \`Accept: application/vnd.company.v2+json\` — cleaner URLs, slightly harder to test in browsers.
+- **Golden Rule**: Prefer **backward-compatible additive changes** (adding optional new fields) so you rarely even need a breaking \`/v2\`!`,
         takeaways: [
-          'Always paginate list endpoints—use Cursor/Keyset pagination for large datasets and live feeds.',
-          'Use clear resource nouns, standard HTTP verbs, and consistent error envelopes.',
-          'Version APIs explicitly (/v1, /v2) and deprecate old versions gracefully.'
+          'Think of a REST API like a Restaurant Waiter: your app sends a standard request (URL noun + HTTP verb + JSON) and gets back a Status Code + JSON response.',
+          'Statelessness is REST\'s superpower: every request carries its own auth/context so any horizontally scaled server behind a Load Balancer can handle it.',
+          'Use PATCH for partial edits, PUT for full replacements, Cursor Pagination for large feeds, and /v1 versioning so old mobile apps never break.'
         ],
         selfCheck: [
-          'Why does SQL OFFSET pagination degrade as page numbers grow, and how does cursor pagination fix it?',
-          'When is a change considered breaking vs. backward-compatible in a REST API?'
+          'Explain REST and "Statelessness" to a non-technical friend using the restaurant waiter analogy.',
+          'What is the difference between PUT /orders/101 and PATCH /orders/101?',
+          'Why does SQL OFFSET pagination slow down on page 5,000, and how does Cursor Pagination fix it?'
         ]
       },
       {
         id: 'sd-api-protocols',
-        title: 'REST vs. GraphQL vs. gRPC',
+        title: 'REST vs. GraphQL vs. gRPC (Simple Guide + Implementation)',
         difficulty: 'Intermediate',
-        estimatedMinutes: 45,
+        estimatedMinutes: 50,
         category: 'Architecture',
-        description: `### Choosing the Right API Paradigm
-| Dimension | REST | GraphQL | gRPC |
-|---|---|---|---|
-| **Transport / Format** | HTTP + JSON | HTTP + JSON (single endpoint) | HTTP/2 + Protocol Buffers (binary) |
-| **Contract** | OpenAPI / Swagger | Strongly typed Schema SDL | \`.proto\` schema |
-| **Strength** | Universal, HTTP caching, simple | Zero over-fetching/under-fetching | Ultra-fast, low bandwidth, bi-directional streaming |
-| **Best Use Case** | Public APIs, CRUD services | Complex mobile/web UIs aggregating many entities | Internal microservice-to-microservice calls |
+        description: `### The 3-Second Restaurant Analogy
+- **REST** = **Fixed Combo Meals** — You order Combo #1 (\`/users/42\`) and get everything in that combo (even fries you didn't want!). If you also want orders & reviews, you make 3 separate trips.
+- **GraphQL** = **Custom Subway Sandwich** — You walk up to **1 single counter (\`/graphql\`)** and say *"Give me ONLY the user's name and their latest 2 orders — nothing else!"*
+- **gRPC** = **Express Walkie-Talkie Inside the Kitchen** — Chefs (internal microservices written in Go, Python, Java, Node.js) talk to each other in ultra-compact **binary shorthand** over a fast **HTTP/2 highway**!
+
+\`\`\`sd-graphql-grpc
+\`\`\`
 
 ---
 
-### Key Trade-offs
-- **GraphQL**: Solves the mobile "too many round trips" problem, but watch out for the **N+1 query problem** (solve with DataLoader batching), complex HTTP caching, and deeply nested malicious queries (enforce query depth/complexity limits).
-- **gRPC**: Up to 5–10x faster serialization than JSON and native streaming over HTTP/2, making it the gold standard for internal backend service meshes—less ergonomic for direct browser consumption without gRPC-Web.`,
+### Part 1: GraphQL Explained Simply (How It Works & How to Build It)
+
+#### What Problems Does GraphQL Solve?
+1. **Over-fetching (Too Much Junk Data)**: Imagine a mobile app only needs a user's \`name\` and \`avatar\`, but REST \`GET /users/42\` returns 40 huge fields (address, bio, preferences, timestamps) — wasting mobile data!
+2. **Under-fetching (Too Many Network Trips)**: To render a profile screen, REST forces 3 slow sequential calls:
+   - \`GET /users/42\`
+   - \`GET /users/42/orders\`
+   - \`GET /users/42/reviews\`
+   With **GraphQL**, the app sends **1 single request** describing the exact JSON shape it wants — and gets that exact shape back!
+
+#### The 3 Core Operations in GraphQL
+- **Query** → Read data (like SQL \`SELECT\` / REST \`GET\`).
+- **Mutation** → Create, update, or delete data (like REST \`POST / PATCH / DELETE\`).
+- **Subscription** → Live real-time updates over WebSockets (e.g., new chat message arrives).
+
+#### How to Implement GraphQL in 3 Simple Steps (Node.js / Apollo Server)
+**Step 1 — Write the Schema (The Menu of Available Data)**
+\`\`\`graphql
+type Order {
+  id: ID!
+  item: String!
+}
+
+type User {
+  id: ID!
+  name: String!
+  orders: [Order!]!
+}
+
+type Query {
+  user(id: ID!): User
+}
+\`\`\`
+
+**Step 2 — Write Resolvers (The Kitchen Functions That Fetch Each Field)**
+\`\`\`js
+const resolvers = {
+  Query: {
+    user: (_, { id }) => db.findUserById(id),
+  },
+  User: {
+    orders: (parentUser) => db.findOrdersByUserId(parentUser.id),
+  },
+};
+\`\`\`
+
+**Step 3 — Client Sends ONE Custom Query**
+\`\`\`graphql
+query {
+  user(id: "42") {
+    name
+    orders { item }
+  }
+}
+\`\`\`
+
+> **Watch Out — The N+1 Query Trap!** If you fetch 50 users and their \`orders\`, a naive \`User.orders\` resolver runs **1 query for users + 50 separate DB queries** for each user's orders! Fix it with **DataLoader** (batches all 50 IDs into one \`WHERE user_id IN (...)\` query) and enforce **max query depth** so attackers can't nest \`user → friends → friends → friends\` infinitely!
+
+---
+
+### Part 2: gRPC Explained Simply (How It Works & How to Build It)
+
+#### What Is gRPC?
+Created by Google, **gRPC (Google Remote Procedure Call)** lets Microservice A (e.g., Node.js) call a function living inside Microservice B (e.g., Python or Go) **as if it were a normal local function** — with blazing speed and strict type safety!
+
+#### Why Is gRPC 5–10× Faster Than REST?
+1. **Protocol Buffers (Protobuf) — Tiny Binary Instead of Bulky Text**:
+   - REST repeats field names like \`"userId"\`, \`"amount"\`, \`"item"\` in plain text on every single request.
+   - Protobuf numbers each field (\`1, 2, 3\`) and packs values into **raw binary bytes** — up to **5× smaller** and dramatically faster for CPUs to parse!
+2. **Built on HTTP/2 Multiplexing**:
+   - Sends hundreds of parallel requests & responses simultaneously over **one single persistent TCP connection** (no opening a new connection each time!).
+3. **4 Built-In Streaming Modes**:
+   - **Unary (1 → 1)**: Normal request & response (charge credit card).
+   - **Server Streaming (1 → Many)**: Server pushes live updates (stock ticker, sports score).
+   - **Client Streaming (Many → 1)**: Client streams chunks (video upload, IoT sensor batch).
+   - **Bi-Directional Streaming (Many ↔ Many)**: Both stream simultaneously (live Uber driver GPS + routing, voice chat).
+
+#### How to Implement gRPC in 4 Simple Steps
+**Step 1 — Write the \`.proto\` Contract File (\`payment.proto\`)**
+\`\`\`protobuf
+syntax = "proto3";
+
+service PaymentService {
+  rpc ChargeCard (ChargeRequest) returns (ChargeResponse);
+}
+
+message ChargeRequest {
+  int32 user_id = 1;
+  int32 amount = 2;
+}
+
+message ChargeResponse {
+  bool success = 1;
+  string receipt_id = 2;
+}
+\`\`\`
+
+**Step 2 — Auto-Generate Strongly Typed Code**
+Run the \`protoc\` compiler once — it automatically generates ready-to-use client stubs and server interfaces for **Go, Python, Java, Node.js, C++, or Rust**!
+
+**Step 3 — Implement the Server Function**
+\`\`\`js
+function chargeCard(call, callback) {
+  const { user_id, amount } = call.request;
+  const receipt = processStripe(user_id, amount);
+  callback(null, { success: true, receipt_id: receipt });
+}
+\`\`\`
+
+**Step 4 — Call It From Another Service Like a Normal Local Function!**
+\`\`\`js
+paymentClient.ChargeCard({ user_id: 42, amount: 500 }, (err, res) => {
+  console.log("Receipt:", res.receipt_id);
+});
+\`\`\`
+
+---
+
+### Side-by-Side Comparison: REST vs. GraphQL vs. gRPC
+
+| Dimension | REST | GraphQL | gRPC |
+|---|---|---|---|
+| **Simple Analogy** | Fixed combo meals | Custom build-your-own sandwich | Express binary walkie-talkie |
+| **Data Format** | Text JSON (human-readable) | Text JSON (exact shape) | Binary Protobuf (ultra-small) |
+| **Endpoints** | Many (\`/users\`, \`/orders\`) | Single (\`POST /graphql\`) | RPC methods (\`ChargeCard\`) |
+| **Speed / Bandwidth** | Good | Good (avoids extra fields/trips) | Fastest (5–10× faster, HTTP/2) |
+| **Browser Support** | Native everywhere | Native everywhere | Needs gRPC-Web proxy for browsers |
+| **HTTP Caching** | Super easy (CDN caches \`GET\`) | Harder (mostly \`POST\`) | Not browser-cached |
+| **Best Use Case** | Public APIs, simple CRUD | Complex mobile/web apps (Meta, GitHub, Shopify) | Internal microservices, streaming (Google, Netflix, Uber) |
+
+---
+
+### Quick Decision Rule for System Design Interviews
+- Building a **public API** or standard web backend? → **REST**
+- Building a **mobile + web dashboard** that pulls nested data from 5 services with limited mobile bandwidth? → **GraphQL (BFF — Backend for Frontend)**
+- Connecting **internal backend microservices** that need ultra-low latency, strict schemas, or live streaming? → **gRPC**`,
         takeaways: [
-          'Use REST for public APIs and simple cacheable CRUD endpoints.',
-          'Use GraphQL when diverse clients (mobile/web) need flexible projections across nested data graphs.',
-          'Use gRPC for high-throughput, low-latency internal microservice communication.'
+          'GraphQL lets clients fetch exact nested fields from a single /graphql endpoint — eliminating over-fetching and under-fetching (use DataLoader to avoid N+1 DB queries).',
+          'gRPC uses compact binary Protocol Buffers + HTTP/2 multiplexing to run 5–10× faster than JSON REST and supports 4 streaming modes.',
+          'Real-world architectures combine all three: REST/GraphQL at the external API Gateway for browsers & mobile apps, and gRPC internally between microservices!'
         ],
         selfCheck: [
-          'What is the N+1 problem in GraphQL and how do you prevent it?',
-          'Why is gRPC preferred over REST for internal microservice-to-microservice RPCs?'
+          'Explain Over-fetching and Under-fetching using a simple mobile app example, and show how GraphQL fixes both.',
+          'What is the GraphQL N+1 query problem and how does DataLoader solve it?',
+          'Why is gRPC awesome for internal microservice-to-microservice communication, yet rarely exposed directly to public web browsers?'
         ]
       },
       {

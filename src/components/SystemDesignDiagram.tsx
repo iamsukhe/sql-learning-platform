@@ -2,6 +2,8 @@
 
 import React from 'react';
 import TcpUdpSimulator from './TcpUdpSimulator';
+import RestApiSimulator from './RestApiSimulator';
+import ApiProtocolsSimulator from './ApiProtocolsSimulator';
 
 export type SdDiagramType =
   | 'client-server'
@@ -19,7 +21,9 @@ export type SdDiagramType =
   | 'tinder-arch'
   | 'quorum-split-brain'
   | 'cascading-failure'
-  | 'tcp-udp';
+  | 'tcp-udp'
+  | 'rest-api'
+  | 'graphql-grpc';
 
 interface SystemDesignDiagramProps {
   type: SdDiagramType;
@@ -827,6 +831,14 @@ export default function SystemDesignDiagram({ type }: SystemDesignDiagramProps) 
 
   if (type === 'tcp-udp') {
     return <TcpUdpSimulator />;
+  }
+
+  if (type === 'rest-api') {
+    return <RestApiSimulator />;
+  }
+
+  if (type === 'graphql-grpc') {
+    return <ApiProtocolsSimulator />;
   }
 
   return null;
